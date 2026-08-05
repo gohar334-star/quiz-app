@@ -1,0 +1,26 @@
+[
+  {
+    "id": "note-1",
+    "categoryId": "cs",
+    "title": "OOP Core Pillars Quick Summary",
+    "summary": "1. Encapsulation: Hiding data using private fields.\n2. Abstraction: Showing essential features, hiding complex implementation.\n3. Inheritance: Reusing code from base classes.\n4. Polymorphism: Single interface, multiple implementations (Overloading & Overriding)."
+  },
+  {
+    "id": "note-2",
+    "categoryId": "cs",
+    "title": "Data Structures Complexity Cheat Sheet",
+    "summary": "• Array Lookup: O(1) | Search: O(n)\n• Linked List Insertion: O(1) | Lookup: O(n)\n• Hash Table Average: O(1) Search/Insert\n• Stack (LIFO) & Queue (FIFO): O(1) Push/Pop/Enqueue/Dequeue"
+  },
+  {
+    "id": "note-3",
+    "categoryId": "math",
+    "title": "Calculus Derivatives & Integrals Essentials",
+    "summary": "• d/dx (sin x) = cos x\n• d/dx (cos x) = -sin x\n• d/dx (e^x) = e^x\n• ∫ xⁿ dx = (xⁿ⁺¹ / n+1) + C"
+  },
+  {
+    "id": "note-4",
+    "categoryId": "science",
+    "title": "Physics Laws & Formulas Summary",
+    "summary": "• Speed = Distance / Time\n• Force (F) = m × a\n• Work (W) = Force × Distance\n• Kinetic Energy (KE) = ½ m v²\n• Potential Energy (PE) = m g h"
+  }
+]

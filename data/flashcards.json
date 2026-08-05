@@ -1,0 +1,58 @@
+[
+  {
+    "id": "fc-1",
+    "categoryId": "cs",
+    "chapterId": "cs-oop",
+    "topic": "Encapsulation",
+    "front": "What is Encapsulation in OOP?",
+    "back": "Encapsulation bundles data (variables) and methods operating on that data within a single class, restricting direct access from outside to protect data integrity."
+  },
+  {
+    "id": "fc-2",
+    "categoryId": "cs",
+    "chapterId": "cs-dsa",
+    "topic": "Time Complexity",
+    "front": "What is Big O Notation?",
+    "back": "Big O notation describes the upper bound worst-case execution time or memory space required by an algorithm as input size (N) grows."
+  },
+  {
+    "id": "fc-3",
+    "categoryId": "cs",
+    "chapterId": "cs-dbms",
+    "topic": "ACID Properties",
+    "front": "What does ACID stand for in DBMS transactions?",
+    "back": "Atomicity (all or nothing), Consistency (valid state), Isolation (concurrent execution protection), and Durability (persisted changes)."
+  },
+  {
+    "id": "fc-4",
+    "categoryId": "math",
+    "chapterId": "math-calc",
+    "topic": "Power Rule",
+    "front": "What is the Power Rule derivative formula?",
+    "back": "d/dx (xⁿ) = n · xⁿ⁻¹"
+  },
+  {
+    "id": "fc-5",
+    "categoryId": "math",
+    "chapterId": "math-geo",
+    "topic": "Pythagoras Theorem",
+    "front": "What is Pythagoras' Theorem formula?",
+    "back": "a² + b² = c², where 'c' represents the hypotenuse of a right-angled triangle."
+  },
+  {
+    "id": "fc-6",
+    "categoryId": "science",
+    "chapterId": "sci-phy",
+    "topic": "Newton's 2nd Law",
+    "front": "What is the formula for Newton's 2nd Law of Motion?",
+    "back": "F = m · a (Force = mass × acceleration)"
+  },
+  {
+    "id": "fc-7",
+    "categoryId": "science",
+    "chapterId": "sci-chem",
+    "topic": "Avogadro's Number",
+    "front": "What is Avogadro's constant value?",
+    "back": "6.022 × 10²³ particles per mole of substance."
+  }
+]

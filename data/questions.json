@@ -1,0 +1,190 @@
+[
+  {
+    "id": "cs-1",
+    "categoryId": "cs",
+    "chapterId": "cs-web",
+    "difficulty": "easy",
+    "question": "Which programming language is primarily used for interactive client-side web logic?",
+    "options": ["JavaScript", "Python", "C++", "Java"],
+    "correctIndex": 0,
+    "explanation": "JavaScript is executed by web browsers to build interactive dynamic user interfaces."
+  },
+  {
+    "id": "cs-2",
+    "categoryId": "cs",
+    "chapterId": "cs-web",
+    "difficulty": "easy",
+    "question": "What does HTTP stand for in web architecture?",
+    "options": [
+      "Hyperlink Text Trade System",
+      "HyperText Transfer Protocol",
+      "High Tech Transfer Program",
+      "Home Tool Technical Process"
+    ],
+    "correctIndex": 1,
+    "explanation": "HTTP stands for HyperText Transfer Protocol, which formats and transmits web requests."
+  },
+  {
+    "id": "cs-3",
+    "categoryId": "cs",
+    "chapterId": "cs-dsa",
+    "difficulty": "medium",
+    "question": "Which data structure operates on a First-In, First-Out (FIFO) principle?",
+    "options": ["Stack", "Binary Tree", "Queue", "Graph"],
+    "correctIndex": 2,
+    "explanation": "A Queue operates on FIFO where elements added first are processed first."
+  },
+  {
+    "id": "cs-4",
+    "categoryId": "cs",
+    "chapterId": "cs-oop",
+    "difficulty": "medium",
+    "question": "Which OOP pillar allows a child class to inherit properties and methods from a parent class?",
+    "options": ["Encapsulation", "Polymorphism", "Abstraction", "Inheritance"],
+    "correctIndex": 3,
+    "explanation": "Inheritance enables code reusability by allowing derived classes to inherit traits from base classes."
+  },
+  {
+    "id": "cs-5",
+    "categoryId": "cs",
+    "chapterId": "cs-dsa",
+    "difficulty": "hard",
+    "question": "What is the average time complexity of searching a key in a Hash Table?",
+    "options": ["O(1)", "O(n)", "O(log n)", "O(n^2)"],
+    "correctIndex": 0,
+    "explanation": "Hash tables use hash functions for direct key lookups, resulting in average O(1) time complexity."
+  },
+  {
+    "id": "cs-6",
+    "categoryId": "cs",
+    "chapterId": "cs-dbms",
+    "difficulty": "medium",
+    "question": "In SQL, which clause is used to filter records resulting from a GROUP BY query?",
+    "options": ["WHERE", "HAVING", "ORDER BY", "FILTER"],
+    "correctIndex": 1,
+    "explanation": "The HAVING clause applies aggregate conditions to grouped records, whereas WHERE filters individual rows before grouping."
+  },
+  {
+    "id": "cs-7",
+    "categoryId": "cs",
+    "chapterId": "cs-dbms",
+    "difficulty": "easy",
+    "question": "What does SQL stand for?",
+    "options": ["Sequential Query Language", "Structured Query Language", "Standard Question List", "Simple Query Logic"],
+    "correctIndex": 1,
+    "explanation": "SQL stands for Structured Query Language, the domain-specific language used for managing relational databases."
+  },
+  {
+    "id": "cs-8",
+    "categoryId": "cs",
+    "chapterId": "cs-oop",
+    "difficulty": "hard",
+    "question": "Which OOP concept hides internal object implementation details and exposes only necessary interfaces?",
+    "options": ["Abstraction", "Inheritance", "Overloading", "Instantiation"],
+    "correctIndex": 0,
+    "explanation": "Abstraction hides complex background implementation details and exposes simple public methods."
+  },
+
+  {
+    "id": "math-1",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is the value of x in the linear equation: 4x - 8 = 24?",
+    "options": ["6", "8", "10", "12"],
+    "correctIndex": 1,
+    "explanation": "Add 8 to both sides: 4x = 32. Divide by 4: x = 8."
+  },
+  {
+    "id": "math-2",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is the square root of 225?",
+    "options": ["13", "14", "15", "16"],
+    "correctIndex": 2,
+    "explanation": "15 × 15 = 225, so √225 = 15."
+  },
+  {
+    "id": "math-3",
+    "categoryId": "math",
+    "chapterId": "math-geo",
+    "difficulty": "medium",
+    "question": "If a right triangle has legs of length 6 and 8, what is the length of the hypotenuse?",
+    "options": ["10", "12", "14", "9"],
+    "correctIndex": 0,
+    "explanation": "Pythagoras Theorem: 6² + 8² = 36 + 64 = 100. √100 = 10."
+  },
+  {
+    "id": "math-4",
+    "categoryId": "math",
+    "chapterId": "math-calc",
+    "difficulty": "hard",
+    "question": "What is the derivative of f(x) = x³ with respect to x?",
+    "options": ["3x²", "x²", "3x", "6x"],
+    "correctIndex": 0,
+    "explanation": "Using the Power Rule: d/dx(x^n) = n*x^(n-1). Derivative of x³ is 3x²."
+  },
+  {
+    "id": "math-5",
+    "categoryId": "math",
+    "chapterId": "math-geo",
+    "difficulty": "medium",
+    "question": "What is the sum of interior angles of a convex quadrilateral?",
+    "options": ["180°", "270°", "360°", "540°"],
+    "correctIndex": 2,
+    "explanation": "The sum of interior angles of any quadrilateral is always 360 degrees."
+  },
+
+  {
+    "id": "sci-1",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which organelle is responsible for producing ATP cellular energy?",
+    "options": ["Nucleus", "Mitochondria", "Ribosome", "Chloroplast"],
+    "correctIndex": 1,
+    "explanation": "Mitochondria generate chemical energy (ATP) through cellular respiration."
+  },
+  {
+    "id": "sci-2",
+    "categoryId": "science",
+    "chapterId": "sci-chem",
+    "difficulty": "medium",
+    "question": "What is the chemical symbol for Iron on the Periodic Table?",
+    "options": ["Ir", "In", "Fe", "Au"],
+    "correctIndex": 2,
+    "explanation": "Fe comes from the Latin word for iron, 'Ferrum'."
+  },
+  {
+    "id": "sci-3",
+    "categoryId": "science",
+    "chapterId": "sci-phy",
+    "difficulty": "hard",
+    "question": "According to Newton's Second Law of Motion, Force equals mass multiplied by what?",
+    "options": ["Velocity", "Acceleration", "Momentum", "Distance"],
+    "correctIndex": 1,
+    "explanation": "Newton's Second Law is expressed mathematically as F = m * a (Force = mass × acceleration)."
+  },
+
+  {
+    "id": "hist-1",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "In which year did World War II come to an end?",
+    "options": ["1939", "1941", "1945", "1950"],
+    "correctIndex": 2,
+    "explanation": "World War II officially ended in September 1945."
+  },
+  {
+    "id": "hist-2",
+    "categoryId": "history",
+    "chapterId": "hist-ancient",
+    "difficulty": "medium",
+    "question": "Which ancient empire constructed the Pyramids of Giza?",
+    "options": ["Ancient Romans", "Ancient Egyptians", "Mesopotamians", "Ancient Greeks"],
+    "correctIndex": 1,
+    "explanation": "The Pyramids of Giza were built by the Ancient Egyptians during the Old Kingdom."
+  }
+]
