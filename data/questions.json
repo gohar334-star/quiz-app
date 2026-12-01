@@ -5,9 +5,20 @@
     "chapterId": "cs-web",
     "difficulty": "easy",
     "question": "Which programming language is primarily used for interactive client-side web logic?",
-    "options": ["JavaScript", "Python", "C++", "Java"],
+    "options": [
+      "JavaScript",
+      "Python",
+      "C++",
+      "Java"
+    ],
     "correctIndex": 0,
-    "explanation": "JavaScript is executed by web browsers to build interactive dynamic user interfaces."
+    "explanation": "JavaScript is executed by web browsers to build interactive dynamic user interfaces.",
+    "topics": [
+      "javascript",
+      "web development",
+      "frontend",
+      "programming"
+    ]
   },
   {
     "id": "cs-2",
@@ -22,7 +33,13 @@
       "Home Tool Technical Process"
     ],
     "correctIndex": 1,
-    "explanation": "HTTP stands for HyperText Transfer Protocol, which formats and transmits web requests."
+    "explanation": "HTTP stands for HyperText Transfer Protocol, which formats and transmits web requests.",
+    "topics": [
+      "http",
+      "web development",
+      "internet",
+      "networking"
+    ]
   },
   {
     "id": "cs-3",
@@ -30,9 +47,20 @@
     "chapterId": "cs-dsa",
     "difficulty": "medium",
     "question": "Which data structure operates on a First-In, First-Out (FIFO) principle?",
-    "options": ["Stack", "Binary Tree", "Queue", "Graph"],
+    "options": [
+      "Stack",
+      "Binary Tree",
+      "Queue",
+      "Graph"
+    ],
     "correctIndex": 2,
-    "explanation": "A Queue operates on FIFO where elements added first are processed first."
+    "explanation": "A Queue operates on FIFO where elements added first are processed first.",
+    "topics": [
+      "queue",
+      "data structures",
+      "fifo",
+      "dsa"
+    ]
   },
   {
     "id": "cs-4",
@@ -40,9 +68,19 @@
     "chapterId": "cs-oop",
     "difficulty": "medium",
     "question": "Which OOP pillar allows a child class to inherit properties and methods from a parent class?",
-    "options": ["Encapsulation", "Polymorphism", "Abstraction", "Inheritance"],
+    "options": [
+      "Encapsulation",
+      "Polymorphism",
+      "Abstraction",
+      "Inheritance"
+    ],
     "correctIndex": 3,
-    "explanation": "Inheritance enables code reusability by allowing derived classes to inherit traits from base classes."
+    "explanation": "Inheritance enables code reusability by allowing derived classes to inherit traits from base classes.",
+    "topics": [
+      "inheritance",
+      "oop",
+      "object oriented programming"
+    ]
   },
   {
     "id": "cs-5",
@@ -50,9 +88,20 @@
     "chapterId": "cs-dsa",
     "difficulty": "hard",
     "question": "What is the average time complexity of searching a key in a Hash Table?",
-    "options": ["O(1)", "O(n)", "O(log n)", "O(n^2)"],
+    "options": [
+      "O(1)",
+      "O(n)",
+      "O(log n)",
+      "O(n^2)"
+    ],
     "correctIndex": 0,
-    "explanation": "Hash tables use hash functions for direct key lookups, resulting in average O(1) time complexity."
+    "explanation": "Hash tables use hash functions for direct key lookups, resulting in average O(1) time complexity.",
+    "topics": [
+      "hash table",
+      "time complexity",
+      "dsa",
+      "data structures"
+    ]
   },
   {
     "id": "cs-6",
@@ -60,9 +109,20 @@
     "chapterId": "cs-dbms",
     "difficulty": "medium",
     "question": "In SQL, which clause is used to filter records resulting from a GROUP BY query?",
-    "options": ["WHERE", "HAVING", "ORDER BY", "FILTER"],
+    "options": [
+      "WHERE",
+      "HAVING",
+      "ORDER BY",
+      "FILTER"
+    ],
     "correctIndex": 1,
-    "explanation": "The HAVING clause applies aggregate conditions to grouped records, whereas WHERE filters individual rows before grouping."
+    "explanation": "The HAVING clause applies aggregate conditions to grouped records, whereas WHERE filters individual rows before grouping.",
+    "topics": [
+      "sql",
+      "database",
+      "dbms",
+      "group by"
+    ]
   },
   {
     "id": "cs-7",
@@ -70,9 +130,19 @@
     "chapterId": "cs-dbms",
     "difficulty": "easy",
     "question": "What does SQL stand for?",
-    "options": ["Sequential Query Language", "Structured Query Language", "Standard Question List", "Simple Query Logic"],
+    "options": [
+      "Sequential Query Language",
+      "Structured Query Language",
+      "Standard Question List",
+      "Simple Query Logic"
+    ],
     "correctIndex": 1,
-    "explanation": "SQL stands for Structured Query Language, the domain-specific language used for managing relational databases."
+    "explanation": "SQL stands for Structured Query Language, the domain-specific language used for managing relational databases.",
+    "topics": [
+      "sql",
+      "database",
+      "dbms"
+    ]
   },
   {
     "id": "cs-8",
@@ -80,20 +150,39 @@
     "chapterId": "cs-oop",
     "difficulty": "hard",
     "question": "Which OOP concept hides internal object implementation details and exposes only necessary interfaces?",
-    "options": ["Abstraction", "Inheritance", "Overloading", "Instantiation"],
+    "options": [
+      "Abstraction",
+      "Inheritance",
+      "Overloading",
+      "Instantiation"
+    ],
     "correctIndex": 0,
-    "explanation": "Abstraction hides complex background implementation details and exposes simple public methods."
+    "explanation": "Abstraction hides complex background implementation details and exposes simple public methods.",
+    "topics": [
+      "abstraction",
+      "oop",
+      "object oriented programming"
+    ]
   },
-
   {
     "id": "math-1",
     "categoryId": "math",
     "chapterId": "math-alg",
     "difficulty": "easy",
     "question": "What is the value of x in the linear equation: 4x - 8 = 24?",
-    "options": ["6", "8", "10", "12"],
+    "options": [
+      "6",
+      "8",
+      "10",
+      "12"
+    ],
     "correctIndex": 1,
-    "explanation": "Add 8 to both sides: 4x = 32. Divide by 4: x = 8."
+    "explanation": "Add 8 to both sides: 4x = 32. Divide by 4: x = 8.",
+    "topics": [
+      "algebra",
+      "linear equations",
+      "equations"
+    ]
   },
   {
     "id": "math-2",
@@ -101,9 +190,19 @@
     "chapterId": "math-alg",
     "difficulty": "easy",
     "question": "What is the square root of 225?",
-    "options": ["13", "14", "15", "16"],
+    "options": [
+      "13",
+      "14",
+      "15",
+      "16"
+    ],
     "correctIndex": 2,
-    "explanation": "15 × 15 = 225, so √225 = 15."
+    "explanation": "15 × 15 = 225, so √225 = 15.",
+    "topics": [
+      "square root",
+      "arithmetic",
+      "numbers"
+    ]
   },
   {
     "id": "math-3",
@@ -111,9 +210,20 @@
     "chapterId": "math-geo",
     "difficulty": "medium",
     "question": "If a right triangle has legs of length 6 and 8, what is the length of the hypotenuse?",
-    "options": ["10", "12", "14", "9"],
+    "options": [
+      "10",
+      "12",
+      "14",
+      "9"
+    ],
     "correctIndex": 0,
-    "explanation": "Pythagoras Theorem: 6² + 8² = 36 + 64 = 100. √100 = 10."
+    "explanation": "Pythagoras Theorem: 6² + 8² = 36 + 64 = 100. √100 = 10.",
+    "topics": [
+      "pythagoras",
+      "geometry",
+      "triangles",
+      "trigonometry"
+    ]
   },
   {
     "id": "math-4",
@@ -121,9 +231,19 @@
     "chapterId": "math-calc",
     "difficulty": "hard",
     "question": "What is the derivative of f(x) = x³ with respect to x?",
-    "options": ["3x²", "x²", "3x", "6x"],
+    "options": [
+      "3x²",
+      "x²",
+      "3x",
+      "6x"
+    ],
     "correctIndex": 0,
-    "explanation": "Using the Power Rule: d/dx(x^n) = n*x^(n-1). Derivative of x³ is 3x²."
+    "explanation": "Using the Power Rule: d/dx(x^n) = n*x^(n-1). Derivative of x³ is 3x².",
+    "topics": [
+      "calculus",
+      "derivatives",
+      "differentiation"
+    ]
   },
   {
     "id": "math-5",
@@ -131,20 +251,40 @@
     "chapterId": "math-geo",
     "difficulty": "medium",
     "question": "What is the sum of interior angles of a convex quadrilateral?",
-    "options": ["180°", "270°", "360°", "540°"],
+    "options": [
+      "180°",
+      "270°",
+      "360°",
+      "540°"
+    ],
     "correctIndex": 2,
-    "explanation": "The sum of interior angles of any quadrilateral is always 360 degrees."
+    "explanation": "The sum of interior angles of any quadrilateral is always 360 degrees.",
+    "topics": [
+      "geometry",
+      "angles",
+      "quadrilateral"
+    ]
   },
-
   {
     "id": "sci-1",
     "categoryId": "science",
     "chapterId": "sci-bio",
     "difficulty": "easy",
     "question": "Which organelle is responsible for producing ATP cellular energy?",
-    "options": ["Nucleus", "Mitochondria", "Ribosome", "Chloroplast"],
+    "options": [
+      "Nucleus",
+      "Mitochondria",
+      "Ribosome",
+      "Chloroplast"
+    ],
     "correctIndex": 1,
-    "explanation": "Mitochondria generate chemical energy (ATP) through cellular respiration."
+    "explanation": "Mitochondria generate chemical energy (ATP) through cellular respiration.",
+    "topics": [
+      "biology",
+      "cell",
+      "mitochondria",
+      "atp"
+    ]
   },
   {
     "id": "sci-2",
@@ -152,9 +292,20 @@
     "chapterId": "sci-chem",
     "difficulty": "medium",
     "question": "What is the chemical symbol for Iron on the Periodic Table?",
-    "options": ["Ir", "In", "Fe", "Au"],
+    "options": [
+      "Ir",
+      "In",
+      "Fe",
+      "Au"
+    ],
     "correctIndex": 2,
-    "explanation": "Fe comes from the Latin word for iron, 'Ferrum'."
+    "explanation": "Fe comes from the Latin word for iron, 'Ferrum'.",
+    "topics": [
+      "chemistry",
+      "periodic table",
+      "elements",
+      "iron"
+    ]
   },
   {
     "id": "sci-3",
@@ -162,20 +313,41 @@
     "chapterId": "sci-phy",
     "difficulty": "hard",
     "question": "According to Newton's Second Law of Motion, Force equals mass multiplied by what?",
-    "options": ["Velocity", "Acceleration", "Momentum", "Distance"],
+    "options": [
+      "Velocity",
+      "Acceleration",
+      "Momentum",
+      "Distance"
+    ],
     "correctIndex": 1,
-    "explanation": "Newton's Second Law is expressed mathematically as F = m * a (Force = mass × acceleration)."
+    "explanation": "Newton's Second Law is expressed mathematically as F = m * a (Force = mass × acceleration).",
+    "topics": [
+      "physics",
+      "newton",
+      "force",
+      "motion",
+      "mechanics"
+    ]
   },
-
   {
     "id": "hist-1",
     "categoryId": "history",
     "chapterId": "hist-modern",
     "difficulty": "easy",
     "question": "In which year did World War II come to an end?",
-    "options": ["1939", "1941", "1945", "1950"],
+    "options": [
+      "1939",
+      "1941",
+      "1945",
+      "1950"
+    ],
     "correctIndex": 2,
-    "explanation": "World War II officially ended in September 1945."
+    "explanation": "World War II officially ended in September 1945.",
+    "topics": [
+      "world war ii",
+      "modern history",
+      "ww2"
+    ]
   },
   {
     "id": "hist-2",
@@ -183,8 +355,662 @@
     "chapterId": "hist-ancient",
     "difficulty": "medium",
     "question": "Which ancient empire constructed the Pyramids of Giza?",
-    "options": ["Ancient Romans", "Ancient Egyptians", "Mesopotamians", "Ancient Greeks"],
+    "options": [
+      "Ancient Romans",
+      "Ancient Egyptians",
+      "Mesopotamians",
+      "Ancient Greeks"
+    ],
     "correctIndex": 1,
-    "explanation": "The Pyramids of Giza were built by the Ancient Egyptians during the Old Kingdom."
+    "explanation": "The Pyramids of Giza were built by the Ancient Egyptians during the Old Kingdom.",
+    "topics": [
+      "egypt",
+      "ancient civilizations",
+      "pyramids"
+    ]
+  },
+  {
+    "id": "cs-9",
+    "categoryId": "cs",
+    "chapterId": "cs-web",
+    "difficulty": "medium",
+    "question": "Which HTML tag is used to create a hyperlink?",
+    "options": [
+      "<link>",
+      "<a>",
+      "<href>",
+      "<url>"
+    ],
+    "correctIndex": 1,
+    "explanation": "The <a> (anchor) tag with its href attribute creates hyperlinks in HTML.",
+    "topics": [
+      "html",
+      "web development",
+      "frontend"
+    ]
+  },
+  {
+    "id": "cs-10",
+    "categoryId": "cs",
+    "chapterId": "cs-web",
+    "difficulty": "hard",
+    "question": "Which CSS property controls the spacing INSIDE an element, between its content and its border?",
+    "options": [
+      "margin",
+      "gap",
+      "padding",
+      "outline"
+    ],
+    "correctIndex": 2,
+    "explanation": "Padding is the inner spacing between an element's content and its border; margin is outside the border.",
+    "topics": [
+      "css",
+      "web development",
+      "frontend"
+    ]
+  },
+  {
+    "id": "cs-11",
+    "categoryId": "cs",
+    "chapterId": "cs-dsa",
+    "difficulty": "medium",
+    "question": "Which data structure uses Last-In, First-Out (LIFO) order?",
+    "options": [
+      "Queue",
+      "Stack",
+      "Linked List",
+      "Heap"
+    ],
+    "correctIndex": 1,
+    "explanation": "A Stack is LIFO: the last element pushed is the first one popped.",
+    "topics": [
+      "stack",
+      "data structures",
+      "lifo",
+      "dsa"
+    ]
+  },
+  {
+    "id": "cs-12",
+    "categoryId": "cs",
+    "chapterId": "cs-oop",
+    "difficulty": "easy",
+    "question": "What is a class in OOP?",
+    "options": [
+      "A running program",
+      "A blueprint for creating objects",
+      "A type of loop",
+      "A database table"
+    ],
+    "correctIndex": 1,
+    "explanation": "A class is a blueprint that defines the properties and behaviours of objects created from it.",
+    "topics": [
+      "oop",
+      "classes",
+      "object oriented programming"
+    ]
+  },
+  {
+    "id": "cs-13",
+    "categoryId": "cs",
+    "chapterId": "cs-dbms",
+    "difficulty": "hard",
+    "question": "Which normal form removes transitive dependencies in a database table?",
+    "options": [
+      "First Normal Form (1NF)",
+      "Second Normal Form (2NF)",
+      "Third Normal Form (3NF)",
+      "BCNF only"
+    ],
+    "correctIndex": 2,
+    "explanation": "3NF requires that non-key attributes depend only on the primary key, removing transitive dependencies.",
+    "topics": [
+      "normalization",
+      "database",
+      "dbms"
+    ]
+  },
+  {
+    "id": "cs-14",
+    "categoryId": "cs",
+    "chapterId": "cs-dbms",
+    "difficulty": "easy",
+    "question": "Which SQL command is used to fetch data from a table?",
+    "options": [
+      "GET",
+      "FETCH ALL",
+      "SELECT",
+      "RETRIEVE"
+    ],
+    "correctIndex": 2,
+    "explanation": "SELECT is the SQL statement used to query and fetch data from tables.",
+    "topics": [
+      "sql",
+      "database",
+      "dbms"
+    ]
+  },
+  {
+    "id": "math-6",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is the value of x in the equation: 3(x - 2) = 21?",
+    "options": [
+      "7",
+      "9",
+      "5",
+      "11"
+    ],
+    "correctIndex": 1,
+    "explanation": "3(x-2)=21 -> x-2=7 -> x=9.",
+    "topics": [
+      "algebra",
+      "linear equations",
+      "equations"
+    ]
+  },
+  {
+    "id": "math-7",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "hard",
+    "question": "What are the roots of the quadratic equation x² - 5x + 6 = 0?",
+    "options": [
+      "x = 1 and x = 6",
+      "x = 2 and x = 3",
+      "x = -2 and x = -3",
+      "x = 5 and x = 6"
+    ],
+    "correctIndex": 1,
+    "explanation": "x²-5x+6 factors as (x-2)(x-3)=0, so x=2 or x=3.",
+    "topics": [
+      "algebra",
+      "quadratic equations"
+    ]
+  },
+  {
+    "id": "math-8",
+    "categoryId": "math",
+    "chapterId": "math-calc",
+    "difficulty": "easy",
+    "question": "What is the derivative of f(x) = 5x² with respect to x?",
+    "options": [
+      "5x",
+      "10x",
+      "25x",
+      "10"
+    ],
+    "correctIndex": 1,
+    "explanation": "Using the power rule: d/dx(5x²) = 5 × 2x = 10x.",
+    "topics": [
+      "calculus",
+      "derivatives",
+      "differentiation"
+    ]
+  },
+  {
+    "id": "math-9",
+    "categoryId": "math",
+    "chapterId": "math-calc",
+    "difficulty": "medium",
+    "question": "What is the integral of 2x with respect to x (ignoring the constant)?",
+    "options": [
+      "2x²",
+      "x²",
+      "2",
+      "x"
+    ],
+    "correctIndex": 1,
+    "explanation": "∫2x dx = x² + C, the reverse of differentiation.",
+    "topics": [
+      "calculus",
+      "integrals",
+      "integration"
+    ]
+  },
+  {
+    "id": "math-10",
+    "categoryId": "math",
+    "chapterId": "math-calc",
+    "difficulty": "hard",
+    "question": "What is the limit of (sin x)/x as x approaches 0?",
+    "options": [
+      "0",
+      "Infinity",
+      "1",
+      "Undefined for all x"
+    ],
+    "correctIndex": 2,
+    "explanation": "The standard trigonometric limit: lim x→0 (sin x)/x = 1.",
+    "topics": [
+      "calculus",
+      "limits"
+    ]
+  },
+  {
+    "id": "math-11",
+    "categoryId": "math",
+    "chapterId": "math-geo",
+    "difficulty": "easy",
+    "question": "How many degrees are in a full circle?",
+    "options": [
+      "180",
+      "270",
+      "360",
+      "90"
+    ],
+    "correctIndex": 2,
+    "explanation": "A full rotation around a point is 360 degrees.",
+    "topics": [
+      "geometry",
+      "angles",
+      "circle"
+    ]
+  },
+  {
+    "id": "math-12",
+    "categoryId": "math",
+    "chapterId": "math-geo",
+    "difficulty": "medium",
+    "question": "What is the area of a circle with radius 7? (Use π ≈ 22/7)",
+    "options": [
+      "44",
+      "154",
+      "308",
+      "49"
+    ],
+    "correctIndex": 1,
+    "explanation": "Area = πr² = (22/7) × 49 = 154 square units.",
+    "topics": [
+      "geometry",
+      "circle",
+      "area"
+    ]
+  },
+  {
+    "id": "sci-4",
+    "categoryId": "science",
+    "chapterId": "sci-phy",
+    "difficulty": "easy",
+    "question": "What is the SI unit of electric current?",
+    "options": [
+      "Volt",
+      "Ohm",
+      "Ampere",
+      "Watt"
+    ],
+    "correctIndex": 2,
+    "explanation": "Electric current is measured in amperes (A), named after André-Marie Ampère.",
+    "topics": [
+      "physics",
+      "electricity",
+      "current"
+    ]
+  },
+  {
+    "id": "sci-5",
+    "categoryId": "science",
+    "chapterId": "sci-phy",
+    "difficulty": "medium",
+    "question": "An object moves 100 metres in 20 seconds. What is its average speed?",
+    "options": [
+      "2 m/s",
+      "5 m/s",
+      "20 m/s",
+      "2000 m/s"
+    ],
+    "correctIndex": 1,
+    "explanation": "Speed = distance ÷ time = 100 ÷ 20 = 5 m/s.",
+    "topics": [
+      "physics",
+      "speed",
+      "motion",
+      "mechanics"
+    ]
+  },
+  {
+    "id": "sci-6",
+    "categoryId": "science",
+    "chapterId": "sci-phy",
+    "difficulty": "hard",
+    "question": "Which law states that energy cannot be created or destroyed, only transformed?",
+    "options": [
+      "Newton's Third Law",
+      "Law of Conservation of Energy",
+      "Ohm's Law",
+      "Hooke's Law"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Law of Conservation of Energy (first law of thermodynamics) states total energy in an isolated system stays constant.",
+    "topics": [
+      "physics",
+      "energy",
+      "thermodynamics"
+    ]
+  },
+  {
+    "id": "sci-7",
+    "categoryId": "science",
+    "chapterId": "sci-chem",
+    "difficulty": "easy",
+    "question": "What is the chemical formula of common table salt?",
+    "options": [
+      "NaCl",
+      "KCl",
+      "CaCO3",
+      "NaOH"
+    ],
+    "correctIndex": 0,
+    "explanation": "Table salt is sodium chloride, NaCl.",
+    "topics": [
+      "chemistry",
+      "compounds",
+      "salt"
+    ]
+  },
+  {
+    "id": "sci-8",
+    "categoryId": "science",
+    "chapterId": "sci-chem",
+    "difficulty": "medium",
+    "question": "What is the pH of a neutral solution at room temperature?",
+    "options": [
+      "0",
+      "1",
+      "7",
+      "14"
+    ],
+    "correctIndex": 2,
+    "explanation": "A pH of 7 is neutral; below 7 is acidic and above 7 is basic (alkaline).",
+    "topics": [
+      "chemistry",
+      "ph",
+      "acids and bases"
+    ]
+  },
+  {
+    "id": "sci-9",
+    "categoryId": "science",
+    "chapterId": "sci-chem",
+    "difficulty": "hard",
+    "question": "How many electrons can the first (innermost) shell of an atom hold at most?",
+    "options": [
+      "2",
+      "8",
+      "18",
+      "32"
+    ],
+    "correctIndex": 0,
+    "explanation": "The first electron shell (n=1) holds a maximum of 2 electrons (2n² = 2).",
+    "topics": [
+      "chemistry",
+      "atoms",
+      "electrons",
+      "periodic table"
+    ]
+  },
+  {
+    "id": "sci-10",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which process do green plants use to make food from sunlight?",
+    "options": [
+      "Respiration",
+      "Photosynthesis",
+      "Fermentation",
+      "Digestion"
+    ],
+    "correctIndex": 1,
+    "explanation": "Photosynthesis converts sunlight, water and carbon dioxide into glucose and oxygen.",
+    "topics": [
+      "biology",
+      "photosynthesis",
+      "plants"
+    ]
+  },
+  {
+    "id": "sci-11",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "Which molecule carries genetic instructions in living organisms?",
+    "options": [
+      "RNA only",
+      "ATP",
+      "DNA",
+      "Glucose"
+    ],
+    "correctIndex": 2,
+    "explanation": "DNA (deoxyribonucleic acid) stores the genetic instructions for development and functioning.",
+    "topics": [
+      "biology",
+      "dna",
+      "genetics",
+      "cell"
+    ]
+  },
+  {
+    "id": "sci-12",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "hard",
+    "question": "In a Punnett square, crossing two heterozygous parents (Aa × Aa) gives what probability of a homozygous recessive (aa) offspring?",
+    "options": [
+      "0%",
+      "25%",
+      "50%",
+      "75%"
+    ],
+    "correctIndex": 1,
+    "explanation": "Aa × Aa gives AA 25%, Aa 50%, aa 25% — so homozygous recessive is 25%.",
+    "topics": [
+      "biology",
+      "genetics",
+      "punnett square"
+    ]
+  },
+  {
+    "id": "hist-3",
+    "categoryId": "history",
+    "chapterId": "hist-ancient",
+    "difficulty": "easy",
+    "question": "The Great Wall was built to protect which ancient country?",
+    "options": [
+      "Japan",
+      "India",
+      "China",
+      "Persia"
+    ],
+    "correctIndex": 2,
+    "explanation": "China built the Great Wall over centuries to guard against northern invasions.",
+    "topics": [
+      "china",
+      "ancient civilizations",
+      "great wall"
+    ]
+  },
+  {
+    "id": "hist-4",
+    "categoryId": "history",
+    "chapterId": "hist-ancient",
+    "difficulty": "medium",
+    "question": "Which ancient civilisation developed the first known system of writing called cuneiform?",
+    "options": [
+      "Egyptians",
+      "Sumerians",
+      "Romans",
+      "Greeks"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Sumerians of Mesopotamia developed cuneiform around 3400 BCE.",
+    "topics": [
+      "mesopotamia",
+      "ancient civilizations",
+      "writing",
+      "sumerians"
+    ]
+  },
+  {
+    "id": "hist-5",
+    "categoryId": "history",
+    "chapterId": "hist-ancient",
+    "difficulty": "hard",
+    "question": "In which year was the city of Rome traditionally founded?",
+    "options": [
+      "753 BCE",
+      "509 BCE",
+      "44 BCE",
+      "476 CE"
+    ],
+    "correctIndex": 0,
+    "explanation": "Tradition dates Rome's founding by Romulus to 753 BCE.",
+    "topics": [
+      "rome",
+      "ancient civilizations",
+      "roman empire"
+    ]
+  },
+  {
+    "id": "hist-6",
+    "categoryId": "history",
+    "chapterId": "hist-medieval",
+    "difficulty": "easy",
+    "question": "In the feudal system, who worked the land in exchange for protection?",
+    "options": [
+      "Knights",
+      "Serfs / Peasants",
+      "Kings",
+      "Merchants"
+    ],
+    "correctIndex": 1,
+    "explanation": "Serfs worked the lord's land and received protection and a small plot in return.",
+    "topics": [
+      "feudalism",
+      "medieval",
+      "feudal system"
+    ]
+  },
+  {
+    "id": "hist-7",
+    "categoryId": "history",
+    "chapterId": "hist-medieval",
+    "difficulty": "medium",
+    "question": "The Magna Carta, limiting the king's power, was signed in England in which year?",
+    "options": [
+      "1066",
+      "1215",
+      "1348",
+      "1453"
+    ],
+    "correctIndex": 1,
+    "explanation": "King John signed the Magna Carta in 1215 under pressure from his barons.",
+    "topics": [
+      "magna carta",
+      "medieval",
+      "england"
+    ]
+  },
+  {
+    "id": "hist-8",
+    "categoryId": "history",
+    "chapterId": "hist-medieval",
+    "difficulty": "medium",
+    "question": "The Black Death that devastated Europe was caused by which disease?",
+    "options": [
+      "Smallpox",
+      "Cholera",
+      "Bubonic Plague",
+      "Malaria"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Black Death (1347–1351) was an outbreak of bubonic plague spread by fleas on rats.",
+    "topics": [
+      "black death",
+      "medieval",
+      "plague"
+    ]
+  },
+  {
+    "id": "hist-9",
+    "categoryId": "history",
+    "chapterId": "hist-medieval",
+    "difficulty": "hard",
+    "question": "Constantinople fell to the Ottoman Empire in which year, ending the Byzantine Empire?",
+    "options": [
+      "1204",
+      "1453",
+      "1492",
+      "1520"
+    ],
+    "correctIndex": 1,
+    "explanation": "Sultan Mehmed II captured Constantinople in 1453, ending the Byzantine Empire.",
+    "topics": [
+      "ottoman empire",
+      "medieval",
+      "constantinople",
+      "byzantine"
+    ]
+  },
+  {
+    "id": "hist-10",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "Who was the first President of the United States?",
+    "options": [
+      "Abraham Lincoln",
+      "Thomas Jefferson",
+      "George Washington",
+      "John Adams"
+    ],
+    "correctIndex": 2,
+    "explanation": "George Washington served as the first US President from 1789 to 1797.",
+    "topics": [
+      "usa",
+      "modern history",
+      "presidents"
+    ]
+  },
+  {
+    "id": "hist-11",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "medium",
+    "question": "World War I began in which year?",
+    "options": [
+      "1914",
+      "1918",
+      "1939",
+      "1905"
+    ],
+    "correctIndex": 0,
+    "explanation": "WWI began in 1914 after the assassination of Archduke Franz Ferdinand.",
+    "topics": [
+      "world war i",
+      "modern history",
+      "ww1"
+    ]
+  },
+  {
+    "id": "hist-12",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "hard",
+    "question": "The Berlin Wall fell in which year, symbolising the end of the Cold War era?",
+    "options": [
+      "1985",
+      "1989",
+      "1991",
+      "1979"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Berlin Wall fell on 9 November 1989, paving the way for German reunification.",
+    "topics": [
+      "cold war",
+      "modern history",
+      "berlin wall"
+    ]
   }
 ]

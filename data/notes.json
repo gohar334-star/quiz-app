@@ -22,5 +22,11 @@
     "categoryId": "science",
     "title": "Physics Laws & Formulas Summary",
     "summary": "• Speed = Distance / Time\n• Force (F) = m × a\n• Work (W) = Force × Distance\n• Kinetic Energy (KE) = ½ m v²\n• Potential Energy (PE) = m g h"
+  },
+  {
+    "id": "note-5",
+    "categoryId": "history",
+    "title": "World History Timeline Essentials",
+    "summary": "• 753 BCE: Rome founded\n• 1215: Magna Carta signed in England\n• 1453: Constantinople falls to the Ottomans\n• 1914–1918: World War I\n• 1939–1945: World War II\n• 1989: Berlin Wall falls"
   }
 ]

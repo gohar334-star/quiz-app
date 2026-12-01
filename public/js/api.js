@@ -93,9 +93,11 @@ const QuizAPI = {
   },
 
   /**
-   * Generate custom AI quiz questions via Gemini 2.5 Flash API
+   * Generate a topic quiz LOCALLY from the app's own question bank.
+   * No external API, no API key — the server matches the topic against
+   * categories, chapters and question topic tags.
    */
-  async generateAiQuiz(topic, difficulty = 'medium', count = 5) {
+  async generateTopicQuiz(topic, difficulty = 'mixed', count = 5) {
     try {
       const response = await fetch(`${API_BASE_URL}/generate-quiz`, {
         method: 'POST',
@@ -104,11 +106,30 @@ const QuizAPI = {
       });
       if (!response.ok) {
         const errData = await response.json();
-        throw new Error(errData.message || 'Failed to generate AI quiz');
+        throw new Error(errData.message || 'Failed to generate topic quiz');
       }
       return await response.json();
     } catch (error) {
-      console.error('QuizAPI Error [generateAiQuiz]:', error);
+      console.error('QuizAPI Error [generateTopicQuiz]:', error);
+      return { success: false, message: error.message };
+    }
+  },
+
+  /**
+   * Check one answer on the server (instant feedback without ever
+   * exposing the correct answer to the client in advance)
+   */
+  async checkAnswer(payload) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error('Failed to check answer');
+      return await response.json();
+    } catch (error) {
+      console.error('QuizAPI Error [checkAnswer]:', error);
       return { success: false, message: error.message };
     }
   }
