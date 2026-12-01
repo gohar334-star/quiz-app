@@ -54,5 +54,21 @@
     "topic": "Avogadro's Number",
     "front": "What is Avogadro's constant value?",
     "back": "6.022 × 10²³ particles per mole of substance."
+  },
+  {
+    "id": "fc-8",
+    "categoryId": "history",
+    "chapterId": "hist-medieval",
+    "topic": "Magna Carta",
+    "front": "What was the Magna Carta (1215)?",
+    "back": "A charter signed by King John of England that limited the king's power and established that even the king must follow the law — a foundation of constitutional government."
+  },
+  {
+    "id": "fc-9",
+    "categoryId": "history",
+    "chapterId": "hist-ancient",
+    "topic": "Roman Empire",
+    "front": "When was Rome traditionally founded, and when did the Western Roman Empire fall?",
+    "back": "Rome was traditionally founded in 753 BCE. The Western Roman Empire fell in 476 CE when Romulus Augustulus was deposed."
   }
 ]

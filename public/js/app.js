@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let appState = {
     currentCategory: null,        
     questions: [],                 
-    fullQuestions: null,           
     currentIndex: 0,               
     userAnswers: [],               
     timerEnabled: true,            
@@ -22,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     quizzesTaken: parseInt(localStorage.getItem('eduquiz_taken')) || 0,
     correctTotal: parseInt(localStorage.getItem('eduquiz_correct')) || 0,
     questionsTotal: parseInt(localStorage.getItem('eduquiz_total_q')) || 0,
-    bookmarks: JSON.parse(localStorage.getItem('eduquiz_bookmarks') || '[]'),
+    bookmarks: (() => { try { return JSON.parse(localStorage.getItem('eduquiz_bookmarks') || '[]'); } catch (e) { return []; } })(),
     flashcards: [],
     currentFcIndex: 0,
     negativeMarking: false
@@ -356,26 +355,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btnText = DOM.aiGenerateBtn.querySelector('.btn-text');
     const spinner = DOM.aiGenerateBtn.querySelector('.spinner');
-    btnText.textContent = 'Generating...';
+    btnText.textContent = 'Building...';
     spinner.classList.remove('hidden');
     DOM.aiGenerateBtn.disabled = true;
 
-    const res = await QuizAPI.generateAiQuiz(topic);
+    const res = await QuizAPI.generateTopicQuiz(topic);
 
-    btnText.textContent = 'Generate Quiz';
+    btnText.textContent = 'Build Quiz';
     spinner.classList.add('hidden');
     DOM.aiGenerateBtn.disabled = false;
 
     if (res.success && res.questions && res.questions.length > 0) {
-      appState.currentCategory = { id: 'ai', name: `AI: ${topic}` };
+      appState.currentCategory = { id: 'topic', name: `Topic: ${topic}` };
       appState.questions = res.questions;
-      appState.fullQuestions = res.fullQuestions;
       appState.currentIndex = 0;
       appState.userAnswers = [];
       DOM.aiInput.value = '';
       beginQuizSession();
     } else {
-      alert('Error generating AI quiz: ' + (res.message || 'Please try again.'));
+      alert('Error generating topic quiz: ' + (res.message || 'Please try again.'));
     }
   }
 
@@ -399,7 +397,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (res.success && res.questions && res.questions.length > 0) {
       appState.currentCategory = { id: subject || 'custom', name: `Custom Test (${difficulty.toUpperCase()})` };
       appState.questions = res.questions;
-      appState.fullQuestions = null;
       appState.currentIndex = 0;
       appState.userAnswers = [];
       beginQuizSession();
@@ -414,7 +411,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (res.success && res.questions && res.questions.length > 0) {
       appState.currentCategory = { id: params.categoryId || 'quiz', name: params.name || 'Subject Test' };
       appState.questions = res.questions;
-      appState.fullQuestions = null;
       appState.currentIndex = 0;
       appState.userAnswers = [];
       appState.negativeMarking = false;
@@ -602,14 +598,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function handleOptionSelection(selectedIndex, selectedOptionText, clickedBtn) {
+  async function handleOptionSelection(selectedIndex, selectedOptionText, clickedBtn) {
     stopTimer();
 
     const allOptionBtns = DOM.optionsContainer.querySelectorAll('.option-btn');
     allOptionBtns.forEach(btn => btn.disabled = true);
 
     const currentQ = appState.questions[appState.currentIndex];
-    
+
     appState.userAnswers.push({
       questionId: currentQ.id,
       selectedIndex,
@@ -620,37 +616,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     clickedBtn.classList.add('selected');
 
-    if (appState.fullQuestions) {
-      const fullQ = appState.fullQuestions.find(q => q.id === currentQ.id);
-      if (fullQ) {
-        const isCorrect = selectedOptionText === fullQ.options[fullQ.correctIndex];
-        if (isCorrect) {
-          clickedBtn.classList.add('correct');
-          playSfx('correct');
-          appState.streakCount++;
-          updateStreakUI();
-          showFeedback(true, 'Correct Answer! 🎉', fullQ.explanation);
-        } else {
-          clickedBtn.classList.add('incorrect');
-          playSfx('incorrect');
-          appState.streakCount = 0;
-          updateStreakUI();
+    // Instant feedback is checked on the server for every quiz type.
+    // The correct answer is never sent to the browser in advance.
+    const res = await QuizAPI.checkAnswer({
+      questionId: currentQ.id,
+      selectedOptionText,
+      selectedIndex,
+      optionMapping: currentQ.optionMapping
+    });
 
-          const correctText = fullQ.options[fullQ.correctIndex];
-          const correctDisplayIdx = currentQ.options.findIndex(opt => opt === correctText);
-          if (correctDisplayIdx >= 0) {
-            allOptionBtns[correctDisplayIdx].classList.add('correct');
-          }
-          showFeedback(false, 'Incorrect Answer', fullQ.explanation);
+    if (res.success) {
+      if (res.isCorrect) {
+        clickedBtn.classList.add('correct');
+        playSfx('correct');
+        appState.streakCount++;
+        updateStreakUI();
+        showFeedback(true, 'Correct Answer! 🎉', res.explanation);
+      } else {
+        clickedBtn.classList.add('incorrect');
+        playSfx('incorrect');
+        appState.streakCount = 0;
+        updateStreakUI();
+
+        const correctDisplayIdx = currentQ.options.findIndex(opt => opt === res.correctOptionText);
+        if (correctDisplayIdx >= 0) {
+          allOptionBtns[correctDisplayIdx].classList.add('correct');
         }
+        showFeedback(false, 'Incorrect Answer', res.explanation);
       }
-    } else {
-      playSfx('correct');
     }
 
     DOM.nextQuestionBtn.disabled = false;
-    DOM.nextQuestionBtn.textContent = (appState.currentIndex === appState.questions.length - 1) 
-      ? 'View Final Results 🏆' 
+    DOM.nextQuestionBtn.textContent = (appState.currentIndex === appState.questions.length - 1)
+      ? 'View Final Results 🏆'
       : 'Next Question ➔';
   }
 
@@ -739,7 +737,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const payload = {
       categoryId: appState.currentCategory.id,
       userAnswers: appState.userAnswers,
-      customQuestions: appState.fullQuestions,
       negativeMarking: appState.negativeMarking
     };
 

@@ -1,7 +1,7 @@
 {
   "name": "quiz-app",
   "version": "1.0.0",
-  "description": "A student-friendly full-stack Quiz Application using Node.js, Express, and Vanilla JavaScript",
+  "description": "A student-friendly full-stack Quiz Application using Node.js, Express, and Vanilla JavaScript — 100% API-free, no API keys needed",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -18,7 +18,6 @@
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
     "express": "^4.19.2"
   }
 }

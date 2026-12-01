@@ -4,12 +4,24 @@
     "name": "Computer Science",
     "icon": "💻",
     "description": "Programming, Algorithms, Database Systems & Web Development.",
-    "questionCount": 16,
+    "questionCount": 14,
     "chapters": [
-      { "id": "cs-oop", "name": "Object-Oriented Programming (OOP)" },
-      { "id": "cs-dbms", "name": "Database Management Systems (DBMS)" },
-      { "id": "cs-dsa", "name": "Data Structures & Algorithms (DSA)" },
-      { "id": "cs-web", "name": "Web Development & Frontend" }
+      {
+        "id": "cs-oop",
+        "name": "Object-Oriented Programming (OOP)"
+      },
+      {
+        "id": "cs-dbms",
+        "name": "Database Management Systems (DBMS)"
+      },
+      {
+        "id": "cs-dsa",
+        "name": "Data Structures & Algorithms (DSA)"
+      },
+      {
+        "id": "cs-web",
+        "name": "Web Development & Frontend"
+      }
     ]
   },
   {
@@ -19,9 +31,18 @@
     "description": "Algebra, Calculus, Geometry & Problem Solving.",
     "questionCount": 12,
     "chapters": [
-      { "id": "math-alg", "name": "Linear Algebra & Equations" },
-      { "id": "math-calc", "name": "Calculus & Derivatives" },
-      { "id": "math-geo", "name": "Geometry & Trigonometry" }
+      {
+        "id": "math-alg",
+        "name": "Linear Algebra & Equations"
+      },
+      {
+        "id": "math-calc",
+        "name": "Calculus & Derivatives"
+      },
+      {
+        "id": "math-geo",
+        "name": "Geometry & Trigonometry"
+      }
     ]
   },
   {
@@ -31,9 +52,18 @@
     "description": "Physics, Chemistry, Biology & Natural Science.",
     "questionCount": 12,
     "chapters": [
-      { "id": "sci-phy", "name": "Physics & Motion" },
-      { "id": "sci-chem", "name": "Chemistry & Periodic Table" },
-      { "id": "sci-bio", "name": "Biology & Cell Genetics" }
+      {
+        "id": "sci-phy",
+        "name": "Physics & Motion"
+      },
+      {
+        "id": "sci-chem",
+        "name": "Chemistry & Periodic Table"
+      },
+      {
+        "id": "sci-bio",
+        "name": "Biology & Cell Genetics"
+      }
     ]
   },
   {
@@ -43,9 +73,18 @@
     "description": "Ancient Civilizations, Empires & Modern Milestones.",
     "questionCount": 12,
     "chapters": [
-      { "id": "hist-ancient", "name": "Ancient Civilizations" },
-      { "id": "hist-medieval", "name": "Medieval & Feudal Era" },
-      { "id": "hist-modern", "name": "Modern World History" }
+      {
+        "id": "hist-ancient",
+        "name": "Ancient Civilizations"
+      },
+      {
+        "id": "hist-medieval",
+        "name": "Medieval & Feudal Era"
+      },
+      {
+        "id": "hist-modern",
+        "name": "Modern World History"
+      }
     ]
   }
 ]

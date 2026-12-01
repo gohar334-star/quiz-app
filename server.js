@@ -1,42 +1,46 @@
 /**
- * EduQuiz Pro Backend Server
+ * EduQuiz Pro Backend Server (API-free edition)
  * Technology Stack: Node.js, Express.js (JavaScript)
- * Features: Chapters, Difficulty Filtering, Negative Marking, Flashcards, Notes, Fisher-Yates Shuffling, and Gemini AI.
+ * Features: Chapters, Difficulty Filtering, Negative Marking, Flashcards, Notes,
+ *           Fisher-Yates Shuffling, and a LOCAL Topic Quiz Generator.
+ *
+ * No external API is used anywhere: no Gemini, no API keys, no internet calls.
+ * Topic quizzes are built from the app's own question bank (data/questions.json),
+ * matched by category names, chapter names and per-question "topics" tags.
+ * Correct answers are NEVER sent to the client before submission; instant
+ * feedback is checked on the server via POST /api/check.
  */
 
 const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
-require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// JSON File Paths
-const CATEGORIES_FILE = path.join(__dirname, 'data', 'categories.json');
-const QUESTIONS_FILE = path.join(__dirname, 'data', 'questions.json');
-const FLASHCARDS_FILE = path.join(__dirname, 'data', 'flashcards.json');
-const NOTES_FILE = path.join(__dirname, 'data', 'notes.json');
-
-// Helper to read JSON file safely
-function readJsonFile(filePath) {
+// ----------------------------------------------------
+// Data (loaded once and cached in memory)
+// ----------------------------------------------------
+function loadJson(fileName) {
   try {
-    if (!fs.existsSync(filePath)) return [];
-    const data = fs.readFileSync(filePath, 'utf8');
-    return JSON.parse(data);
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'data', fileName), 'utf8'));
   } catch (error) {
-    console.error(`Error reading ${filePath}:`, error);
+    console.error(`Error loading ${fileName}:`, error);
     return [];
   }
 }
 
-// Fisher-Yates Shuffle Helper
+const CATEGORIES = loadJson('categories.json');
+const QUESTIONS = loadJson('questions.json');
+const FLASHCARDS = loadJson('flashcards.json');
+const NOTES = loadJson('notes.json');
+const QUESTION_BY_ID = new Map(QUESTIONS.map(q => [q.id, q]));
+
 function shuffleArray(array) {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -46,94 +50,90 @@ function shuffleArray(array) {
   return arr;
 }
 
+// Strip the correct answer before sending a question to the client
+function toClientQuestion(q) {
+  const optionObjects = q.options.map((text, origIndex) => ({ text, origIndex }));
+  const shuffledOpts = shuffleArray(optionObjects);
+  return {
+    id: q.id,
+    categoryId: q.categoryId,
+    chapterId: q.chapterId,
+    difficulty: q.difficulty || 'medium',
+    question: q.question,
+    options: shuffledOpts.map(o => o.text),
+    optionMapping: shuffledOpts.map(o => o.origIndex)
+  };
+}
+
+function pickQuestions(pool, count) {
+  return shuffleArray(pool).slice(0, count).map(toClientQuestion);
+}
+
 // ----------------------------------------------------
 // API ROUTES
 // ----------------------------------------------------
 
-/**
- * GET /api/categories
- * Returns categories and chapters
- */
 app.get('/api/categories', (req, res) => {
-  const categories = readJsonFile(CATEGORIES_FILE);
+  const counts = {};
+  for (const q of QUESTIONS) counts[q.categoryId] = (counts[q.categoryId] || 0) + 1;
+  const categories = CATEGORIES.map(c => ({ ...c, questionCount: counts[c.id] || 0 }));
   res.json({ success: true, categories });
 });
 
-/**
- * GET /api/quizzes
- * Query Params: categoryId, chapterId, difficulty (easy, medium, hard, mixed), count
- */
 app.get('/api/quizzes', (req, res) => {
   const { categoryId, chapterId, difficulty } = req.query;
-  const count = parseInt(req.query.count) || 5;
+  const count = Math.min(Math.max(parseInt(req.query.count) || 5, 1), 50);
 
-  let questions = readJsonFile(QUESTIONS_FILE);
+  let questions = QUESTIONS;
+  if (categoryId) questions = questions.filter(q => q.categoryId === categoryId);
+  if (chapterId) questions = questions.filter(q => q.chapterId === chapterId);
+  if (difficulty && difficulty !== 'mixed') questions = questions.filter(q => q.difficulty === difficulty);
 
-  if (categoryId) {
-    questions = questions.filter(q => q.categoryId === categoryId);
+  // No silent fallback to a different chapter/category: an empty result is
+  // reported honestly so the UI can tell the student.
+  const clientQuestions = pickQuestions(questions, count);
+  res.json({ success: true, totalQuestions: clientQuestions.length, questions: clientQuestions });
+});
+
+app.get('/api/quizzes/:categoryId', (req, res) => {
+  const count = Math.min(Math.max(parseInt(req.query.count) || 5, 1), 50);
+  const questions = QUESTIONS.filter(q => q.categoryId === req.params.categoryId);
+  const clientQuestions = pickQuestions(questions, count);
+  res.json({ success: true, totalQuestions: clientQuestions.length, questions: clientQuestions });
+});
+
+/**
+ * POST /api/check — instant per-question feedback, checked on the server so
+ * the correct answer is never exposed to the client in advance.
+ */
+app.post('/api/check', (req, res) => {
+  const { questionId, selectedOptionText, selectedIndex, optionMapping } = req.body || {};
+  const q = QUESTION_BY_ID.get(questionId);
+  if (!q) return res.status(404).json({ success: false, message: 'Question not found.' });
+
+  let isCorrect = false;
+  if (typeof selectedOptionText === 'string') {
+    isCorrect = selectedOptionText === q.options[q.correctIndex];
+  } else if (Array.isArray(optionMapping) && typeof selectedIndex === 'number') {
+    isCorrect = optionMapping[selectedIndex] === q.correctIndex;
+  } else if (typeof selectedIndex === 'number') {
+    isCorrect = selectedIndex === q.correctIndex;
   }
-
-  if (chapterId) {
-    questions = questions.filter(q => q.chapterId === chapterId);
-  }
-
-  if (difficulty && difficulty !== 'mixed') {
-    questions = questions.filter(q => q.difficulty === difficulty);
-  }
-
-  if (questions.length === 0) {
-    // Fallback: if no specific question found, return available category questions
-    const allQuestions = readJsonFile(QUESTIONS_FILE);
-    questions = categoryId ? allQuestions.filter(q => q.categoryId === categoryId) : allQuestions;
-  }
-
-  // Shuffle question selection & option positions
-  const shuffledQuestions = shuffleArray(questions).slice(0, count);
-
-  const clientQuestions = shuffledQuestions.map(q => {
-    const optionObjects = q.options.map((text, origIndex) => ({ text, origIndex }));
-    const shuffledOpts = shuffleArray(optionObjects);
-
-    return {
-      id: q.id,
-      categoryId: q.categoryId,
-      chapterId: q.chapterId,
-      difficulty: q.difficulty || 'medium',
-      question: q.question,
-      options: shuffledOpts.map(o => o.text),
-      optionMapping: shuffledOpts.map(o => o.origIndex)
-    };
-  });
 
   res.json({
     success: true,
-    totalQuestions: clientQuestions.length,
-    questions: clientQuestions
+    isCorrect,
+    correctOptionText: q.options[q.correctIndex],
+    explanation: q.explanation || 'No explanation provided.'
   });
 });
 
 /**
- * GET /api/quizzes/:categoryId (Backward compatibility)
- */
-app.get('/api/quizzes/:categoryId', (req, res) => {
-  req.query.categoryId = req.params.categoryId;
-  return app._router.handle({ method: 'GET', url: '/api/quizzes', query: req.query }, res);
-});
-
-/**
- * POST /api/submit
- * Validates answers, calculates score, negative marking (-0.25), XP points, and grade
+ * POST /api/submit — validated against the SERVER's question bank only.
+ * Any question data sent by the client is ignored, so scores cannot be forged.
  */
 app.post('/api/submit', (req, res) => {
-  const { categoryId, userAnswers, customQuestions, negativeMarking } = req.body;
-
-  let sourceQuestions = [];
-  if (customQuestions && Array.isArray(customQuestions) && customQuestions.length > 0) {
-    sourceQuestions = customQuestions;
-  } else {
-    const allQuestions = readJsonFile(QUESTIONS_FILE);
-    sourceQuestions = categoryId ? allQuestions.filter(q => q.categoryId === categoryId) : allQuestions;
-  }
+  const { userAnswers, negativeMarking } = req.body || {};
 
   if (!userAnswers || !Array.isArray(userAnswers)) {
     return res.status(400).json({ success: false, message: 'Invalid payload. userAnswers array required.' });
@@ -144,22 +144,20 @@ app.post('/api/submit', (req, res) => {
   let unattemptedCount = 0;
 
   const review = userAnswers.map(ua => {
-    const q = sourceQuestions.find(item => item.id === ua.questionId);
+    const q = QUESTION_BY_ID.get(ua.questionId);
     if (!q) return null;
 
     let isCorrect = false;
-    const isAttempted = ua.selectedIndex !== null && ua.selectedIndex >= 0;
+    const isAttempted = ua.selectedIndex !== null && ua.selectedIndex !== undefined && ua.selectedIndex >= 0;
 
     if (isAttempted) {
       if (ua.selectedOptionText) {
         isCorrect = ua.selectedOptionText === q.options[q.correctIndex];
       } else if (ua.optionMapping) {
-        const originalIndex = ua.optionMapping[ua.selectedIndex];
-        isCorrect = originalIndex === q.correctIndex;
+        isCorrect = ua.optionMapping[ua.selectedIndex] === q.correctIndex;
       } else {
         isCorrect = ua.selectedIndex === q.correctIndex;
       }
-
       if (isCorrect) correctCount++;
       else incorrectCount++;
     } else {
@@ -180,8 +178,6 @@ app.post('/api/submit', (req, res) => {
   }).filter(Boolean);
 
   const total = review.length;
-  
-  // Score calculation with optional Negative Marking (-0.25 deduction)
   let rawScore = correctCount;
   let penalty = 0;
   if (negativeMarking) {
@@ -192,7 +188,6 @@ app.post('/api/submit', (req, res) => {
   const percentage = total > 0 ? Math.round((rawScore / total) * 100) : 0;
   const totalXP = Math.round(correctCount * 100 - (penalty * 25));
 
-  // Grade evaluation
   let grade = 'F';
   let badge = 'Needs Practice 📚';
   if (percentage >= 90) { grade = 'A+'; badge = 'Outstanding Master! 🌟'; }
@@ -202,143 +197,96 @@ app.post('/api/submit', (req, res) => {
 
   res.json({
     success: true,
-    summary: {
-      score: rawScore,
-      correctCount,
-      incorrectCount,
-      unattemptedCount,
-      total,
-      percentage,
-      penalty,
-      grade,
-      badge,
-      totalXP: Math.max(0, totalXP)
-    },
+    summary: { score: rawScore, correctCount, incorrectCount, unattemptedCount, total, percentage, penalty, grade, badge, totalXP: Math.max(0, totalXP) },
     review
   });
 });
 
-/**
- * GET /api/flashcards
- * Returns study flashcard decks
- */
 app.get('/api/flashcards', (req, res) => {
   const { categoryId } = req.query;
-  let flashcards = readJsonFile(FLASHCARDS_FILE);
-
-  if (categoryId) {
-    flashcards = flashcards.filter(f => f.categoryId === categoryId);
-  }
-
+  const flashcards = categoryId ? FLASHCARDS.filter(f => f.categoryId === categoryId) : FLASHCARDS;
   res.json({ success: true, flashcards });
 });
 
-/**
- * GET /api/notes
- * Returns revision cheat sheet notes
- */
 app.get('/api/notes', (req, res) => {
   const { categoryId } = req.query;
-  let notes = readJsonFile(NOTES_FILE);
-
-  if (categoryId) {
-    notes = notes.filter(n => n.categoryId === categoryId);
-  }
-
+  const notes = categoryId ? NOTES.filter(n => n.categoryId === categoryId) : NOTES;
   res.json({ success: true, notes });
 });
 
 /**
- * POST /api/generate-quiz
- * Uses Gemini 2.5 Flash API to generate dynamic AI quiz questions with difficulty & count settings
+ * POST /api/generate-quiz (LOCAL topic generator — no external API)
+ * Matches the topic against category names, chapter names and question
+ * "topics" tags. Falls back to a mixed quiz, honestly labelled via matchedAs.
  */
-app.post('/api/generate-quiz', async (req, res) => {
-  const { topic, difficulty = 'medium', count = 5 } = req.body;
-  const apiKey = process.env.GEMINI_API_KEY;
+app.post('/api/generate-quiz', (req, res) => {
+  const { topic, difficulty = 'mixed' } = req.body || {};
+  const count = Math.min(Math.max(parseInt(req.body && req.body.count) || 5, 1), 20);
 
-  if (!topic || topic.trim() === '') {
+  if (!topic || String(topic).trim() === '') {
     return res.status(400).json({ success: false, message: 'Topic is required.' });
   }
 
-  if (!apiKey) {
-    return res.status(500).json({ success: false, message: 'Gemini API key is not configured.' });
+  const needle = String(topic).trim().toLowerCase();
+  const words = needle.split(/[^a-z0-9]+/).filter(w => w.length > 2);
+
+  function score(q) {
+    let s = 0;
+    const tags = (q.topics || []).map(t => t.toLowerCase());
+    if (tags.some(t => t === needle)) s += 10;
+    if (tags.some(t => t.includes(needle) || (t.length > 2 && needle.includes(t)))) s += 6;
+    if (words.some(w => tags.some(t => t.includes(w)))) s += 4;
+    const cat = CATEGORIES.find(c => c.id === q.categoryId);
+    if (cat && cat.name.toLowerCase().includes(needle)) s += 5;
+    const chapter = cat && (cat.chapters || []).find(ch => ch.id === q.chapterId);
+    if (chapter && chapter.name.toLowerCase().includes(needle)) s += 5;
+    if (q.question.toLowerCase().includes(needle)) s += 2;
+    return s;
   }
 
-  try {
-    const prompt = `Generate a ${count}-question multiple choice quiz for students on the topic "${topic}" with difficulty level "${difficulty}".
-Output MUST be a valid JSON array containing exactly ${count} objects. Do NOT include markdown code fences or backticks.
-Each object must have the following keys:
-- "id": a unique string ID starting with "ai-1", "ai-2", etc.
-- "question": clear educational question
-- "options": an array of exactly 4 strings
-- "correctIndex": integer 0, 1, 2, or 3
-- "explanation": concise 1-2 sentence explanation of why the correct option is right.`;
+  let pool = QUESTIONS.map(q => ({ q, s: score(q) })).filter(x => x.s > 0);
+  let matchedAs = 'topic';
 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.7,
-          responseMimeType: "application/json"
-        }
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.candidates || !data.candidates[0]) {
-      console.error('Gemini API Error:', JSON.stringify(data));
-      throw new Error(data.error?.message || 'Failed to generate AI quiz');
-    }
-
-    let textResponse = data.candidates[0].content.parts[0].text.trim();
-    if (textResponse.startsWith('```json')) {
-      textResponse = textResponse.replace(/^```json\s*/, '').replace(/\s*```$/, '');
-    } else if (textResponse.startsWith('```')) {
-      textResponse = textResponse.replace(/^```\s*/, '').replace(/\s*```$/, '');
-    }
-
-    const generatedQuestions = JSON.parse(textResponse);
-    const shuffledGenQuestions = shuffleArray(generatedQuestions);
-
-    const clientQuestions = shuffledGenQuestions.map(q => {
-      const optionObjects = q.options.map((text, origIndex) => ({ text, origIndex }));
-      const shuffledOpts = shuffleArray(optionObjects);
-
-      return {
-        id: q.id,
-        difficulty,
-        question: q.question,
-        options: shuffledOpts.map(o => o.text),
-        optionMapping: shuffledOpts.map(o => o.origIndex)
-      };
-    });
-
-    res.json({
-      success: true,
-      topic,
-      totalQuestions: clientQuestions.length,
-      questions: clientQuestions,
-      fullQuestions: shuffledGenQuestions
-    });
-
-  } catch (error) {
-    console.error('Error generating AI quiz:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Could not generate AI quiz: ' + error.message
-    });
+  if (pool.length === 0) {
+    pool = QUESTIONS.map(q => ({ q, s: 1 }));
+    matchedAs = 'mixed (no exact topic match - showing a general quiz)';
   }
+
+  if (difficulty && difficulty !== 'mixed') {
+    const byDifficulty = pool.filter(x => x.q.difficulty === difficulty);
+    if (byDifficulty.length > 0) pool = byDifficulty;
+  }
+
+  const bestScore = Math.max(...pool.map(x => x.s));
+  const best = pool.filter(x => x.s === bestScore).map(x => x.q);
+  const rest = pool.filter(x => x.s < bestScore).map(x => x.q);
+  const ordered = [...shuffleArray(best), ...shuffleArray(rest)];
+  const chosen = ordered.slice(0, count);
+
+  res.json({
+    success: true,
+    topic,
+    matchedAs,
+    totalQuestions: chosen.length,
+    questions: chosen.map(toClientQuestion)
+  });
 });
 
-// Fallback to SPA index.html
+// Unknown API routes get a proper JSON 404 (not the SPA page)
+app.use('/api', (req, res) => {
+  res.status(404).json({ success: false, message: 'API route not found.' });
+});
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Start Express Server
-app.listen(PORT, () => {
-  console.log(`🚀 EduQuiz Pro Full Platform running at http://localhost:${PORT}`);
-});
+// Local development entry point. On Vercel the platform serves the app;
+// exporting it keeps both modes working.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`🚀 EduQuiz Pro (API-free) running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
