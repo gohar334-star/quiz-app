@@ -1073,3 +1073,164 @@ img, input, select, button {
     padding: 0.75rem 1rem;
   }
 }
+
+/* ==========================================================================
+   UI/UX polish: entrance animations, hero stats, time bar, confetti,
+   keyboard hint, press/focus states, print scorecard, reduced motion
+   ========================================================================== */
+
+/* Screen entrance */
+.view-screen.active-screen {
+  animation: screenIn 0.35s ease both;
+}
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Category cards lift on hover */
+.category-card {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+.category-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Buttons: tactile press + clear keyboard focus */
+.btn {
+  transition: transform var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn:focus-visible,
+.tab-btn:focus-visible,
+.chapter-btn:focus-visible,
+.option-btn:focus-visible,
+.header-badge-btn:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.55);
+  outline-offset: 2px;
+}
+.btn-large {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  font-size: 1.05rem;
+}
+
+/* Selected option: letter badge lights up too */
+.option-btn.selected .option-letter {
+  background-color: var(--primary-blue);
+  color: #fff;
+}
+
+/* Hero stats strip */
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+.hero-stat {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 0.4rem 0.9rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.hero-stat strong { color: var(--text-main); }
+.level-hint {
+  margin-top: 0.9rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Time bar */
+.time-bar-container {
+  width: 100%;
+  height: 5px;
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin: -1.25rem 0 1.5rem;
+}
+.time-bar-fill {
+  height: 100%;
+  background: var(--accent-orange);
+  border-radius: var(--radius-full);
+  transition: width 1s linear, background-color 0.3s;
+}
+.time-bar-fill.low {
+  background: var(--danger-red);
+}
+
+/* Keyboard hint */
+.keyboard-hint {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-light);
+  margin-bottom: 0.75rem;
+}
+@media (hover: none) {
+  .keyboard-hint { display: none; }
+}
+
+/* Confetti celebration */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 999;
+}
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.95;
+  animation-name: confettiFall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+@keyframes confettiFall {
+  to { transform: translateY(105vh) rotate(720deg); opacity: 0.7; }
+}
+
+/* Streak flame pulse */
+.streak-pill {
+  animation: streakPulse 1.6s ease-in-out infinite;
+}
+@keyframes streakPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Print: clean scorecard only */
+@media print {
+  .app-header, .app-footer, .result-actions, .nav-tabs-bar {
+    display: none !important;
+  }
+  body { background: #fff; color: #000; }
+  .card-ui, .score-card, .review-item {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #ccc !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
