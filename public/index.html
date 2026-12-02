@@ -62,6 +62,13 @@
       <div class="hero-section">
         <h1 class="hero-title">Master Any Subject with <span>EduQuiz Pro</span> 🚀</h1>
         <p class="hero-description">Select a chapter below, use the Custom Builder for exam mocks, or build a topic test instantly — no API key, no internet needed.</p>
+        <div class="hero-stats">
+          <span class="hero-stat">📚 <strong id="hero-stat-questions">50</strong> Questions</span>
+          <span class="hero-stat">🎯 <strong>4</strong> Subjects</span>
+          <span class="hero-stat">🃏 <strong id="hero-stat-flashcards">9</strong> Flashcards</span>
+          <span class="hero-stat">🆓 <strong>100% Free</strong> · No Sign-up</span>
+        </div>
+        <p class="level-hint">⭐ <strong>Easy</strong> = Class 1–5 &nbsp;·&nbsp; ⭐⭐ <strong>Medium</strong> = Class 6–8 &nbsp;·&nbsp; ⭐⭐⭐ <strong>Hard</strong> = Class 9–10</p>
       </div>
 
       <!-- AI Custom Quiz Generator Card -->
@@ -261,6 +268,11 @@
           <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
         </div>
 
+        <!-- Time Bar (shrinks as the per-question timer runs down) -->
+        <div class="time-bar-container" id="time-bar-container">
+          <div class="time-bar-fill" id="time-bar-fill" style="width: 100%;"></div>
+        </div>
+
         <!-- Question Card Body -->
         <div class="question-body">
           <h2 class="question-text" id="question-text">Question text will appear here...</h2>
@@ -283,6 +295,7 @@
         </div>
 
         <!-- Quiz Footer Controls -->
+        <p class="keyboard-hint">⌨️ Tip: Press <strong>1–4</strong> to answer, <strong>Enter</strong> for next question</p>
         <div class="quiz-footer">
           <button id="quit-quiz-btn" class="btn btn-secondary">Quit Quiz</button>
           <button id="next-question-btn" class="btn btn-primary" disabled>Next Question ➔</button>

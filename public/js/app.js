@@ -161,6 +161,8 @@ document.addEventListener('DOMContentLoaded', () => {
     timerContainer: document.getElementById('timer-container'),
     timerCountdown: document.getElementById('timer-countdown'),
     progressBarFill: document.getElementById('progress-bar-fill'),
+    timeBarContainer: document.getElementById('time-bar-container'),
+    timeBarFill: document.getElementById('time-bar-fill'),
     questionText: document.getElementById('question-text'),
     optionsContainer: document.getElementById('options-container'),
     feedbackBox: document.getElementById('feedback-box'),
@@ -247,6 +249,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Keyboard shortcuts: 1-4 / A-D answer, Enter = next (quiz screen only)
+    document.addEventListener('keydown', (e) => {
+      if (DOM.quizScreen.classList.contains('hidden-screen')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+      const key = e.key.toLowerCase();
+      const numMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+      if (key in numMap) {
+        const btns = DOM.optionsContainer.querySelectorAll('.option-btn:not(:disabled)');
+        const btn = btns[numMap[key]];
+        if (btn) btn.click();
+      } else if (e.key === 'Enter' && !DOM.nextQuestionBtn.disabled) {
+        e.preventDefault();
+        DOM.nextQuestionBtn.click();
+      }
+    });
+
     // Result Screen Buttons
     DOM.restartQuizBtn.addEventListener('click', restartCurrentQuiz);
     DOM.printScorecardBtn.addEventListener('click', () => window.print());
@@ -300,6 +318,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const res = await QuizAPI.fetchCategories();
     if (res.success && res.categories) {
+      const totalQ = res.categories.reduce((sum, c) => sum + (c.questionCount || 0), 0);
+      const hq = document.getElementById('hero-stat-questions');
+      if (hq && totalQ > 0) hq.textContent = totalQ;
       renderCategories(res.categories);
     } else {
       DOM.categoriesContainer.innerHTML = `<div class="loading-state"><p>⚠️ Failed to load subjects.</p></div>`;
@@ -437,6 +458,8 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadFlashcards() {
     const res = await QuizAPI.fetchFlashcards();
     if (res.success && res.flashcards && res.flashcards.length > 0) {
+      const hf = document.getElementById('hero-stat-flashcards');
+      if (hf) hf.textContent = res.flashcards.length;
       appState.flashcards = res.flashcards;
       appState.currentFcIndex = 0;
       renderFlashcard();
@@ -592,9 +615,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (appState.timerEnabled) {
       DOM.timerContainer.classList.remove('hidden');
+      if (DOM.timeBarContainer) DOM.timeBarContainer.classList.remove('hidden');
+      if (DOM.timeBarFill) { DOM.timeBarFill.style.width = '100%'; DOM.timeBarFill.classList.remove('low'); }
       startTimer();
     } else {
       DOM.timerContainer.classList.add('hidden');
+      if (DOM.timeBarContainer) DOM.timeBarContainer.classList.add('hidden');
     }
   }
 
@@ -689,6 +715,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updateTimerUI() {
     DOM.timerCountdown.textContent = `${appState.timerSeconds}s`;
+    if (DOM.timeBarFill) {
+      const pct = Math.max(0, (appState.timerSeconds / 15) * 100);
+      DOM.timeBarFill.style.width = `${pct}%`;
+      DOM.timeBarFill.classList.toggle('low', appState.timerSeconds <= 5);
+    }
     if (appState.timerSeconds <= 5) {
       DOM.timerContainer.classList.add('warning');
     } else {
@@ -759,6 +790,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       renderResults(res.summary, res.review);
       switchTab('result-screen');
+      if (res.summary.percentage >= 60) launchConfetti();
     } else {
       alert('Error submitting answers.');
     }
@@ -791,6 +823,25 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
       DOM.reviewContainer.appendChild(reviewCard);
     });
+  }
+
+  // Lightweight confetti celebration (no library, just animated pieces)
+  function launchConfetti() {
+    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#a78bfa'];
+    const layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    for (let i = 0; i < 60; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.backgroundColor = colors[i % colors.length];
+      piece.style.animationDelay = (Math.random() * 0.6) + 's';
+      piece.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+      piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+      layer.appendChild(piece);
+    }
+    document.body.appendChild(layer);
+    setTimeout(() => layer.remove(), 4500);
   }
 
   function restartCurrentQuiz() {
