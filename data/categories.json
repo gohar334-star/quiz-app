@@ -4,7 +4,7 @@
     "name": "Computer Science",
     "icon": "💻",
     "description": "Programming, Algorithms, Database Systems & Web Development.",
-    "questionCount": 14,
+    "questionCount": 22,
     "chapters": [
       {
         "id": "cs-oop",
@@ -29,7 +29,7 @@
     "name": "Mathematics",
     "icon": "📐",
     "description": "Algebra, Calculus, Geometry & Problem Solving.",
-    "questionCount": 12,
+    "questionCount": 24,
     "chapters": [
       {
         "id": "math-alg",
@@ -50,7 +50,7 @@
     "name": "General Science",
     "icon": "🔬",
     "description": "Physics, Chemistry, Biology & Natural Science.",
-    "questionCount": 12,
+    "questionCount": 24,
     "chapters": [
       {
         "id": "sci-phy",
@@ -71,7 +71,7 @@
     "name": "World History",
     "icon": "📜",
     "description": "Ancient Civilizations, Empires & Modern Milestones.",
-    "questionCount": 12,
+    "questionCount": 22,
     "chapters": [
       {
         "id": "hist-ancient",
