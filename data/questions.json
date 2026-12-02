@@ -1012,5 +1012,851 @@
       "modern history",
       "berlin wall"
     ]
+  },
+  {
+    "id": "math-13",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 15 + 7?",
+    "options": [
+      "20",
+      "21",
+      "22",
+      "23"
+    ],
+    "correctIndex": 2,
+    "explanation": "15 + 7 = 22.",
+    "topics": [
+      "addition",
+      "numbers",
+      "arithmetic"
+    ]
+  },
+  {
+    "id": "math-14",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 50 - 18?",
+    "options": [
+      "28",
+      "32",
+      "30",
+      "38"
+    ],
+    "correctIndex": 1,
+    "explanation": "50 - 18 = 32.",
+    "topics": [
+      "subtraction",
+      "numbers",
+      "arithmetic"
+    ]
+  },
+  {
+    "id": "math-15",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 6 × 7?",
+    "options": [
+      "36",
+      "42",
+      "48",
+      "37"
+    ],
+    "correctIndex": 1,
+    "explanation": "6 × 7 = 42.",
+    "topics": [
+      "multiplication",
+      "tables",
+      "arithmetic"
+    ]
+  },
+  {
+    "id": "math-16",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 36 ÷ 6?",
+    "options": [
+      "5",
+      "7",
+      "6",
+      "9"
+    ],
+    "correctIndex": 2,
+    "explanation": "36 ÷ 6 = 6, because 6 × 6 = 36.",
+    "topics": [
+      "division",
+      "arithmetic"
+    ]
+  },
+  {
+    "id": "math-17",
+    "categoryId": "math",
+    "chapterId": "math-geo",
+    "difficulty": "easy",
+    "question": "How many sides does a triangle have?",
+    "options": [
+      "4",
+      "3",
+      "5",
+      "6"
+    ],
+    "correctIndex": 1,
+    "explanation": "A triangle has 3 sides and 3 angles.",
+    "topics": [
+      "shapes",
+      "geometry",
+      "triangle"
+    ]
+  },
+  {
+    "id": "math-18",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "How many minutes are there in 2 hours?",
+    "options": [
+      "60",
+      "90",
+      "100",
+      "120"
+    ],
+    "correctIndex": 3,
+    "explanation": "1 hour = 60 minutes, so 2 hours = 120 minutes.",
+    "topics": [
+      "time",
+      "hours",
+      "measurement"
+    ]
+  },
+  {
+    "id": "math-19",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is half (1/2) of 30?",
+    "options": [
+      "10",
+      "12",
+      "15",
+      "20"
+    ],
+    "correctIndex": 2,
+    "explanation": "Half of 30 is 30 ÷ 2 = 15.",
+    "topics": [
+      "fractions",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-20",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is 1/4 + 1/4?",
+    "options": [
+      "1/8",
+      "2/4 (1/2)",
+      "1/2 only as 2/8",
+      "2/8"
+    ],
+    "correctIndex": 1,
+    "explanation": "Same denominators: 1/4 + 1/4 = 2/4, which simplifies to 1/2.",
+    "topics": [
+      "fractions",
+      "addition"
+    ]
+  },
+  {
+    "id": "math-21",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is 10% of 200?",
+    "options": [
+      "10",
+      "20",
+      "50",
+      "100"
+    ],
+    "correctIndex": 1,
+    "explanation": "10% of 200 = (10/100) × 200 = 20.",
+    "topics": [
+      "percentage",
+      "percent"
+    ]
+  },
+  {
+    "id": "math-22",
+    "categoryId": "math",
+    "chapterId": "math-geo",
+    "difficulty": "medium",
+    "question": "A rectangle has length 8 cm and width 5 cm. What is its area?",
+    "options": [
+      "13 cm²",
+      "26 cm²",
+      "40 cm²",
+      "45 cm²"
+    ],
+    "correctIndex": 2,
+    "explanation": "Area of a rectangle = length × width = 8 × 5 = 40 cm².",
+    "topics": [
+      "area",
+      "rectangle",
+      "geometry",
+      "measurement"
+    ]
+  },
+  {
+    "id": "math-23",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "hard",
+    "question": "Solve for x: 2x + 6 = 20",
+    "options": [
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "correctIndex": 2,
+    "explanation": "2x = 20 - 6 = 14, so x = 7.",
+    "topics": [
+      "algebra",
+      "equations",
+      "linear equations"
+    ]
+  },
+  {
+    "id": "math-24",
+    "categoryId": "math",
+    "chapterId": "math-geo",
+    "difficulty": "hard",
+    "question": "What is the value of sin 30°?",
+    "options": [
+      "1",
+      "√3/2",
+      "1/2",
+      "0"
+    ],
+    "correctIndex": 2,
+    "explanation": "sin 30° = 1/2, a standard trigonometric value used in Class 9-10.",
+    "topics": [
+      "trigonometry",
+      "sin",
+      "geometry"
+    ]
+  },
+  {
+    "id": "sci-13",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which animal is known as the King of the Jungle?",
+    "options": [
+      "Elephant",
+      "Tiger",
+      "Lion",
+      "Giraffe"
+    ],
+    "correctIndex": 2,
+    "explanation": "The lion is called the King of the Jungle because of its strength and courage.",
+    "topics": [
+      "animals",
+      "lion",
+      "wild animals"
+    ]
+  },
+  {
+    "id": "sci-14",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "What do plants need to grow?",
+    "options": [
+      "Only darkness",
+      "Sunlight and water",
+      "Only stones",
+      "Plastic"
+    ],
+    "correctIndex": 1,
+    "explanation": "Plants need sunlight, water and air to grow and make their food.",
+    "topics": [
+      "plants",
+      "growth",
+      "photosynthesis"
+    ]
+  },
+  {
+    "id": "sci-15",
+    "categoryId": "science",
+    "chapterId": "sci-phy",
+    "difficulty": "easy",
+    "question": "In which direction does the Sun rise?",
+    "options": [
+      "West",
+      "North",
+      "East",
+      "South"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Sun rises in the East and sets in the West.",
+    "topics": [
+      "sun",
+      "earth",
+      "directions"
+    ]
+  },
+  {
+    "id": "sci-16",
+    "categoryId": "science",
+    "chapterId": "sci-chem",
+    "difficulty": "easy",
+    "question": "What happens when ice is heated?",
+    "options": [
+      "It becomes steam directly",
+      "It melts into water",
+      "It becomes stone",
+      "Nothing"
+    ],
+    "correctIndex": 1,
+    "explanation": "On heating, ice (solid) melts and changes into water (liquid).",
+    "topics": [
+      "water",
+      "states of matter",
+      "ice"
+    ]
+  },
+  {
+    "id": "sci-17",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which organ pumps blood in our body?",
+    "options": [
+      "Brain",
+      "Liver",
+      "Heart",
+      "Lungs"
+    ],
+    "correctIndex": 2,
+    "explanation": "The heart pumps blood to all parts of the body.",
+    "topics": [
+      "human body",
+      "heart",
+      "organs"
+    ]
+  },
+  {
+    "id": "sci-18",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "How many senses do human beings have?",
+    "options": [
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "correctIndex": 2,
+    "explanation": "Humans have 5 senses: sight, hearing, smell, taste and touch.",
+    "topics": [
+      "human body",
+      "senses",
+      "organs"
+    ]
+  },
+  {
+    "id": "sci-19",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "Which vitamin does our body make with the help of sunlight?",
+    "options": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin D",
+      "Vitamin B12"
+    ],
+    "correctIndex": 2,
+    "explanation": "Sunlight helps our skin produce Vitamin D, which keeps bones strong.",
+    "topics": [
+      "vitamins",
+      "sunlight",
+      "health",
+      "human body"
+    ]
+  },
+  {
+    "id": "sci-20",
+    "categoryId": "science",
+    "chapterId": "sci-phy",
+    "difficulty": "medium",
+    "question": "Which of these materials is a good conductor of electricity?",
+    "options": [
+      "Rubber",
+      "Wood",
+      "Copper",
+      "Plastic"
+    ],
+    "correctIndex": 2,
+    "explanation": "Metals like copper allow electricity to pass through them easily, so wires are made of copper.",
+    "topics": [
+      "electricity",
+      "conductors",
+      "physics"
+    ]
+  },
+  {
+    "id": "sci-21",
+    "categoryId": "science",
+    "chapterId": "sci-phy",
+    "difficulty": "medium",
+    "question": "What force pulls objects towards the Earth?",
+    "options": [
+      "Magnetism",
+      "Friction",
+      "Gravity",
+      "Electricity"
+    ],
+    "correctIndex": 2,
+    "explanation": "Gravity is the force that pulls everything towards the centre of the Earth.",
+    "topics": [
+      "gravity",
+      "force",
+      "physics"
+    ]
+  },
+  {
+    "id": "sci-22",
+    "categoryId": "science",
+    "chapterId": "sci-chem",
+    "difficulty": "medium",
+    "question": "Which gas do human beings need to breathe to live?",
+    "options": [
+      "Carbon dioxide",
+      "Nitrogen",
+      "Oxygen",
+      "Hydrogen"
+    ],
+    "correctIndex": 2,
+    "explanation": "We breathe in oxygen, which our body uses to produce energy.",
+    "topics": [
+      "oxygen",
+      "air",
+      "gases",
+      "human body"
+    ]
+  },
+  {
+    "id": "sci-23",
+    "categoryId": "science",
+    "chapterId": "sci-chem",
+    "difficulty": "hard",
+    "question": "Lemon juice tastes sour because it contains which acid?",
+    "options": [
+      "Sulphuric acid",
+      "Citric acid",
+      "Hydrochloric acid",
+      "Nitric acid"
+    ],
+    "correctIndex": 1,
+    "explanation": "Lemons contain citric acid, which gives them their sour taste.",
+    "topics": [
+      "acids",
+      "chemistry",
+      "food"
+    ]
+  },
+  {
+    "id": "sci-24",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "hard",
+    "question": "Which blood cells carry oxygen in our body?",
+    "options": [
+      "White blood cells",
+      "Platelets",
+      "Red blood cells",
+      "Plasma cells"
+    ],
+    "correctIndex": 2,
+    "explanation": "Red blood cells contain haemoglobin, which carries oxygen to all body parts.",
+    "topics": [
+      "blood",
+      "human body",
+      "cells",
+      "biology"
+    ]
+  },
+  {
+    "id": "hist-13",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "Who is the founder of Pakistan?",
+    "options": [
+      "Allama Iqbal",
+      "Quaid-e-Azam Muhammad Ali Jinnah",
+      "Liaquat Ali Khan",
+      "Sir Syed Ahmad Khan"
+    ],
+    "correctIndex": 1,
+    "explanation": "Quaid-e-Azam Muhammad Ali Jinnah founded Pakistan in 1947.",
+    "topics": [
+      "pakistan",
+      "quaid-e-azam",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-14",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "On which date is Pakistan's Independence Day celebrated?",
+    "options": [
+      "23 March",
+      "14 August",
+      "6 September",
+      "25 December"
+    ],
+    "correctIndex": 1,
+    "explanation": "Pakistan became independent on 14 August 1947.",
+    "topics": [
+      "pakistan",
+      "independence day",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-15",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "What is the capital city of Pakistan?",
+    "options": [
+      "Karachi",
+      "Lahore",
+      "Islamabad",
+      "Peshawar"
+    ],
+    "correctIndex": 2,
+    "explanation": "Islamabad is the capital city of Pakistan.",
+    "topics": [
+      "pakistan",
+      "capital",
+      "geography",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-16",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "What is the national language of Pakistan?",
+    "options": [
+      "Punjabi",
+      "Urdu",
+      "Sindhi",
+      "Pashto"
+    ],
+    "correctIndex": 1,
+    "explanation": "Urdu is the national language of Pakistan.",
+    "topics": [
+      "pakistan",
+      "urdu",
+      "national language",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-17",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "medium",
+    "question": "Who is the national poet of Pakistan?",
+    "options": [
+      "Mirza Ghalib",
+      "Allama Iqbal",
+      "Faiz Ahmad Faiz",
+      "Ahmed Faraz"
+    ],
+    "correctIndex": 1,
+    "explanation": "Allama Muhammad Iqbal is the national poet of Pakistan; his poetry inspired the Pakistan Movement.",
+    "topics": [
+      "pakistan",
+      "allama iqbal",
+      "poetry",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-18",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "medium",
+    "question": "Who was the first human to walk on the Moon?",
+    "options": [
+      "Yuri Gagarin",
+      "Neil Armstrong",
+      "Buzz Aldrin",
+      "Michael Collins"
+    ],
+    "correctIndex": 1,
+    "explanation": "Neil Armstrong landed on the Moon on 20 July 1969 during the Apollo 11 mission.",
+    "topics": [
+      "moon",
+      "space",
+      "general knowledge"
+    ]
+  },
+  {
+    "id": "hist-19",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "medium",
+    "question": "Which is the largest ocean in the world?",
+    "options": [
+      "Atlantic Ocean",
+      "Indian Ocean",
+      "Arctic Ocean",
+      "Pacific Ocean"
+    ],
+    "correctIndex": 3,
+    "explanation": "The Pacific Ocean is the largest and deepest ocean on Earth.",
+    "topics": [
+      "oceans",
+      "geography",
+      "general knowledge"
+    ]
+  },
+  {
+    "id": "hist-20",
+    "categoryId": "history",
+    "chapterId": "hist-ancient",
+    "difficulty": "medium",
+    "question": "Which river is the longest in the world?",
+    "options": [
+      "Amazon",
+      "Nile",
+      "Indus",
+      "Yangtze"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Nile River in Africa is about 6,650 km long, the longest river in the world.",
+    "topics": [
+      "rivers",
+      "geography",
+      "general knowledge"
+    ]
+  },
+  {
+    "id": "hist-21",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "hard",
+    "question": "In which year did Pakistan become a republic and adopt its first constitution?",
+    "options": [
+      "1947",
+      "1956",
+      "1962",
+      "1973"
+    ],
+    "correctIndex": 1,
+    "explanation": "Pakistan adopted its first constitution in 1956 and became the Islamic Republic of Pakistan.",
+    "topics": [
+      "pakistan",
+      "constitution",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-22",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "hard",
+    "question": "The Lahore Resolution (Pakistan Resolution) was passed in which year?",
+    "options": [
+      "1930",
+      "1940",
+      "1945",
+      "1947"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Lahore Resolution was passed on 23 March 1940, demanding a separate homeland for Muslims.",
+    "topics": [
+      "pakistan",
+      "lahore resolution",
+      "pakistan movement",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "cs-15",
+    "categoryId": "cs",
+    "chapterId": "cs-web",
+    "difficulty": "easy",
+    "question": "Which part of the computer shows us pictures and words?",
+    "options": [
+      "Keyboard",
+      "Monitor",
+      "Mouse",
+      "Printer"
+    ],
+    "correctIndex": 1,
+    "explanation": "The monitor (screen) displays everything we see on a computer.",
+    "topics": [
+      "computer basics",
+      "monitor",
+      "computer parts"
+    ]
+  },
+  {
+    "id": "cs-16",
+    "categoryId": "cs",
+    "chapterId": "cs-web",
+    "difficulty": "easy",
+    "question": "Which of these is an INPUT device?",
+    "options": [
+      "Monitor",
+      "Speaker",
+      "Mouse",
+      "Printer"
+    ],
+    "correctIndex": 2,
+    "explanation": "A mouse is an input device — it sends instructions into the computer. Monitor and printer are output devices.",
+    "topics": [
+      "computer basics",
+      "input devices",
+      "computer parts"
+    ]
+  },
+  {
+    "id": "cs-17",
+    "categoryId": "cs",
+    "chapterId": "cs-oop",
+    "difficulty": "easy",
+    "question": "Which device do we use to type letters on a computer?",
+    "options": [
+      "Mouse",
+      "Keyboard",
+      "Monitor",
+      "Speaker"
+    ],
+    "correctIndex": 1,
+    "explanation": "A keyboard is used for typing letters, numbers and symbols.",
+    "topics": [
+      "computer basics",
+      "keyboard",
+      "computer parts"
+    ]
+  },
+  {
+    "id": "cs-18",
+    "categoryId": "cs",
+    "chapterId": "cs-dbms",
+    "difficulty": "medium",
+    "question": "Which part is called the 'brain' of the computer?",
+    "options": [
+      "Monitor",
+      "Hard Disk",
+      "CPU",
+      "RAM"
+    ],
+    "correctIndex": 2,
+    "explanation": "The CPU (Central Processing Unit) processes all instructions, so it is called the brain of the computer.",
+    "topics": [
+      "cpu",
+      "computer basics",
+      "computer parts"
+    ]
+  },
+  {
+    "id": "cs-19",
+    "categoryId": "cs",
+    "chapterId": "cs-web",
+    "difficulty": "easy",
+    "question": "Which software do we use to draw and colour pictures on a computer?",
+    "options": [
+      "MS Paint",
+      "Calculator",
+      "Notepad",
+      "Media Player"
+    ],
+    "correctIndex": 0,
+    "explanation": "MS Paint is a drawing program used to draw and colour pictures.",
+    "topics": [
+      "paint",
+      "software",
+      "computer basics"
+    ]
+  },
+  {
+    "id": "cs-20",
+    "categoryId": "cs",
+    "chapterId": "cs-web",
+    "difficulty": "medium",
+    "question": "Which of these is a web browser?",
+    "options": [
+      "MS Word",
+      "Google Chrome",
+      "MS Paint",
+      "Calculator"
+    ],
+    "correctIndex": 1,
+    "explanation": "Google Chrome is a web browser used to open websites on the internet.",
+    "topics": [
+      "internet",
+      "browser",
+      "web development",
+      "computer basics"
+    ]
+  },
+  {
+    "id": "cs-21",
+    "categoryId": "cs",
+    "chapterId": "cs-dbms",
+    "difficulty": "medium",
+    "question": "Where does a computer store files permanently?",
+    "options": [
+      "RAM",
+      "Monitor",
+      "Hard Disk",
+      "Keyboard"
+    ],
+    "correctIndex": 2,
+    "explanation": "The hard disk stores files permanently, even when the computer is switched off. RAM is temporary memory.",
+    "topics": [
+      "storage",
+      "hard disk",
+      "memory",
+      "computer basics"
+    ]
+  },
+  {
+    "id": "cs-22",
+    "categoryId": "cs",
+    "chapterId": "cs-dsa",
+    "difficulty": "hard",
+    "question": "Computers understand only two digits. What is this number system called?",
+    "options": [
+      "Decimal",
+      "Binary",
+      "Octal",
+      "Roman"
+    ],
+    "correctIndex": 1,
+    "explanation": "Computers work in the binary system, using only 0 and 1.",
+    "topics": [
+      "binary",
+      "number system",
+      "computer basics"
+    ]
   }
 ]
