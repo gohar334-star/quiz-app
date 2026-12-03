@@ -104,6 +104,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const DOM = {
     brandLogo: document.getElementById('brand-logo'),
     soundToggleBtn: document.getElementById('sound-toggle-btn'),
+    themeToggleBtn: document.getElementById('theme-toggle-btn'),
+    themeIcon: document.getElementById('theme-icon'),
+    themeText: document.getElementById('theme-text'),
     soundIcon: document.getElementById('sound-icon'),
     soundText: document.getElementById('sound-text'),
     timerToggle: document.getElementById('timer-toggle'),
@@ -198,8 +201,26 @@ document.addEventListener('DOMContentLoaded', () => {
     await loadNotes();
   }
 
+  function applyTheme(theme, save) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const isLight = theme === 'light';
+    if (DOM.themeIcon) DOM.themeIcon.textContent = isLight ? '☀️' : '🌙';
+    if (DOM.themeText) DOM.themeText.textContent = isLight ? 'Light' : 'Dark';
+    if (save) {
+      try { localStorage.setItem('eduquiz-theme', theme); } catch (e) { /* ignore */ }
+    }
+  }
+
   function bindEvents() {
     DOM.brandLogo.addEventListener('click', resetToHome);
+
+    // Light / Dark Theme Toggle (choice is remembered)
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
+    DOM.themeToggleBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next, true);
+      playSfx('tick');
+    });
 
     // Audio SFX Toggle
     DOM.soundToggleBtn.addEventListener('click', () => {

@@ -1553,3 +1553,84 @@ body::before {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   LIGHT THEME — activated by the header toggle (html[data-theme="light"]).
+   The whole app is variable-driven, so most components follow automatically;
+   the dhamal theme's hard-coded dark surfaces get light equivalents here.
+   ========================================================================== */
+body, .card-ui, .category-card, .stat-box, .app-header, .app-footer {
+  transition: background-color 0.35s ease, background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+}
+
+html[data-theme="light"] {
+  --bg-dark: #eef2fa;
+  --bg-card: #ffffff;
+  --bg-subtle: #e6edf8;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-light: #8ca0b8;
+  --border-color: #d7e1f0;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 18px 34px -10px rgba(15, 23, 42, 0.18);
+}
+
+html[data-theme="light"] body {
+  background-color: #eef2fa;
+}
+html[data-theme="light"] body::before {
+  opacity: 0.55;
+}
+html[data-theme="light"] .app-header {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-bottom-color: rgba(99, 102, 241, 0.25);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+}
+html[data-theme="light"] .app-footer {
+  background: rgba(255, 255, 255, 0.88);
+  border-top-color: rgba(99, 102, 241, 0.2);
+}
+html[data-theme="light"] .card-ui {
+  background: linear-gradient(160deg, #ffffff, #f3f7ff);
+  border-color: #d7e1f0;
+  box-shadow: 0 18px 38px -14px rgba(15, 23, 42, 0.18);
+}
+html[data-theme="light"] .category-card {
+  background: linear-gradient(165deg, #ffffff, #eef3fd);
+}
+html[data-theme="light"] .category-card:hover {
+  box-shadow: 0 18px 34px -10px rgba(99, 102, 241, 0.35);
+}
+html[data-theme="light"] .stat-box {
+  background: linear-gradient(160deg, #ffffff, #eef3fd);
+}
+html[data-theme="light"] .ai-generator-card {
+  background: linear-gradient(140deg, rgba(216, 180, 254, 0.35), #ffffff 60%);
+  border-color: rgba(168, 85, 247, 0.35);
+}
+html[data-theme="light"] .hero-stat {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(99, 102, 241, 0.3);
+}
+html[data-theme="light"] .btn-secondary {
+  background: #e6edf8;
+  color: var(--text-main);
+}
+html[data-theme="light"] .tab-btn:hover {
+  color: var(--primary-blue);
+}
+html[data-theme="light"] .tab-btn.active,
+html[data-theme="light"] .tab-btn.active:hover {
+  color: #fff;
+}
+html[data-theme="light"] .option-btn.selected {
+  background: rgba(99, 102, 241, 0.1);
+}
+html[data-theme="light"] ::-webkit-scrollbar-track { background: #e6edf8; }
+html[data-theme="light"] .score-percentage,
+html[data-theme="light"] .brand-title span,
+html[data-theme="light"] .hero-title span {
+  /* gradient text stays readable on light backgrounds */
+  filter: saturate(1.25);
+}
