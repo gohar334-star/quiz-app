@@ -240,6 +240,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Quick Play: one tap starts a mixed-subject quiz for the class level
+    document.querySelectorAll('[data-quick-level]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const level = btn.getAttribute('data-quick-level');
+        const names = { easy: 'Class 1–5 Quiz', medium: 'Class 6–8 Quiz', hard: 'Class 9–10 Quiz' };
+        startFilteredQuiz({ difficulty: level, count: 10, name: names[level] || 'Quick Quiz' });
+      });
+    });
+
     // Tab Navigation
     DOM.tabBtns.forEach(btn => {
       btn.addEventListener('click', () => {
