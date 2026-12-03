@@ -60,11 +60,11 @@
     <!-- Navigation Tabs Bar -->
     <nav class="nav-tabs-bar">
       <div class="tabs-container">
-        <button class="tab-btn active" data-tab="category-screen">🏠 Explore Quizzes</button>
-        <button class="tab-btn" data-tab="builder-screen">🛠️ Custom Builder</button>
-        <button class="tab-btn" data-tab="flashcards-screen">🃏 Flashcards & Notes</button>
-        <button class="tab-btn" data-tab="bookmarks-screen">📌 Bookmarks (<span id="bookmark-count">0</span>)</button>
-        <button class="tab-btn" data-tab="analytics-screen">📊 Analytics</button>
+        <button class="tab-btn active" data-tab="category-screen">🏠 Home</button>
+        <button class="tab-btn" data-tab="builder-screen">🧩 Make a Quiz</button>
+        <button class="tab-btn" data-tab="flashcards-screen">🃏 Flashcards</button>
+        <button class="tab-btn" data-tab="bookmarks-screen">📌 Saved (<span id="bookmark-count">0</span>)</button>
+        <button class="tab-btn" data-tab="analytics-screen">📊 My Progress</button>
       </div>
     </nav>
   </header>
@@ -76,23 +76,30 @@
     <section id="category-screen" class="view-screen active-screen">
       <div class="hero-section">
         <h1 class="hero-title">Master Any Subject with <span>EduQuiz Pro</span> 🚀</h1>
-        <p class="hero-description">Select a chapter below, use the Custom Builder for exam mocks, or build a topic test instantly — no API key, no internet needed.</p>
+        <p class="hero-description">Pick your class, tap a subject, answer questions and learn while you play. Simple, fun and free!</p>
         <div class="hero-stats">
           <span class="hero-stat">📚 <strong id="hero-stat-questions">50</strong> Questions</span>
           <span class="hero-stat">🎯 <strong>4</strong> Subjects</span>
           <span class="hero-stat">🃏 <strong id="hero-stat-flashcards">9</strong> Flashcards</span>
           <span class="hero-stat">🆓 <strong>100% Free</strong> · No Sign-up</span>
         </div>
-        <p class="level-hint">⭐ <strong>Easy</strong> = Class 1–5 &nbsp;·&nbsp; ⭐⭐ <strong>Medium</strong> = Class 6–8 &nbsp;·&nbsp; ⭐⭐⭐ <strong>Hard</strong> = Class 9–10</p>
+        <div class="quick-play">
+          <p class="quick-play-label">⚡ Quick Play — tap your class and start right away!</p>
+          <div class="quick-play-btns">
+            <button class="btn quick-btn quick-easy" data-quick-level="easy">🟢 Class 1–5</button>
+            <button class="btn quick-btn quick-medium" data-quick-level="medium">🟡 Class 6–8</button>
+            <button class="btn quick-btn quick-hard" data-quick-level="hard">🔴 Class 9–10</button>
+          </div>
+        </div>
       </div>
 
       <!-- AI Custom Quiz Generator Card -->
       <div class="ai-generator-card">
         <div class="ai-card-header">
-          <span class="ai-badge">⚡ Instant · API-Free</span>
-          <h2>Generate Custom Topic Quiz</h2>
+          <span class="ai-badge">⚡ Super Fast</span>
+          <h2>Quiz on Any Topic</h2>
         </div>
-        <p class="ai-card-subtitle">Type any topic (e.g. "Photosynthesis", "Trigonometry", "Data Structures") and a quiz is built instantly from the built-in question bank!</p>
+        <p class="ai-card-subtitle">Type anything you like — Animals, Addition, Cricket, Plants — and your quiz is ready in one click!</p>
         <form id="ai-quiz-form" class="ai-form">
           <div class="input-group">
             <input type="text" id="ai-topic-input" placeholder="Enter topic (e.g. Photosynthesis, Trigonometry, Data Structures)" required autocomplete="off">
@@ -120,7 +127,7 @@
     <!-- 2. CUSTOM TEST BUILDER & EXAM SIMULATION SCREEN -->
     <section id="builder-screen" class="view-screen hidden-screen">
       <div class="card-ui">
-        <h2 class="section-title">🛠️ Custom Test Builder & Exam Simulation</h2>
+        <h2 class="section-title">🧩 Make Your Own Quiz</h2>
         <p class="section-subtitle">Configure difficulty, chapters, question count, and negative marking for exam preparation.</p>
         
         <form id="custom-builder-form" class="builder-form">
@@ -173,7 +180,7 @@
     <!-- 3. FLASHCARDS & REVISION NOTES SCREEN -->
     <section id="flashcards-screen" class="view-screen hidden-screen">
       <div class="card-ui">
-        <h2 class="section-title">🃏 Flashcards & Revision Notes</h2>
+        <h2 class="section-title">🃏 Learn with Flashcards</h2>
         <p class="section-subtitle">Flip cards to memorize key definitions or read concise chapter cheat sheets.</p>
 
         <!-- Flashcards Player Section -->
@@ -213,7 +220,7 @@
     <!-- 4. BOOKMARKS & SPACED REPETITION SCREEN -->
     <section id="bookmarks-screen" class="view-screen hidden-screen">
       <div class="card-ui">
-        <h2 class="section-title">📌 Saved Bookmarks & Spaced Repetition</h2>
+        <h2 class="section-title">📌 My Saved Questions</h2>
         <p class="section-subtitle">Review questions you saved or missed during previous practice sessions.</p>
 
         <div id="bookmarks-list-container" class="bookmarks-list">
@@ -227,7 +234,7 @@
     <!-- 5. ANALYTICS & LEADERBOARD SCREEN -->
     <section id="analytics-screen" class="view-screen hidden-screen">
       <div class="card-ui">
-        <h2 class="section-title">📊 Performance Analytics & Stats</h2>
+        <h2 class="section-title">📊 My Progress</h2>
         <p class="section-subtitle">Track your accuracy rate, total XP earned, and daily study streak.</p>
 
         <div class="analytics-grid">
@@ -359,7 +366,7 @@
 
         <!-- Question Detailed Review Accordion -->
         <div class="review-section">
-          <h3 class="review-heading">Answer Review & Explanations</h3>
+          <h3 class="review-heading">See Your Answers</h3>
           <div class="review-list" id="review-container">
             <!-- Review items inserted dynamically -->
           </div>
