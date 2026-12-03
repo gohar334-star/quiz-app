@@ -9,10 +9,19 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
   
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved theme before the page paints (no flash of the wrong theme)
+    try {
+      var savedTheme = localStorage.getItem('eduquiz-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (e) { /* localStorage unavailable: default dark theme */ }
+  </script>
 </head>
 <body>
 
@@ -28,6 +37,12 @@
       </div>
 
       <div class="header-actions">
+        <!-- Light / Dark Theme Toggle -->
+        <button id="theme-toggle-btn" class="header-badge-btn" title="Switch between Light and Dark theme">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-text">Dark</span>
+        </button>
+
         <!-- Audio SFX Toggle Button -->
         <button id="sound-toggle-btn" class="header-badge-btn" title="Toggle Sound Effects">
           <span id="sound-icon">🔊</span>
