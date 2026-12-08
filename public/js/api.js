@@ -97,7 +97,7 @@ const QuizAPI = {
    * No external API, no API key — the server matches the topic against
    * categories, chapters and question topic tags.
    */
-  async generateTopicQuiz(topic, difficulty = 'mixed', count = 5) {
+  async generateTopicQuiz(topic, difficulty = 'mixed', count = 10) {
     try {
       const response = await fetch(`${API_BASE_URL}/generate-quiz`, {
         method: 'POST',
