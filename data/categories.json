@@ -71,7 +71,7 @@
     "name": "World History",
     "icon": "📜",
     "description": "Ancient Civilizations, Empires & Modern Milestones.",
-    "questionCount": 22,
+    "questionCount": 32,
     "chapters": [
       {
         "id": "hist-ancient",
@@ -84,6 +84,10 @@
       {
         "id": "hist-modern",
         "name": "Modern World History"
+      },
+      {
+        "id": "hist-lit",
+        "name": "English Literature"
       }
     ]
   }
