@@ -2394,5 +2394,231 @@
       "photosynthesis",
       "biology"
     ]
+  },
+  {
+    "id": "eng-1",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "easy",
+    "question": "Who wrote the famous play 'Romeo and Juliet'?",
+    "options": [
+      "Charles Dickens",
+      "William Shakespeare",
+      "Jane Austen",
+      "Mark Twain"
+    ],
+    "correctIndex": 1,
+    "explanation": "William Shakespeare wrote 'Romeo and Juliet', one of the most famous love stories in English literature.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "shakespeare",
+      "drama",
+      "plays"
+    ]
+  },
+  {
+    "id": "eng-2",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "easy",
+    "question": "Who is the author of the 'Harry Potter' series?",
+    "options": [
+      "J.R.R. Tolkien",
+      "C.S. Lewis",
+      "J.K. Rowling",
+      "Roald Dahl"
+    ],
+    "correctIndex": 2,
+    "explanation": "J.K. Rowling wrote the Harry Potter books, loved by children all over the world.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "harry potter",
+      "novels"
+    ]
+  },
+  {
+    "id": "eng-3",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "easy",
+    "question": "Who wrote 'Alice's Adventures in Wonderland'?",
+    "options": [
+      "Lewis Carroll",
+      "Enid Blyton",
+      "Hans Christian Andersen",
+      "Oscar Wilde"
+    ],
+    "correctIndex": 0,
+    "explanation": "Lewis Carroll wrote 'Alice's Adventures in Wonderland', a classic children's book.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "alice in wonderland",
+      "childrens books"
+    ]
+  },
+  {
+    "id": "eng-4",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "easy",
+    "question": "A true story of a person's own life, written by that person, is called an...",
+    "options": [
+      "Biography",
+      "Autobiography",
+      "Novel",
+      "Poem"
+    ],
+    "correctIndex": 1,
+    "explanation": "An autobiography is the story of a person's life written by the person themselves.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "autobiography",
+      "writing"
+    ]
+  },
+  {
+    "id": "eng-5",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "medium",
+    "question": "Who wrote the novel 'Pride and Prejudice'?",
+    "options": [
+      "Charlotte Brontë",
+      "Jane Austen",
+      "Mary Shelley",
+      "Virginia Woolf"
+    ],
+    "correctIndex": 1,
+    "explanation": "Jane Austen wrote 'Pride and Prejudice', published in 1813.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "jane austen",
+      "novels"
+    ]
+  },
+  {
+    "id": "eng-6",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "medium",
+    "question": "'To be, or not to be' is a famous line from which Shakespeare play?",
+    "options": [
+      "Macbeth",
+      "Othello",
+      "Hamlet",
+      "King Lear"
+    ],
+    "correctIndex": 2,
+    "explanation": "These words are spoken by Prince Hamlet in Shakespeare's play 'Hamlet'.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "shakespeare",
+      "hamlet",
+      "drama",
+      "plays"
+    ]
+  },
+  {
+    "id": "eng-7",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "medium",
+    "question": "Who wrote 'The Jungle Book', the story of Mowgli?",
+    "options": [
+      "Rudyard Kipling",
+      "Robert Louis Stevenson",
+      "J.M. Barrie",
+      "A.A. Milne"
+    ],
+    "correctIndex": 0,
+    "explanation": "Rudyard Kipling wrote 'The Jungle Book', about a boy named Mowgli raised by wolves in India.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "jungle book",
+      "mowgli",
+      "stories"
+    ]
+  },
+  {
+    "id": "eng-8",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "medium",
+    "question": "Which Charles Dickens novel tells the story of an orphan boy named Oliver?",
+    "options": [
+      "Great Expectations",
+      "A Christmas Carol",
+      "David Copperfield",
+      "Oliver Twist"
+    ],
+    "correctIndex": 3,
+    "explanation": "'Oliver Twist' by Charles Dickens tells the story of the orphan Oliver.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "charles dickens",
+      "novels",
+      "oliver twist"
+    ]
+  },
+  {
+    "id": "eng-9",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "hard",
+    "question": "Who wrote the epic poem 'Paradise Lost'?",
+    "options": [
+      "Geoffrey Chaucer",
+      "John Milton",
+      "William Wordsworth",
+      "John Keats"
+    ],
+    "correctIndex": 1,
+    "explanation": "John Milton wrote 'Paradise Lost', one of the greatest epic poems in English literature.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "paradise lost",
+      "poetry",
+      "poems"
+    ]
+  },
+  {
+    "id": "eng-10",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "hard",
+    "question": "Who wrote the novel 'Wuthering Heights'?",
+    "options": [
+      "Emily Brontë",
+      "Anne Brontë",
+      "Charlotte Brontë",
+      "Elizabeth Gaskell"
+    ],
+    "correctIndex": 0,
+    "explanation": "Emily Brontë wrote 'Wuthering Heights', her only novel, published in 1847.",
+    "topics": [
+      "english literature",
+      "literature",
+      "english",
+      "wuthering heights",
+      "novels"
+    ]
   }
 ]
