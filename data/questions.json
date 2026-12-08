@@ -1858,5 +1858,541 @@
       "number system",
       "computer basics"
     ]
+  },
+  {
+    "id": "math-25",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "Which fraction is equal to 1/2?",
+    "options": [
+      "2/4",
+      "1/3",
+      "2/3",
+      "3/4"
+    ],
+    "correctIndex": 0,
+    "explanation": "2/4 simplifies to 1/2, because both 2 and 4 can be divided by 2.",
+    "topics": [
+      "fractions",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-26",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 3/4 of 20?",
+    "options": [
+      "12",
+      "15",
+      "10",
+      "18"
+    ],
+    "correctIndex": 1,
+    "explanation": "3/4 of 20 = (20 / 4) x 3 = 5 x 3 = 15.",
+    "topics": [
+      "fractions",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-27",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "Which of these fractions is the largest?",
+    "options": [
+      "1/3",
+      "2/5",
+      "3/8",
+      "1/2"
+    ],
+    "correctIndex": 3,
+    "explanation": "1/2 = 0.5, which is larger than 1/3 (0.33), 2/5 (0.4) and 3/8 (0.375).",
+    "topics": [
+      "fractions",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-28",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 47 + 28?",
+    "options": [
+      "74",
+      "75",
+      "76",
+      "65"
+    ],
+    "correctIndex": 1,
+    "explanation": "47 + 28 = 75.",
+    "topics": [
+      "addition",
+      "numbers",
+      "arithmetic"
+    ]
+  },
+  {
+    "id": "math-29",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 120 + 85?",
+    "options": [
+      "195",
+      "215",
+      "205",
+      "200"
+    ],
+    "correctIndex": 2,
+    "explanation": "120 + 85 = 205.",
+    "topics": [
+      "addition",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-30",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "A shopkeeper had 135 pencils and bought 86 more. How many pencils does he have now?",
+    "options": [
+      "211",
+      "219",
+      "231",
+      "221"
+    ],
+    "correctIndex": 3,
+    "explanation": "135 + 86 = 221 pencils.",
+    "topics": [
+      "addition",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-31",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 90 - 37?",
+    "options": [
+      "53",
+      "57",
+      "47",
+      "63"
+    ],
+    "correctIndex": 0,
+    "explanation": "90 - 37 = 53.",
+    "topics": [
+      "subtraction",
+      "numbers",
+      "arithmetic"
+    ]
+  },
+  {
+    "id": "math-32",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 200 - 75?",
+    "options": [
+      "115",
+      "135",
+      "125",
+      "105"
+    ],
+    "correctIndex": 2,
+    "explanation": "200 - 75 = 125.",
+    "topics": [
+      "subtraction",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-33",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is 1000 - 486?",
+    "options": [
+      "414",
+      "614",
+      "504",
+      "514"
+    ],
+    "correctIndex": 3,
+    "explanation": "1000 - 486 = 514.",
+    "topics": [
+      "subtraction",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-34",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "Sara had 250 rupees and spent 145 rupees. How much money is left with her?",
+    "options": [
+      "115",
+      "105",
+      "95",
+      "100"
+    ],
+    "correctIndex": 1,
+    "explanation": "250 - 145 = 105 rupees left.",
+    "topics": [
+      "subtraction",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-35",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 8 x 9?",
+    "options": [
+      "64",
+      "72",
+      "81",
+      "56"
+    ],
+    "correctIndex": 1,
+    "explanation": "8 x 9 = 72.",
+    "topics": [
+      "multiplication",
+      "numbers",
+      "arithmetic"
+    ]
+  },
+  {
+    "id": "math-36",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 12 x 5?",
+    "options": [
+      "60",
+      "50",
+      "70",
+      "55"
+    ],
+    "correctIndex": 0,
+    "explanation": "12 x 5 = 60.",
+    "topics": [
+      "multiplication",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-37",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is 15 x 6?",
+    "options": [
+      "80",
+      "85",
+      "95",
+      "90"
+    ],
+    "correctIndex": 3,
+    "explanation": "15 x 6 = 90.",
+    "topics": [
+      "multiplication",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-38",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "One packet has 24 pencils. How many pencils are there in 6 packets?",
+    "options": [
+      "124",
+      "134",
+      "144",
+      "164"
+    ],
+    "correctIndex": 2,
+    "explanation": "24 x 6 = 144 pencils.",
+    "topics": [
+      "multiplication",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-39",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 48 / 8?",
+    "options": [
+      "6",
+      "8",
+      "7",
+      "5"
+    ],
+    "correctIndex": 0,
+    "explanation": "48 / 8 = 6.",
+    "topics": [
+      "division",
+      "numbers",
+      "arithmetic"
+    ]
+  },
+  {
+    "id": "math-40",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 100 / 4?",
+    "options": [
+      "20",
+      "30",
+      "25",
+      "40"
+    ],
+    "correctIndex": 2,
+    "explanation": "100 / 4 = 25.",
+    "topics": [
+      "division",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-41",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is 144 / 12?",
+    "options": [
+      "11",
+      "14",
+      "10",
+      "12"
+    ],
+    "correctIndex": 3,
+    "explanation": "144 / 12 = 12.",
+    "topics": [
+      "division",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-42",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "96 apples are shared equally among 8 children. How many apples does each child get?",
+    "options": [
+      "10",
+      "12",
+      "14",
+      "16"
+    ],
+    "correctIndex": 1,
+    "explanation": "96 / 8 = 12 apples each.",
+    "topics": [
+      "division",
+      "numbers"
+    ]
+  },
+  {
+    "id": "sci-25",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which animal is the largest land animal?",
+    "options": [
+      "Elephant",
+      "Lion",
+      "Horse",
+      "Camel"
+    ],
+    "correctIndex": 0,
+    "explanation": "The African elephant is the largest land animal in the world.",
+    "topics": [
+      "animals",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-26",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which bird cannot fly but is a very good swimmer?",
+    "options": [
+      "Eagle",
+      "Penguin",
+      "Parrot",
+      "Owl"
+    ],
+    "correctIndex": 1,
+    "explanation": "Penguins cannot fly, but they use their wings like flippers to swim.",
+    "topics": [
+      "animals",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-27",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "Which animal is known as the ship of the desert?",
+    "options": [
+      "Horse",
+      "Donkey",
+      "Camel",
+      "Elephant"
+    ],
+    "correctIndex": 2,
+    "explanation": "The camel is called the ship of the desert because it can travel long distances in hot, dry deserts.",
+    "topics": [
+      "animals",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-28",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "Which animal can change its colour to hide from others?",
+    "options": [
+      "Frog",
+      "Chameleon",
+      "Snake",
+      "Rabbit"
+    ],
+    "correctIndex": 1,
+    "explanation": "A chameleon changes its skin colour to match its surroundings and hide from predators.",
+    "topics": [
+      "animals",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-29",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Plants make their own food. Which part of the plant does this?",
+    "options": [
+      "Leaf",
+      "Root",
+      "Stem",
+      "Flower"
+    ],
+    "correctIndex": 0,
+    "explanation": "Leaves make food for the plant using sunlight, water and carbon dioxide.",
+    "topics": [
+      "plants",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-30",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Plants absorb water from the soil. Which part of the plant does this?",
+    "options": [
+      "Leaf",
+      "Flower",
+      "Root",
+      "Fruit"
+    ],
+    "correctIndex": 2,
+    "explanation": "Roots grow underground and absorb water and minerals from the soil.",
+    "topics": [
+      "plants",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-31",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "Which gas do plants take in from the air to make their food?",
+    "options": [
+      "Oxygen",
+      "Nitrogen",
+      "Carbon dioxide",
+      "Hydrogen"
+    ],
+    "correctIndex": 2,
+    "explanation": "Plants take in carbon dioxide from the air and use it to make food.",
+    "topics": [
+      "plants",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-32",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "In which part of a plant does photosynthesis mainly take place?",
+    "options": [
+      "Root",
+      "Leaf",
+      "Stem",
+      "Flower"
+    ],
+    "correctIndex": 1,
+    "explanation": "Photosynthesis mainly takes place in the leaves, where chlorophyll captures sunlight.",
+    "topics": [
+      "photosynthesis",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-33",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "Which gas is released by plants during photosynthesis?",
+    "options": [
+      "Oxygen",
+      "Carbon dioxide",
+      "Nitrogen",
+      "Smoke"
+    ],
+    "correctIndex": 0,
+    "explanation": "During photosynthesis plants release oxygen into the air.",
+    "topics": [
+      "photosynthesis",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-34",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "Which green pigment in leaves captures sunlight for photosynthesis?",
+    "options": [
+      "Melanin",
+      "Chlorophyll",
+      "Haemoglobin",
+      "Carotene"
+    ],
+    "correctIndex": 1,
+    "explanation": "Chlorophyll is the green pigment in leaves that captures sunlight energy.",
+    "topics": [
+      "photosynthesis",
+      "biology"
+    ]
   }
 ]
