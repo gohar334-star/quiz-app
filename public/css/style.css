@@ -310,6 +310,23 @@ body {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
 }
 
+.ai-difficulty-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.ai-difficulty-row label {
+  font-weight: 600;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.ai-difficulty-row .form-select {
+  flex: 1;
+}
+
 .section-divider {
   display: flex;
   align-items: center;

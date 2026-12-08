@@ -74,6 +74,33 @@
 
     <!-- 1. LANDING & CATEGORY SELECTION SCREEN -->
     <section id="category-screen" class="view-screen active-screen">
+      <!-- AI Custom Quiz Generator Card -->
+      <div class="ai-generator-card">
+        <div class="ai-card-header">
+          <span class="ai-badge">⚡ Super Fast</span>
+          <h2>Quiz on Any Topic</h2>
+        </div>
+        <p class="ai-card-subtitle">Type anything you like — Animals, Addition, Cricket, Plants — and your quiz is ready in one click!</p>
+        <form id="ai-quiz-form" class="ai-form">
+          <div class="input-group">
+            <input type="text" id="ai-topic-input" placeholder="Enter topic (e.g. Photosynthesis, Trigonometry, Data Structures)" required autocomplete="off">
+            <button type="submit" id="ai-generate-btn" class="btn btn-accent">
+              <span class="btn-text">Build Quiz</span>
+              <span class="spinner hidden"></span>
+            </button>
+          </div>
+          <div class="ai-difficulty-row">
+            <label for="ai-difficulty">How hard?</label>
+            <select id="ai-difficulty" class="form-select">
+              <option value="mixed" selected>Mixed (Easy - Hard)</option>
+              <option value="easy">🟢 Easy</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="hard">🔴 Hard</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
       <div class="hero-section">
         <h1 class="hero-title">Master Any Subject with <span>EduQuiz Pro</span> 🚀</h1>
         <p class="hero-description">Pick your class, tap a subject, answer questions and learn while you play. Simple, fun and free!</p>
@@ -93,24 +120,6 @@
         </div>
       </div>
 
-      <!-- AI Custom Quiz Generator Card -->
-      <div class="ai-generator-card">
-        <div class="ai-card-header">
-          <span class="ai-badge">⚡ Super Fast</span>
-          <h2>Quiz on Any Topic</h2>
-        </div>
-        <p class="ai-card-subtitle">Type anything you like — Animals, Addition, Cricket, Plants — and your quiz is ready in one click!</p>
-        <form id="ai-quiz-form" class="ai-form">
-          <div class="input-group">
-            <input type="text" id="ai-topic-input" placeholder="Enter topic (e.g. Photosynthesis, Trigonometry, Data Structures)" required autocomplete="off">
-            <button type="submit" id="ai-generate-btn" class="btn btn-accent">
-              <span class="btn-text">Build Quiz</span>
-              <span class="spinner hidden"></span>
-            </button>
-          </div>
-        </form>
-      </div>
-
       <div class="section-divider">
         <span>CURATED ACADEMIC SUBJECTS & CHAPTERS</span>
       </div>
@@ -128,7 +137,7 @@
     <section id="builder-screen" class="view-screen hidden-screen">
       <div class="card-ui">
         <h2 class="section-title">🧩 Make Your Own Quiz</h2>
-        <p class="section-subtitle">Configure difficulty, chapters, question count, and negative marking for exam preparation.</p>
+        <p class="section-subtitle">Pick a subject and difficulty — every quiz has 10 questions.</p>
         
         <form id="custom-builder-form" class="builder-form">
           <div class="form-grid">
@@ -156,10 +165,7 @@
             <div class="form-group">
               <label for="builder-count">Question Count</label>
               <select id="builder-count" class="form-select">
-                <option value="5">5 Questions</option>
                 <option value="10" selected>10 Questions</option>
-                <option value="15">15 Questions</option>
-                <option value="20">20 Questions</option>
               </select>
             </div>
 

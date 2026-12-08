@@ -82,7 +82,8 @@ app.get('/api/categories', (req, res) => {
 
 app.get('/api/quizzes', (req, res) => {
   const { categoryId, chapterId, difficulty } = req.query;
-  const count = Math.min(Math.max(parseInt(req.query.count) || 5, 1), 50);
+  // Every quiz is capped at 10 questions (Gohar, 2026-12-08)
+  const count = Math.min(Math.max(parseInt(req.query.count) || 10, 1), 10);
 
   let questions = QUESTIONS;
   if (categoryId) questions = questions.filter(q => q.categoryId === categoryId);
@@ -96,7 +97,7 @@ app.get('/api/quizzes', (req, res) => {
 });
 
 app.get('/api/quizzes/:categoryId', (req, res) => {
-  const count = Math.min(Math.max(parseInt(req.query.count) || 5, 1), 50);
+  const count = Math.min(Math.max(parseInt(req.query.count) || 10, 1), 10);
   const questions = QUESTIONS.filter(q => q.categoryId === req.params.categoryId);
   const clientQuestions = pickQuestions(questions, count);
   res.json({ success: true, totalQuestions: clientQuestions.length, questions: clientQuestions });
@@ -221,7 +222,7 @@ app.get('/api/notes', (req, res) => {
  */
 app.post('/api/generate-quiz', (req, res) => {
   const { topic, difficulty = 'mixed' } = req.body || {};
-  const count = Math.min(Math.max(parseInt(req.body && req.body.count) || 5, 1), 20);
+  const count = Math.min(Math.max(parseInt(req.body && req.body.count) || 10, 1), 10);
 
   if (!topic || String(topic).trim() === '') {
     return res.status(400).json({ success: false, message: 'Topic is required.' });

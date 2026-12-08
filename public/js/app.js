@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     categoriesContainer: document.getElementById('categories-container'),
     aiForm: document.getElementById('ai-quiz-form'),
     aiInput: document.getElementById('ai-topic-input'),
+    aiDifficulty: document.getElementById('ai-difficulty'),
     aiGenerateBtn: document.getElementById('ai-generate-btn'),
 
     // Custom Builder
@@ -410,14 +411,16 @@ document.addEventListener('DOMContentLoaded', () => {
     spinner.classList.remove('hidden');
     DOM.aiGenerateBtn.disabled = true;
 
-    const res = await QuizAPI.generateTopicQuiz(topic);
+    const difficulty = DOM.aiDifficulty ? DOM.aiDifficulty.value : 'mixed';
+    const res = await QuizAPI.generateTopicQuiz(topic, difficulty, 10);
 
     btnText.textContent = 'Build Quiz';
     spinner.classList.add('hidden');
     DOM.aiGenerateBtn.disabled = false;
 
     if (res.success && res.questions && res.questions.length > 0) {
-      appState.currentCategory = { id: 'topic', name: `Topic: ${topic}` };
+      const levelName = difficulty && difficulty !== 'mixed' ? ` (${difficulty.toUpperCase()})` : '';
+      appState.currentCategory = { id: 'topic', name: `Topic: ${topic}${levelName}` };
       appState.questions = res.questions;
       appState.currentIndex = 0;
       appState.userAnswers = [];
@@ -457,7 +460,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function startFilteredQuiz(params) {
-    const res = await QuizAPI.fetchQuiz(params);
+    // Every quiz is 10 questions
+    const res = await QuizAPI.fetchQuiz({ ...params, count: 10 });
 
     if (res.success && res.questions && res.questions.length > 0) {
       appState.currentCategory = { id: params.categoryId || 'quiz', name: params.name || 'Subject Test' };
