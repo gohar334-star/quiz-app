@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     currentIndex: 0,               
     userAnswers: [],               
     timerEnabled: true,            
-    timerSeconds: 15,              
+    timerSeconds: 35,              
     timerInterval: null,           
     soundEnabled: true,            
     streakCount: parseInt(localStorage.getItem('eduquiz_streak')) || 0,
@@ -722,7 +722,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Timer
   function startTimer() {
-    appState.timerSeconds = 15;
+    appState.timerSeconds = 35;
     updateTimerUI();
 
     appState.timerInterval = setInterval(() => {
@@ -750,7 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateTimerUI() {
     DOM.timerCountdown.textContent = `${appState.timerSeconds}s`;
     if (DOM.timeBarFill) {
-      const pct = Math.max(0, (appState.timerSeconds / 15) * 100);
+      const pct = Math.max(0, (appState.timerSeconds / 35) * 100);
       DOM.timeBarFill.style.width = `${pct}%`;
       DOM.timeBarFill.classList.toggle('low', appState.timerSeconds <= 5);
     }
