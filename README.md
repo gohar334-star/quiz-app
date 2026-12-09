@@ -1,6 +1,6 @@
-# 🎓 EduQuiz Pro — Full-Stack Student Quiz Application (API-Free Edition)
+# 🎓 Quiz App
 
-EduQuiz Pro is a clean, modern, student-focused full-stack Quiz Application built with **pure JavaScript** on the frontend and backend. It features curated academic subjects and chapters, interactive quizzes with instant server-checked feedback, flashcards, revision notes, bookmarks, analytics, and a **Topic Quiz Builder that works 100% locally**.
+Quiz App is a clean, modern, student-focused full-stack Quiz Application built with **pure JavaScript** on the frontend and backend. It features curated academic subjects and chapters, interactive quizzes with instant server-checked feedback, flashcards, revision notes, bookmarks, analytics, and a **Topic Quiz Builder that works 100% locally**.
 
 > **No external APIs. No API keys. No internet required.**
 > Earlier versions used the Google Gemini API to generate quizzes. That dependency has been removed completely: topic quizzes are now built instantly from the app's own question bank, matched by category, chapter and per-question topic tags.
