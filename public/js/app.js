@@ -1,5 +1,5 @@
 /**
- * EduQuiz Pro - Full Student Learning & Exam Platform Controller
+ * Quiz App - Controller
  * Features: Tab Navigation, Chapters, Custom Test Builder, 3D Flashcards, Revision Notes, Bookmarks & Spaced Repetition, and Analytics.
  */
 
