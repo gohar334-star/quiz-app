@@ -29,7 +29,7 @@
     "name": "Mathematics",
     "icon": "📐",
     "description": "Algebra, Calculus, Geometry & Problem Solving.",
-    "questionCount": 42,
+    "questionCount": 52,
     "chapters": [
       {
         "id": "math-alg",
@@ -50,7 +50,7 @@
     "name": "General Science",
     "icon": "🔬",
     "description": "Physics, Chemistry, Biology & Natural Science.",
-    "questionCount": 34,
+    "questionCount": 45,
     "chapters": [
       {
         "id": "sci-phy",
@@ -71,7 +71,7 @@
     "name": "World History",
     "icon": "📜",
     "description": "Ancient Civilizations, Empires & Modern Milestones.",
-    "questionCount": 32,
+    "questionCount": 47,
     "chapters": [
       {
         "id": "hist-ancient",

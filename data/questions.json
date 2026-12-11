@@ -1593,7 +1593,8 @@
       "pakistan",
       "allama iqbal",
       "poetry",
-      "pakistan studies"
+      "pakistan studies",
+      "urdu"
     ]
   },
   {
@@ -2068,7 +2069,8 @@
     "topics": [
       "multiplication",
       "numbers",
-      "arithmetic"
+      "arithmetic",
+      "tables"
     ]
   },
   {
@@ -2087,7 +2089,8 @@
     "explanation": "12 x 5 = 60.",
     "topics": [
       "multiplication",
-      "numbers"
+      "numbers",
+      "tables"
     ]
   },
   {
@@ -2106,7 +2109,8 @@
     "explanation": "15 x 6 = 90.",
     "topics": [
       "multiplication",
-      "numbers"
+      "numbers",
+      "tables"
     ]
   },
   {
@@ -2125,7 +2129,8 @@
     "explanation": "24 x 6 = 144 pencils.",
     "topics": [
       "multiplication",
-      "numbers"
+      "numbers",
+      "tables"
     ]
   },
   {
@@ -2619,6 +2624,781 @@
       "english",
       "wuthering heights",
       "novels"
+    ]
+  },
+  {
+    "id": "hist-23",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "What is the highest mountain peak in Pakistan?",
+    "options": [
+      "Mount Everest",
+      "K2",
+      "Nanga Parbat",
+      "Himalaya"
+    ],
+    "correctIndex": 1,
+    "explanation": "K2, in the Karakoram range, is the highest peak in Pakistan and the second highest in the world.",
+    "topics": [
+      "pakistan",
+      "geography",
+      "mountains",
+      "k2",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-24",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "Which is the longest river in Pakistan?",
+    "options": [
+      "Chenab",
+      "Jhelum",
+      "Indus",
+      "Ravi"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Indus is the longest river in Pakistan, flowing from the north to the Arabian Sea.",
+    "topics": [
+      "pakistan",
+      "geography",
+      "rivers",
+      "indus",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-25",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "medium",
+    "question": "Which is the largest province of Pakistan by area?",
+    "options": [
+      "Punjab",
+      "Sindh",
+      "Khyber Pakhtunkhwa",
+      "Balochistan"
+    ],
+    "correctIndex": 3,
+    "explanation": "Balochistan is the largest province of Pakistan by area.",
+    "topics": [
+      "pakistan",
+      "geography",
+      "provinces",
+      "balochistan",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-26",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "What is the national flower of Pakistan?",
+    "options": [
+      "Rose",
+      "Jasmine",
+      "Sunflower",
+      "Tulip"
+    ],
+    "correctIndex": 1,
+    "explanation": "Jasmine is the national flower of Pakistan.",
+    "topics": [
+      "pakistan",
+      "national flower",
+      "jasmine",
+      "pakistan studies",
+      "general knowledge"
+    ]
+  },
+  {
+    "id": "hist-27",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "medium",
+    "question": "What is the national animal of Pakistan?",
+    "options": [
+      "Markhor",
+      "Lion",
+      "Snow leopard",
+      "Deer"
+    ],
+    "correctIndex": 0,
+    "explanation": "The markhor, a wild goat with spiral horns, is the national animal of Pakistan.",
+    "topics": [
+      "pakistan",
+      "national animal",
+      "markhor",
+      "animals",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-28",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "What is the currency of Pakistan?",
+    "options": [
+      "Rupee",
+      "Taka",
+      "Dinar",
+      "Riyal"
+    ],
+    "correctIndex": 0,
+    "explanation": "The currency of Pakistan is the Pakistani rupee.",
+    "topics": [
+      "pakistan",
+      "currency",
+      "rupee",
+      "pakistan studies",
+      "general knowledge"
+    ]
+  },
+  {
+    "id": "hist-29",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "Which is the largest city of Pakistan?",
+    "options": [
+      "Lahore",
+      "Islamabad",
+      "Karachi",
+      "Multan"
+    ],
+    "correctIndex": 2,
+    "explanation": "Karachi is the largest city of Pakistan and its main seaport.",
+    "topics": [
+      "pakistan",
+      "geography",
+      "cities",
+      "karachi",
+      "pakistan studies"
+    ]
+  },
+  {
+    "id": "hist-30",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "How many continents are there in the world?",
+    "options": [
+      "Five",
+      "Six",
+      "Seven",
+      "Eight"
+    ],
+    "correctIndex": 2,
+    "explanation": "There are seven continents: Asia, Africa, Europe, North America, South America, Australia and Antarctica.",
+    "topics": [
+      "geography",
+      "continents",
+      "world",
+      "general knowledge"
+    ]
+  },
+  {
+    "id": "hist-31",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "medium",
+    "question": "Which is the largest hot desert in the world?",
+    "options": [
+      "Thar",
+      "Sahara",
+      "Gobi",
+      "Arabian"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Sahara in Africa is the largest hot desert in the world.",
+    "topics": [
+      "geography",
+      "desert",
+      "sahara",
+      "world"
+    ]
+  },
+  {
+    "id": "hist-32",
+    "categoryId": "history",
+    "chapterId": "hist-modern",
+    "difficulty": "easy",
+    "question": "Which is the tallest mountain in the world?",
+    "options": [
+      "K2",
+      "Mount Everest",
+      "Mount Fuji",
+      "Kilimanjaro"
+    ],
+    "correctIndex": 1,
+    "explanation": "Mount Everest in the Himalayas is the tallest mountain in the world.",
+    "topics": [
+      "geography",
+      "mountains",
+      "everest",
+      "world"
+    ]
+  },
+  {
+    "id": "urdu-1",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "easy",
+    "question": "Who is known as the national poet of Pakistan and wrote in Urdu and Persian?",
+    "options": [
+      "Mirza Ghalib",
+      "Allama Iqbal",
+      "Faiz Ahmed Faiz",
+      "Mir Taqi Mir"
+    ],
+    "correctIndex": 1,
+    "explanation": "Allama Muhammad Iqbal is the national poet of Pakistan; he wrote in Urdu and Persian.",
+    "topics": [
+      "urdu",
+      "urdu literature",
+      "allama iqbal",
+      "poetry",
+      "literature"
+    ]
+  },
+  {
+    "id": "urdu-2",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "medium",
+    "question": "Which famous Urdu poet is known for his difficult and deep ghazals?",
+    "options": [
+      "Mirza Ghalib",
+      "Josh Malihabadi",
+      "Habib Jalib",
+      "Ahmed Faraz"
+    ],
+    "correctIndex": 0,
+    "explanation": "Mirza Asadullah Khan Ghalib is famous for his deep and difficult Urdu ghazals.",
+    "topics": [
+      "urdu",
+      "urdu literature",
+      "ghalib",
+      "ghazal",
+      "poetry"
+    ]
+  },
+  {
+    "id": "urdu-3",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "medium",
+    "question": "In which script is Urdu usually written?",
+    "options": [
+      "Devanagari",
+      "Nastaliq",
+      "Roman",
+      "Bengali"
+    ],
+    "correctIndex": 1,
+    "explanation": "Urdu is usually written in the Nastaliq script, from right to left.",
+    "topics": [
+      "urdu",
+      "urdu literature",
+      "script",
+      "nastaliq",
+      "language"
+    ]
+  },
+  {
+    "id": "urdu-4",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "hard",
+    "question": "Who wrote the famous Urdu poem collection \"Naqsh-e-Faryadi\"?",
+    "options": [
+      "Faiz Ahmed Faiz",
+      "Allama Iqbal",
+      "Parveen Shakir",
+      "Munir Niazi"
+    ],
+    "correctIndex": 0,
+    "explanation": "\"Naqsh-e-Faryadi\" is the first poetry collection of Faiz Ahmed Faiz.",
+    "topics": [
+      "urdu",
+      "urdu literature",
+      "faiz",
+      "poetry",
+      "literature"
+    ]
+  },
+  {
+    "id": "urdu-5",
+    "categoryId": "history",
+    "chapterId": "hist-lit",
+    "difficulty": "medium",
+    "question": "Which Urdu writer is famous for the novel \"Umrao Jan Ada\"?",
+    "options": [
+      "Deputy Nazir Ahmad",
+      "Mirza Hadi Ruswa",
+      "Premchand",
+      "Qurratulain Hyder"
+    ],
+    "correctIndex": 1,
+    "explanation": "Mirza Hadi Ruswa wrote the famous Urdu novel \"Umrao Jan Ada\".",
+    "topics": [
+      "urdu",
+      "urdu literature",
+      "novels",
+      "ruswa",
+      "literature"
+    ]
+  },
+  {
+    "id": "sci-35",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which is the largest land animal in the world?",
+    "options": [
+      "Horse",
+      "African elephant",
+      "Giraffe",
+      "Hippopotamus"
+    ],
+    "correctIndex": 1,
+    "explanation": "The African elephant is the largest land animal in the world.",
+    "topics": [
+      "animals",
+      "elephant",
+      "wild animals",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-36",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which bird cannot fly but swims very well?",
+    "options": [
+      "Sparrow",
+      "Eagle",
+      "Penguin",
+      "Parrot"
+    ],
+    "correctIndex": 2,
+    "explanation": "Penguins are birds that cannot fly, but they swim very well.",
+    "topics": [
+      "animals",
+      "penguin",
+      "birds",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-37",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "A frog is which type of animal?",
+    "options": [
+      "Mammal",
+      "Amphibian",
+      "Reptile",
+      "Fish"
+    ],
+    "correctIndex": 1,
+    "explanation": "Frogs are amphibians — they can live both in water and on land.",
+    "topics": [
+      "animals",
+      "frog",
+      "amphibian",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-38",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which insect makes honey?",
+    "options": [
+      "Ant",
+      "Butterfly",
+      "Honey bee",
+      "Mosquito"
+    ],
+    "correctIndex": 2,
+    "explanation": "Honey bees collect nectar from flowers and make honey.",
+    "topics": [
+      "animals",
+      "bee",
+      "insects",
+      "honey",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-39",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "How many legs does a spider have?",
+    "options": [
+      "Six",
+      "Eight",
+      "Ten",
+      "Four"
+    ],
+    "correctIndex": 1,
+    "explanation": "Spiders have eight legs; insects have six.",
+    "topics": [
+      "animals",
+      "spider",
+      "legs",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-40",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which part of a plant absorbs water from the soil?",
+    "options": [
+      "Leaf",
+      "Flower",
+      "Roots",
+      "Stem"
+    ],
+    "correctIndex": 2,
+    "explanation": "Roots absorb water and minerals from the soil.",
+    "topics": [
+      "plants",
+      "roots",
+      "biology",
+      "growth"
+    ]
+  },
+  {
+    "id": "sci-41",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "What does a seed need to start growing into a plant?",
+    "options": [
+      "Water and warmth",
+      "Darkness only",
+      "Ice",
+      "Sand only"
+    ],
+    "correctIndex": 0,
+    "explanation": "A seed needs water, air and warmth to germinate and grow.",
+    "topics": [
+      "plants",
+      "seed",
+      "germination",
+      "growth",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-42",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "Which green substance in leaves helps plants make food?",
+    "options": [
+      "Melanin",
+      "Chlorophyll",
+      "Keratin",
+      "Haemoglobin"
+    ],
+    "correctIndex": 1,
+    "explanation": "Chlorophyll is the green substance in leaves that traps sunlight for photosynthesis.",
+    "topics": [
+      "plants",
+      "chlorophyll",
+      "photosynthesis",
+      "leaves",
+      "biology"
+    ]
+  },
+  {
+    "id": "sci-43",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "medium",
+    "question": "How many bones are there in an adult human body?",
+    "options": [
+      "106",
+      "206",
+      "306",
+      "406"
+    ],
+    "correctIndex": 1,
+    "explanation": "An adult human body has 206 bones.",
+    "topics": [
+      "human body",
+      "bones",
+      "skeleton",
+      "biology",
+      "health"
+    ]
+  },
+  {
+    "id": "sci-44",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which organ controls the whole human body?",
+    "options": [
+      "Heart",
+      "Liver",
+      "Brain",
+      "Lungs"
+    ],
+    "correctIndex": 2,
+    "explanation": "The brain controls the body, thinking, memory and movement.",
+    "topics": [
+      "human body",
+      "brain",
+      "organs",
+      "biology",
+      "health"
+    ]
+  },
+  {
+    "id": "math-43",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 1/2 + 1/2?",
+    "options": [
+      "1/4",
+      "1",
+      "2/4",
+      "1/2"
+    ],
+    "correctIndex": 1,
+    "explanation": "Two halves make one whole: 1/2 + 1/2 = 1.",
+    "topics": [
+      "fractions",
+      "addition",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-44",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "In the fraction 3/4, what is the denominator?",
+    "options": [
+      "3",
+      "4",
+      "7",
+      "12"
+    ],
+    "correctIndex": 1,
+    "explanation": "The denominator is the bottom number, which is 4.",
+    "topics": [
+      "fractions",
+      "denominator",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-45",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is 3/5 of 20?",
+    "options": [
+      "10",
+      "12",
+      "15",
+      "5"
+    ],
+    "correctIndex": 1,
+    "explanation": "20 divided by 5 is 4, and 4 × 3 = 12.",
+    "topics": [
+      "fractions",
+      "multiplication",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-46",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "Which fraction is equal to 2/4?",
+    "options": [
+      "1/4",
+      "1/2",
+      "3/4",
+      "2/2"
+    ],
+    "correctIndex": 1,
+    "explanation": "2/4 simplifies to 1/2.",
+    "topics": [
+      "fractions",
+      "simplify",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-47",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "hard",
+    "question": "What is 2/3 + 1/6?",
+    "options": [
+      "3/9",
+      "5/6",
+      "1/2",
+      "3/6"
+    ],
+    "correctIndex": 1,
+    "explanation": "2/3 = 4/6, and 4/6 + 1/6 = 5/6.",
+    "topics": [
+      "fractions",
+      "addition",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-48",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 7 × 8?",
+    "options": [
+      "54",
+      "56",
+      "63",
+      "48"
+    ],
+    "correctIndex": 1,
+    "explanation": "7 × 8 = 56.",
+    "topics": [
+      "tables",
+      "multiplication",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-49",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 9 × 6?",
+    "options": [
+      "54",
+      "56",
+      "45",
+      "63"
+    ],
+    "correctIndex": 0,
+    "explanation": "9 × 6 = 54.",
+    "topics": [
+      "tables",
+      "multiplication",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-50",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "easy",
+    "question": "What is 11 × 4?",
+    "options": [
+      "44",
+      "48",
+      "40",
+      "41"
+    ],
+    "correctIndex": 0,
+    "explanation": "11 × 4 = 44.",
+    "topics": [
+      "tables",
+      "multiplication",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-51",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is 13 × 3?",
+    "options": [
+      "36",
+      "39",
+      "33",
+      "42"
+    ],
+    "correctIndex": 1,
+    "explanation": "13 × 3 = 39.",
+    "topics": [
+      "tables",
+      "multiplication",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "math-52",
+    "categoryId": "math",
+    "chapterId": "math-alg",
+    "difficulty": "medium",
+    "question": "What is 8 × 7 + 4?",
+    "options": [
+      "60",
+      "56",
+      "64",
+      "52"
+    ],
+    "correctIndex": 0,
+    "explanation": "8 × 7 = 56, and 56 + 4 = 60.",
+    "topics": [
+      "tables",
+      "multiplication",
+      "addition",
+      "arithmetic",
+      "numbers"
+    ]
+  },
+  {
+    "id": "sci-45",
+    "categoryId": "science",
+    "chapterId": "sci-bio",
+    "difficulty": "easy",
+    "question": "Which gas do plants release into the air?",
+    "options": [
+      "Carbon dioxide",
+      "Oxygen",
+      "Nitrogen",
+      "Smoke"
+    ],
+    "correctIndex": 1,
+    "explanation": "Plants release oxygen during photosynthesis.",
+    "topics": [
+      "plants",
+      "oxygen",
+      "photosynthesis",
+      "biology",
+      "air"
     ]
   }
 ]
