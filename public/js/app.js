@@ -1,902 +1,1157 @@
 /**
- * Quiz App - Controller
- * Features: Tab Navigation, Chapters, Custom Test Builder, 3D Flashcards, Revision Notes, Bookmarks & Spaced Repetition, and Analytics.
+ * Quiz App — Premium Student Quiz Web App (SPA)
+ * Vanilla JS, no build step. Talks to the existing Express API:
+ *   GET  /api/categories, /api/quizzes, /api/flashcards, /api/notes
+ *   POST /api/check, /api/submit, /api/generate-quiz
+ * Profile/auth/history are LOCAL ONLY (localStorage) — there is no server
+ * account system. Existing eduquiz_* progress keys are preserved.
  */
+(function () {
+  'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-  // ----------------------------------------------------
-  // Application State & Local Storage
-  // ----------------------------------------------------
-  let appState = {
-    currentCategory: null,        
-    questions: [],                 
-    currentIndex: 0,               
-    userAnswers: [],               
-    timerEnabled: true,            
-    timerSeconds: 35,              
-    timerInterval: null,           
-    soundEnabled: true,            
-    streakCount: parseInt(localStorage.getItem('eduquiz_streak')) || 0,
-    totalXP: parseInt(localStorage.getItem('eduquiz_xp')) || 0,
-    quizzesTaken: parseInt(localStorage.getItem('eduquiz_taken')) || 0,
-    correctTotal: parseInt(localStorage.getItem('eduquiz_correct')) || 0,
-    questionsTotal: parseInt(localStorage.getItem('eduquiz_total_q')) || 0,
-    bookmarks: (() => { try { return JSON.parse(localStorage.getItem('eduquiz_bookmarks') || '[]'); } catch (e) { return []; } })(),
-    flashcards: [],
-    currentFcIndex: 0,
-    negativeMarking: false
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  function hashCode(str) { let h = 0; for (let i = 0; i < str.length; i++) h = (h << 5) - h + str.charCodeAt(i); return Math.abs(h); }
+
+  const store = {
+    get(key, fallback) { try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} },
+    getRaw(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; } },
+    setRaw(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
   };
 
-  // ----------------------------------------------------
-  // Web Audio API Sound Effects Synthesizer
-  // ----------------------------------------------------
-  let audioCtx = null;
-
-  function initAudio() {
-    if (!audioCtx) {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (AudioContext) audioCtx = new AudioContext();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-  }
-
-  function playSfx(type) {
-    if (!appState.soundEnabled) return;
-    try {
-      initAudio();
-      if (!audioCtx) return;
-
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      if (type === 'correct') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.1);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      } else if (type === 'incorrect') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(180, now);
-        osc.frequency.setValueAtTime(130, now + 0.12);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      } else if (type === 'tick') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(800, now);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.start(now);
-        osc.stop(now + 0.05);
-      } else if (type === 'victory') {
-        const notes = [523.25, 659.25, 783.99, 1046.50];
-        notes.forEach((freq, idx) => {
-          const noteOsc = audioCtx.createOscillator();
-          const noteGain = audioCtx.createGain();
-          noteOsc.type = 'sine';
-          noteOsc.frequency.setValueAtTime(freq, now + (idx * 0.08));
-          noteGain.gain.setValueAtTime(0.15, now + (idx * 0.08));
-          noteGain.gain.exponentialRampToValueAtTime(0.001, now + (idx * 0.08) + 0.25);
-          noteOsc.connect(noteGain);
-          noteGain.connect(audioCtx.destination);
-          noteOsc.start(now + (idx * 0.08));
-          noteOsc.stop(now + (idx * 0.08) + 0.25);
-        });
-      }
-    } catch (e) {
-      console.warn('Audio SFX error:', e);
-    }
-  }
-
-  // ----------------------------------------------------
-  // DOM References
-  // ----------------------------------------------------
-  const DOM = {
-    brandLogo: document.getElementById('brand-logo'),
-    soundToggleBtn: document.getElementById('sound-toggle-btn'),
-    themeToggleBtn: document.getElementById('theme-toggle-btn'),
-    themeIcon: document.getElementById('theme-icon'),
-    themeText: document.getElementById('theme-text'),
-    soundIcon: document.getElementById('sound-icon'),
-    soundText: document.getElementById('sound-text'),
-    timerToggle: document.getElementById('timer-toggle'),
-
-    // Navigation Tabs
-    tabBtns: document.querySelectorAll('.tab-btn'),
-    bookmarkCount: document.getElementById('bookmark-count'),
-
-    // View Screens
-    categoryScreen: document.getElementById('category-screen'),
-    builderScreen: document.getElementById('builder-screen'),
-    flashcardsScreen: document.getElementById('flashcards-screen'),
-    bookmarksScreen: document.getElementById('bookmarks-screen'),
-    analyticsScreen: document.getElementById('analytics-screen'),
-    quizScreen: document.getElementById('quiz-screen'),
-    resultScreen: document.getElementById('result-screen'),
-
-    // Category Screen
-    categoriesContainer: document.getElementById('categories-container'),
-    aiForm: document.getElementById('ai-quiz-form'),
-    aiInput: document.getElementById('ai-topic-input'),
-    aiDifficulty: document.getElementById('ai-difficulty'),
-    aiGenerateBtn: document.getElementById('ai-generate-btn'),
-
-    // Custom Builder
-    builderForm: document.getElementById('custom-builder-form'),
-    builderSubject: document.getElementById('builder-subject'),
-    builderDifficulty: document.getElementById('builder-difficulty'),
-    builderCount: document.getElementById('builder-count'),
-    builderNegative: document.getElementById('builder-negative'),
-
-    // Flashcards & Notes
-    flashcardElement: document.getElementById('flashcard-element'),
-    flashcardTag: document.getElementById('flashcard-tag'),
-    flashcardQuestion: document.getElementById('flashcard-question'),
-    flashcardAnswer: document.getElementById('flashcard-answer'),
-    fcPrevBtn: document.getElementById('fc-prev-btn'),
-    fcNextBtn: document.getElementById('fc-next-btn'),
-    fcCounterText: document.getElementById('fc-counter-text'),
-    notesContainer: document.getElementById('notes-container'),
-
-    // Bookmarks
-    bookmarksListContainer: document.getElementById('bookmarks-list-container'),
-
-    // Analytics
-    analyticsAccuracy: document.getElementById('analytics-accuracy'),
-    analyticsXP: document.getElementById('analytics-xp'),
-    analyticsStreak: document.getElementById('analytics-streak'),
-    analyticsTaken: document.getElementById('analytics-taken'),
-
-    // Active Quiz
-    quizCategoryPill: document.getElementById('quiz-category-pill'),
-    quizStreakPill: document.getElementById('quiz-streak-pill'),
-    bookmarkBtn: document.getElementById('bookmark-btn'),
-    quizQuestionCounter: document.getElementById('quiz-question-counter'),
-    timerContainer: document.getElementById('timer-container'),
-    timerCountdown: document.getElementById('timer-countdown'),
-    progressBarFill: document.getElementById('progress-bar-fill'),
-    timeBarContainer: document.getElementById('time-bar-container'),
-    timeBarFill: document.getElementById('time-bar-fill'),
-    questionText: document.getElementById('question-text'),
-    optionsContainer: document.getElementById('options-container'),
-    feedbackBox: document.getElementById('feedback-box'),
-    feedbackIcon: document.getElementById('feedback-icon'),
-    feedbackTitle: document.getElementById('feedback-title'),
-    feedbackExplanation: document.getElementById('feedback-explanation'),
-    quitQuizBtn: document.getElementById('quit-quiz-btn'),
-    nextQuestionBtn: document.getElementById('next-question-btn'),
-
-    // Result Screen
-    resultBadge: document.getElementById('result-badge'),
-    resultIcon: document.getElementById('result-icon'),
-    scorePercentage: document.getElementById('score-percentage'),
-    scoreGrade: document.getElementById('score-grade'),
-    statTotal: document.getElementById('stat-total'),
-    statCorrect: document.getElementById('stat-correct'),
-    statIncorrect: document.getElementById('stat-incorrect'),
-    statXP: document.getElementById('stat-xp'),
-    reviewContainer: document.getElementById('review-container'),
-    restartQuizBtn: document.getElementById('restart-quiz-btn'),
-    printScorecardBtn: document.getElementById('print-scorecard-btn'),
-    homeBtn: document.getElementById('home-btn')
+  const I18N = {
+    en: { nav_dashboard:'Dashboard', nav_explore:'Explore Quizzes', nav_subjects:'My Subjects', nav_learning:'My Learning', nav_history:'Quiz History', nav_leaderboard:'Leaderboard', nav_achievements:'Achievements', nav_analytics:'Analytics', nav_settings:'Settings', nav_help:'Help & Support', dashboard:'Dashboard', explore:'Explore Quizzes', subjects:'My Subjects', learning:'My Learning', history:'Quiz History', leaderboard:'Leaderboard', achievements:'Achievements', analytics:'Analytics', settings:'Settings', help:'Help & Support', profile:'My Profile', quiz:'Quiz', results:'Your Results', review:'Review Answers', subject:'Subject', details:'Quiz Details', start_quiz:'Start Quiz', questions:'questions', minutes:'min', easy:'Easy', medium:'Medium', hard:'Hard', mixed:'Mixed', search_ph:'Search quizzes, subjects, topics…' },
+    ur: { nav_dashboard:'ڈیش بورڈ', nav_explore:'کوئز دیکھیں', nav_subjects:'میرے مضامین', nav_learning:'میری تعلیم', nav_history:'کوئز کی تاریخ', nav_leaderboard:'لیڈر بورڈ', nav_achievements:'کامیابیاں', nav_analytics:'تجزیہ', nav_settings:'ترتیبات', nav_help:'مدد', dashboard:'ڈیش بورڈ', explore:'کوئز دیکھیں', subjects:'میرے مضامین', learning:'میری تعلیم', history:'کوئز کی تاریخ', leaderboard:'لیڈر بورڈ', achievements:'کامیابیاں', analytics:'تجزیہ', settings:'ترتیبات', help:'مدد', profile:'میرا پروفائل', quiz:'کوئز', results:'آپ کا نتیجہ', review:'جوابات دیکھیں', subject:'مضمون', details:'کوئز کی تفصیل', start_quiz:'کوئز شروع کریں', questions:'سوالات', minutes:'منٹ', easy:'آسان', medium:'درمیانہ', hard:'مشکل', mixed:'مختلف', search_ph:'کوئز، مضامین، موضوعات تلاش کریں…' }
   };
-
-  // ----------------------------------------------------
-  // Initialize App
-  // ----------------------------------------------------
-  async function init() {
-    bindEvents();
-    updateBookmarkCount();
-    await loadCategories();
-    await loadFlashcards();
-    await loadNotes();
+  let lang = store.getRaw('eduquiz_lang', 'en') === 'ur' ? 'ur' : 'en';
+  const t = key => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  function applyLanguage() {
+    document.documentElement.lang = lang === 'ur' ? 'ur' : 'en';
+    document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+    $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    const gs = $('#globalSearch'); if (gs) gs.placeholder = t('search_ph');
   }
 
-  function applyTheme(theme, save) {
-    document.documentElement.setAttribute('data-theme', theme);
-    const isLight = theme === 'light';
-    if (DOM.themeIcon) DOM.themeIcon.textContent = isLight ? '☀️' : '🌙';
-    if (DOM.themeText) DOM.themeText.textContent = isLight ? 'Light' : 'Dark';
-    if (save) {
-      try { localStorage.setItem('eduquiz-theme', theme); } catch (e) { /* ignore */ }
-    }
+  const state = {
+    profile: store.get('eduquiz_profile', null),
+    prefs: store.get('eduquiz_prefs', { notifications: true, reminders: true, sound: false }),
+    history: store.get('eduquiz_history', []),
+    notifications: store.get('eduquiz_notifications', null),
+    unlocked: store.get('eduquiz_unlocked', []),
+    streak: parseInt(store.getRaw('eduquiz_streak', '0')) || 0,
+    xp: parseInt(store.getRaw('eduquiz_xp', '0')) || 0,
+    taken: parseInt(store.getRaw('eduquiz_taken', '0')) || 0,
+    correctTotal: parseInt(store.getRaw('eduquiz_correct', '0')) || 0,
+    questionsTotal: parseInt(store.getRaw('eduquiz_total_q', '0')) || 0,
+    bookmarks: store.get('eduquiz_bookmarks', []),
+    categories: [], catalog: [], flashcards: [], notes: [],
+    currentQuiz: null, lastResult: null,
+    explore: { query: '', subject: 'all', difficulty: 'mixed', listView: false },
+    learnTab: 'flashcards', lbTab: 'weekly'
+  };
+  function saveProgress() {
+    store.setRaw('eduquiz_streak', String(state.streak));
+    store.setRaw('eduquiz_xp', String(state.xp));
+    store.setRaw('eduquiz_taken', String(state.taken));
+    store.setRaw('eduquiz_correct', String(state.correctTotal));
+    store.setRaw('eduquiz_total_q', String(state.questionsTotal));
+    store.set('eduquiz_bookmarks', state.bookmarks);
+    store.set('eduquiz_history', state.history.slice(0, 100));
+    store.set('eduquiz_unlocked', state.unlocked);
+  }
+  const saveProfile = () => store.set('eduquiz_profile', state.profile);
+  const savePrefs = () => store.set('eduquiz_prefs', state.prefs);
+  const saveNotifications = () => store.set('eduquiz_notifications', state.notifications);
+
+  const SUBJECTS = [
+    { id:'mathematics', name:'Mathematics', icon:'📐', color:'#4965F5', categoryId:'math', desc:'Algebra, calculus, geometry and problem solving.' },
+    { id:'science', name:'Science', icon:'🔬', color:'#19C997', categoryId:'science', desc:'Physics, chemistry, biology and the natural world.' },
+    { id:'computer-science', name:'Computer Science', icon:'💻', color:'#7856DC', categoryId:'cs', desc:'Programming, algorithms, databases and the web.' },
+    { id:'english', name:'English', icon:'📖', color:'#FFB547', categoryId:'history', chapterId:'hist-lit', topic:'english literature', desc:'English literature, authors and famous books.' },
+    { id:'general-knowledge', name:'General Knowledge', icon:'🌍', color:'#F05252', categoryId:null, desc:'A mix of everything — Pakistan, the world and more.' },
+    { id:'physics', name:'Physics', icon:'⚛️', color:'#4965F5', categoryId:'science', chapterId:'sci-phy', desc:'Motion, forces, energy and light.' },
+    { id:'chemistry', name:'Chemistry', icon:'🧪', color:'#19C997', categoryId:'science', chapterId:'sci-chem', desc:'Elements, compounds and the periodic table.' },
+    { id:'biology', name:'Biology', icon:'🧬', color:'#2FBF71', categoryId:'science', chapterId:'sci-bio', desc:'Cells, plants, animals and the human body.' },
+    { id:'history', name:'History', icon:'📜', color:'#B7791F', categoryId:'history', desc:'Ancient civilizations to the modern world.' },
+    { id:'geography', name:'Geography', icon:'🗺️', color:'#0EA5A5', categoryId:'history', topic:'geography', desc:'Countries, capitals, rivers and mountains.' }
+  ];
+  const subjectById = id => SUBJECTS.find(s => s.id === id);
+  const categoryById = id => state.categories.find(c => c.id === id);
+  function subjectQuestionCount(sub) {
+    const cat = sub.categoryId ? categoryById(sub.categoryId) : null;
+    if (!cat) return state.categories.reduce((a, c) => a + (c.questionCount || 0), 0);
+    if (sub.chapterId) return Math.max(10, Math.round((cat.questionCount || 0) / Math.max(1, (cat.chapters || []).length)));
+    return cat.questionCount || 0;
   }
 
-  function bindEvents() {
-    DOM.brandLogo.addEventListener('click', resetToHome);
-
-    // Light / Dark Theme Toggle (choice is remembered)
-    applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
-    DOM.themeToggleBtn.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      applyTheme(next, true);
-      playSfx('tick');
-    });
-
-    // Audio SFX Toggle
-    DOM.soundToggleBtn.addEventListener('click', () => {
-      appState.soundEnabled = !appState.soundEnabled;
-      DOM.soundIcon.textContent = appState.soundEnabled ? '🔊' : '🔇';
-      DOM.soundText.textContent = appState.soundEnabled ? 'Sound ON' : 'Mute';
-    });
-
-    // Timer Toggle
-    DOM.timerToggle.addEventListener('change', (e) => {
-      appState.timerEnabled = e.target.checked;
-      if (!appState.timerEnabled) {
-        stopTimer();
-        DOM.timerContainer.classList.add('hidden');
-      } else {
-        DOM.timerContainer.classList.remove('hidden');
-      }
-    });
-
-    // Quick Play: one tap starts a mixed-subject quiz for the class level
-    document.querySelectorAll('[data-quick-level]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const level = btn.getAttribute('data-quick-level');
-        const names = { easy: 'Class 1–5 Quiz', medium: 'Class 6–8 Quiz', hard: 'Class 9–10 Quiz' };
-        startFilteredQuiz({ difficulty: level, count: 10, name: names[level] || 'Quick Quiz' });
+  const ratingFor = id => (4.2 + (hashCode(id) % 9) / 10).toFixed(1);
+  function buildCatalog() {
+    const items = [];
+    SUBJECTS.forEach(sub => {
+      const mk = (suffix, title, difficulty, desc) => items.push({
+        id: 'sub-' + sub.id + suffix, title, subjectId: sub.id, subjectName: sub.name,
+        icon: sub.icon, color: sub.color, difficulty, questions: 10, durationMin: 6,
+        rating: ratingFor('sub-' + sub.id + suffix), desc,
+        source: sub.topic ? { type:'topic', topic:sub.topic, difficulty }
+          : { type:'bank', categoryId:sub.categoryId, chapterId:sub.chapterId || null, difficulty }
       });
+      mk('', sub.name + ' Challenge', 'mixed', 'Ten questions from ' + sub.name + '. You get 35 seconds for every question.');
+      ['easy','medium','hard'].forEach(d => mk('-' + d, sub.name + ' — ' + d[0].toUpperCase() + d.slice(1), d,
+        d[0].toUpperCase() + d.slice(1) + ' level questions from ' + sub.name + '.'));
     });
+    state.categories.forEach(cat => (cat.chapters || []).forEach(ch => {
+      const sub = SUBJECTS.find(s => s.categoryId === cat.id && s.chapterId === ch.id) ||
+                  SUBJECTS.find(s => s.categoryId === cat.id && !s.chapterId) || SUBJECTS[0];
+      items.push({ id:'ch-' + ch.id, title:ch.name, subjectId:sub.id, subjectName:sub.name,
+        icon:cat.icon || sub.icon, color:sub.color, difficulty:'mixed', questions:10, durationMin:6,
+        rating:ratingFor('ch-' + ch.id), desc:'Chapter quiz: ' + ch.name + ' (' + cat.name + ').',
+        source:{ type:'bank', categoryId:cat.id, chapterId:ch.id, difficulty:'mixed' } });
+    }));
+    [['1-5','easy','Classes 1–5'],['6-8','medium','Classes 6–8'],['9-10','hard','Classes 9–10']].forEach(([band, d, label]) => {
+      items.push({ id:'quick-' + band, title:'Quick Play — ' + label, subjectId:'general-knowledge',
+        subjectName:'General Knowledge', icon:'⚡', color:'#FFB547', difficulty:d, questions:10, durationMin:6,
+        rating:ratingFor('quick-' + band), desc:'One-tap mixed quiz for ' + label + '. All subjects, ten questions.',
+        source:{ type:'bank', categoryId:null, chapterId:null, difficulty:d } });
+    });
+    state.catalog = items;
+  }
+  const quizById = id => state.catalog.find(q => q.id === id);
 
-    // Tab Navigation
-    DOM.tabBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetScreenId = btn.getAttribute('data-tab');
-        switchTab(targetScreenId, btn);
+  function toast(message, kind) {
+    const wrap = $('#toastWrap'); if (!wrap) return;
+    const el = document.createElement('div');
+    el.className = 'toast ' + (kind || ''); el.textContent = message;
+    wrap.appendChild(el);
+    setTimeout(() => el.classList.add('show'), 10);
+    setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 3600);
+  }
+  function openModal(html) {
+    const o = $('#modalOverlay'), c = $('#modalCard');
+    c.innerHTML = html; o.hidden = false;
+    const first = c.querySelector('button'); if (first) first.focus();
+  }
+  function closeModal() { $('#modalOverlay').hidden = true; $('#modalCard').innerHTML = ''; }
+  function confirmDialog(title, body, confirmLabel) {
+    return new Promise(resolve => {
+      openModal('<h3>' + esc(title) + '</h3><p class="muted">' + esc(body) + '</p>' +
+        '<div class="modal-actions"><button class="btn btn-ghost" id="modalCancel">Cancel</button>' +
+        '<button class="btn btn-primary" id="modalOk">' + esc(confirmLabel || 'Confirm') + '</button></div>');
+      $('#modalCancel').onclick = () => { closeModal(); resolve(false); };
+      $('#modalOk').onclick = () => { closeModal(); resolve(true); };
+    });
+  }
+
+  const PAGE_TITLES = {
+    dashboard:['dashboard','Keep your streak alive — one quiz a day.'], explore:['explore','Find a quiz you will love.'],
+    subjects:['subjects','Ten subjects, one question bank.'], 'subject-detail':['subject',''], 'quiz-details':['details',''],
+    quiz:['quiz','35 seconds per question. You can do it!'], results:['results',''], review:['review','Learn from every answer.'],
+    learning:['learning','Flashcards, notes and saved questions.'], history:['history','Every quiz you have attempted.'],
+    leaderboard:['leaderboard','See how you rank this week.'], achievements:['achievements','Badges you have earned.'],
+    analytics:['analytics','Your learning, in charts.'], profile:['profile',''],
+    settings:['settings','Make the app yours.'], help:['help','Answers to common questions.']
+  };
+  let currentView = 'dashboard';
+  function navigate(view) {
+    if (state.currentQuiz && view !== 'quiz' && !state.currentQuiz.finished) {
+      confirmDialog('Leave this quiz?', 'Your answers in this quiz will be lost.', 'Leave quiz').then(ok => {
+        if (ok) { stopTimer(); state.currentQuiz = null; navigate(view); }
       });
-    });
-
-    // AI Quiz Form
-    DOM.aiForm.addEventListener('submit', handleAiQuizGeneration);
-
-    // Custom Builder Form
-    DOM.builderForm.addEventListener('submit', handleCustomBuilderStart);
-
-    // Flashcards controls
-    DOM.flashcardElement.addEventListener('click', () => {
-      DOM.flashcardElement.classList.toggle('flipped');
-    });
-    DOM.fcPrevBtn.addEventListener('click', () => navigateFlashcard(-1));
-    DOM.fcNextBtn.addEventListener('click', () => navigateFlashcard(1));
-
-    // Quiz Controls
-    DOM.bookmarkBtn.addEventListener('click', toggleCurrentBookmark);
-    DOM.nextQuestionBtn.addEventListener('click', handleNextQuestion);
-    DOM.quitQuizBtn.addEventListener('click', () => {
-      if (confirm('Are you sure you want to quit this quiz? Progress will be lost.')) {
-        resetToHome();
-      }
-    });
-
-    // Keyboard shortcuts: 1-4 / A-D answer, Enter = next (quiz screen only)
-    document.addEventListener('keydown', (e) => {
-      if (DOM.quizScreen.classList.contains('hidden-screen')) return;
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
-      const key = e.key.toLowerCase();
-      const numMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
-      if (key in numMap) {
-        const btns = DOM.optionsContainer.querySelectorAll('.option-btn:not(:disabled)');
-        const btn = btns[numMap[key]];
-        if (btn) btn.click();
-      } else if (e.key === 'Enter' && !DOM.nextQuestionBtn.disabled) {
-        e.preventDefault();
-        DOM.nextQuestionBtn.click();
-      }
-    });
-
-    // Result Screen Buttons
-    DOM.restartQuizBtn.addEventListener('click', restartCurrentQuiz);
-    DOM.printScorecardBtn.addEventListener('click', () => window.print());
-    DOM.homeBtn.addEventListener('click', resetToHome);
-  }
-
-  // ----------------------------------------------------
-  // Tab Switcher Controller
-  // ----------------------------------------------------
-  function switchTab(targetScreenId, activeBtn) {
-    stopTimer();
-
-    // Update active tab button state
-    DOM.tabBtns.forEach(btn => btn.classList.remove('active'));
-    if (activeBtn) activeBtn.classList.add('active');
-
-    // Show target screen
-    const screens = [
-      DOM.categoryScreen, DOM.builderScreen, DOM.flashcardsScreen, 
-      DOM.bookmarksScreen, DOM.analyticsScreen, DOM.quizScreen, DOM.resultScreen
-    ];
-
-    screens.forEach(screen => {
-      if (screen.id === targetScreenId) {
-        screen.classList.remove('hidden-screen');
-        screen.classList.add('active-screen');
-      } else {
-        screen.classList.add('hidden-screen');
-        screen.classList.remove('active-screen');
-      }
-    });
-
-    if (targetScreenId === 'bookmarks-screen') renderBookmarksList();
-    if (targetScreenId === 'analytics-screen') renderAnalyticsDashboard();
-  }
-
-  function resetToHome() {
-    switchTab('category-screen', DOM.tabBtns[0]);
-  }
-
-  // ----------------------------------------------------
-  // Categories & Chapter Loading
-  // ----------------------------------------------------
-  async function loadCategories() {
-    DOM.categoriesContainer.innerHTML = `
-      <div class="loading-state">
-        <div class="spinner-large"></div>
-        <p>Loading subjects and chapters...</p>
-      </div>
-    `;
-
-    const res = await QuizAPI.fetchCategories();
-    if (res.success && res.categories) {
-      const totalQ = res.categories.reduce((sum, c) => sum + (c.questionCount || 0), 0);
-      const hq = document.getElementById('hero-stat-questions');
-      if (hq && totalQ > 0) hq.textContent = totalQ;
-      renderCategories(res.categories);
-    } else {
-      DOM.categoriesContainer.innerHTML = `<div class="loading-state"><p>⚠️ Failed to load subjects.</p></div>`;
-    }
-  }
-
-  function renderCategories(categories) {
-    DOM.categoriesContainer.innerHTML = '';
-    categories.forEach(cat => {
-      const card = document.createElement('div');
-      card.className = 'category-card';
-
-      let chaptersHTML = '';
-      if (cat.chapters && cat.chapters.length > 0) {
-        chaptersHTML = `<div class="chapters-list">`;
-        cat.chapters.forEach(ch => {
-          chaptersHTML += `<button class="chapter-btn" data-cat="${cat.id}" data-chap="${ch.id}">📖 ${ch.name}</button>`;
-        });
-        chaptersHTML += `</div>`;
-      }
-
-      card.innerHTML = `
-        <div class="card-icon">${cat.icon}</div>
-        <h3>${cat.name}</h3>
-        <p>${cat.description}</p>
-        <div class="card-meta">
-          <span>${cat.questionCount} Questions</span>
-          <span>Mixed Difficulty</span>
-        </div>
-        ${chaptersHTML}
-      `;
-
-      // Main card click -> start subject quiz
-      card.addEventListener('click', (e) => {
-        if (e.target.classList.contains('chapter-btn')) {
-          const catId = e.target.getAttribute('data-cat');
-          const chapId = e.target.getAttribute('data-chap');
-          startFilteredQuiz({ categoryId: catId, chapterId: chapId, name: e.target.textContent });
-        } else {
-          startFilteredQuiz({ categoryId: cat.id, name: cat.name });
-        }
-      });
-
-      DOM.categoriesContainer.appendChild(card);
-    });
-  }
-
-  // AI Quiz Generation
-  async function handleAiQuizGeneration(e) {
-    e.preventDefault();
-    const topic = DOM.aiInput.value.trim();
-    if (!topic) return;
-
-    const btnText = DOM.aiGenerateBtn.querySelector('.btn-text');
-    const spinner = DOM.aiGenerateBtn.querySelector('.spinner');
-    btnText.textContent = 'Building...';
-    spinner.classList.remove('hidden');
-    DOM.aiGenerateBtn.disabled = true;
-
-    const difficulty = DOM.aiDifficulty ? DOM.aiDifficulty.value : 'mixed';
-    const res = await QuizAPI.generateTopicQuiz(topic, difficulty, 10);
-
-    btnText.textContent = 'Build Quiz';
-    spinner.classList.add('hidden');
-    DOM.aiGenerateBtn.disabled = false;
-
-    if (res.success && res.questions && res.questions.length > 0) {
-      const levelName = difficulty && difficulty !== 'mixed' ? ` (${difficulty.toUpperCase()})` : '';
-      appState.currentCategory = { id: 'topic', name: `Topic: ${topic}${levelName}` };
-      appState.questions = res.questions;
-      appState.currentIndex = 0;
-      appState.userAnswers = [];
-      DOM.aiInput.value = '';
-      beginQuizSession();
-    } else {
-      alert('Error generating topic quiz: ' + (res.message || 'Please try again.'));
-    }
-  }
-
-  // Custom Test Builder Form Handler
-  async function handleCustomBuilderStart(e) {
-    e.preventDefault();
-
-    const subject = DOM.builderSubject.value;
-    const difficulty = DOM.builderDifficulty.value;
-    const count = DOM.builderCount.value;
-    const negative = DOM.builderNegative.value === 'true';
-
-    appState.negativeMarking = negative;
-
-    const res = await QuizAPI.fetchQuiz({
-      categoryId: subject,
-      difficulty,
-      count
-    });
-
-    if (res.success && res.questions && res.questions.length > 0) {
-      appState.currentCategory = { id: subject || 'custom', name: `Custom Test (${difficulty.toUpperCase()})` };
-      appState.questions = res.questions;
-      appState.currentIndex = 0;
-      appState.userAnswers = [];
-      beginQuizSession();
-    } else {
-      alert('No questions match the selected criteria. Try different parameters.');
-    }
-  }
-
-  async function startFilteredQuiz(params) {
-    // Every quiz is 10 questions
-    const res = await QuizAPI.fetchQuiz({ ...params, count: 10 });
-
-    if (res.success && res.questions && res.questions.length > 0) {
-      appState.currentCategory = { id: params.categoryId || 'quiz', name: params.name || 'Subject Test' };
-      appState.questions = res.questions;
-      appState.currentIndex = 0;
-      appState.userAnswers = [];
-      appState.negativeMarking = false;
-      beginQuizSession();
-    } else {
-      alert('Could not load questions for this topic.');
-    }
-  }
-
-  function beginQuizSession() {
-    switchTab('quiz-screen');
-    DOM.quizCategoryPill.textContent = appState.currentCategory.name || 'Quiz';
-    updateStreakUI();
-    renderQuestion();
-  }
-
-  function updateStreakUI() {
-    DOM.quizStreakPill.textContent = `🔥 ${appState.streakCount} Streak`;
-  }
-
-  // ----------------------------------------------------
-  // Flashcards & Revision Notes Logic
-  // ----------------------------------------------------
-  async function loadFlashcards() {
-    const res = await QuizAPI.fetchFlashcards();
-    if (res.success && res.flashcards && res.flashcards.length > 0) {
-      const hf = document.getElementById('hero-stat-flashcards');
-      if (hf) hf.textContent = res.flashcards.length;
-      appState.flashcards = res.flashcards;
-      appState.currentFcIndex = 0;
-      renderFlashcard();
-    }
-  }
-
-  function renderFlashcard() {
-    if (!appState.flashcards || appState.flashcards.length === 0) return;
-    DOM.flashcardElement.classList.remove('flipped');
-    const card = appState.flashcards[appState.currentFcIndex];
-    DOM.flashcardTag.textContent = card.topic || 'Concept';
-    DOM.flashcardQuestion.textContent = card.front;
-    DOM.flashcardAnswer.textContent = card.back;
-    DOM.fcCounterText.textContent = `Card ${appState.currentFcIndex + 1} of ${appState.flashcards.length}`;
-  }
-
-  function navigateFlashcard(direction) {
-    if (!appState.flashcards || appState.flashcards.length === 0) return;
-    appState.currentFcIndex += direction;
-    if (appState.currentFcIndex < 0) appState.currentFcIndex = appState.flashcards.length - 1;
-    if (appState.currentFcIndex >= appState.flashcards.length) appState.currentFcIndex = 0;
-    renderFlashcard();
-  }
-
-  async function loadNotes() {
-    const res = await QuizAPI.fetchNotes();
-    if (res.success && res.notes) {
-      renderNotes(res.notes);
-    }
-  }
-
-  function renderNotes(notes) {
-    DOM.notesContainer.innerHTML = '';
-    notes.forEach(note => {
-      const noteEl = document.createElement('div');
-      noteEl.className = 'note-card';
-      noteEl.innerHTML = `
-        <div class="note-title">📖 ${note.title}</div>
-        <div class="note-body">${escapeHtml(note.summary)}</div>
-      `;
-      DOM.notesContainer.appendChild(noteEl);
-    });
-  }
-
-  // ----------------------------------------------------
-  // Bookmarks & Spaced Repetition
-  // ----------------------------------------------------
-  function updateBookmarkCount() {
-    DOM.bookmarkCount.textContent = appState.bookmarks.length;
-    localStorage.setItem('eduquiz_bookmarks', JSON.stringify(appState.bookmarks));
-  }
-
-  function toggleCurrentBookmark() {
-    const currentQ = appState.questions[appState.currentIndex];
-    if (!currentQ) return;
-
-    const existingIndex = appState.bookmarks.findIndex(b => b.id === currentQ.id);
-    if (existingIndex >= 0) {
-      appState.bookmarks.splice(existingIndex, 1);
-      DOM.bookmarkBtn.classList.remove('bookmarked');
-      DOM.bookmarkBtn.textContent = '🔖 Bookmark';
-    } else {
-      appState.bookmarks.push({
-        id: currentQ.id,
-        question: currentQ.question,
-        options: currentQ.options,
-        category: appState.currentCategory ? appState.currentCategory.name : 'General'
-      });
-      DOM.bookmarkBtn.classList.add('bookmarked');
-      DOM.bookmarkBtn.textContent = '🔖 Bookmarked';
-    }
-    updateBookmarkCount();
-  }
-
-  function renderBookmarksList() {
-    DOM.bookmarksListContainer.innerHTML = '';
-    if (appState.bookmarks.length === 0) {
-      DOM.bookmarksListContainer.innerHTML = `
-        <div class="empty-state">
-          <p>No saved bookmarks yet! Click the 🔖 icon on any question during a quiz to save it here for spaced revision.</p>
-        </div>
-      `;
       return;
     }
+    currentView = view;
+    $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+    $$('.nav-item, .bottom-nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
+    const meta = PAGE_TITLES[view] || [view, ''];
+    $('#pageTitle').textContent = t(meta[0]);
+    $('#pageSubtitle').textContent = meta[1] || '';
+    document.body.classList.remove('sidebar-open');
+    $('#notifPanel').hidden = true; $('#profileDropdown').hidden = true;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const renderers = { dashboard:renderDashboard, explore:renderExplore, subjects:renderSubjects,
+      learning:renderLearning, history:renderHistory, leaderboard:renderLeaderboard,
+      achievements:renderAchievements, analytics:renderAnalytics, profile:renderProfile, settings:renderSettings };
+    if (renderers[view]) renderers[view]();
+    updateChrome();
+  }
+  function updateChrome() {
+    const name = state.profile && state.profile.name ? state.profile.name : 'Guest';
+    $('#topName').textContent = name;
+    $('#topAvatar').textContent = name.trim().charAt(0).toUpperCase() || 'G';
+    $('#sideStreak').innerHTML = '🔥 <strong>' + state.streak + '</strong> day streak';
+    $('#sideXp').innerHTML = '⭐ <strong>' + state.xp.toLocaleString() + '</strong> XP';
+    const unread = (state.notifications || []).filter(n => !n.read).length;
+    const badge = $('#notifBadge');
+    badge.hidden = unread === 0;
+    badge.textContent = unread > 9 ? '9+' : String(unread);
+  }
 
-    appState.bookmarks.forEach((bm, idx) => {
-      const card = document.createElement('div');
-      card.className = 'bookmark-item';
-      card.innerHTML = `
-        <div class="review-q-title">${idx + 1}. ${escapeHtml(bm.question)}</div>
-        <span class="category-pill">${escapeHtml(bm.category)}</span>
-      `;
-      DOM.bookmarksListContainer.appendChild(card);
+  function stats() {
+    const h = state.history;
+    return {
+      avg: h.length ? Math.round(h.reduce((a, x) => a + x.percentage, 0) / h.length) : 0,
+      accuracy: state.questionsTotal ? Math.round((state.correctTotal / state.questionsTotal) * 100) : 0,
+      completed: state.taken
+    };
+  }
+  function subjectProgress(subjectId) {
+    const a = state.history.filter(x => x.subjectId === subjectId);
+    return a.length ? clamp(Math.round(a.reduce((s, x) => s + x.percentage, 0) / a.length), 0, 100) : 0;
+  }
+  function last7Days() {
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const items = state.history.filter(x => (x.date || '').slice(0, 10) === key);
+      days.push({ label: d.toLocaleDateString(undefined, { weekday:'short' }), quizzes: items.length,
+        avg: items.length ? Math.round(items.reduce((a, x) => a + x.percentage, 0) / items.length) : 0 });
+    }
+    return days;
+  }
+
+  /* ---------------- charts (canvas, no dependencies) ---------------- */
+  function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#4965F5'; }
+  function drawBarChart(canvas, labels, values, color) {
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 520, h = 190;
+    canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+    const max = Math.max(1, ...values);
+    const pad = 26, bw = (w - pad * 2) / values.length;
+    ctx.font = '11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+    values.forEach((v, i) => {
+      const bh = Math.max(3, ((h - 52) * v) / max);
+      const x = pad + i * bw + bw * 0.22, y = h - 26 - bh;
+      ctx.fillStyle = color; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, bw * 0.56, bh, 6); else ctx.rect(x, y, bw * 0.56, bh);
+      ctx.fill();
+      ctx.fillStyle = cssVar('--text-2'); ctx.fillText(labels[i], pad + i * bw + bw / 2, h - 8);
+      if (v > 0) ctx.fillText(String(v), pad + i * bw + bw / 2, y - 6);
+    });
+  }
+  function drawLineChart(canvas, labels, values, color) {
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth || 520, h = 190;
+    canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+    const pad = 30, max = 100;
+    const px = i => pad + (i * (w - pad * 2)) / Math.max(1, values.length - 1);
+    const py = v => h - 28 - ((h - 56) * clamp(v, 0, max)) / max;
+    ctx.strokeStyle = 'rgba(123,132,153,.25)'; ctx.lineWidth = 1;
+    [0, 50, 100].forEach(g => { ctx.beginPath(); ctx.moveTo(pad, py(g)); ctx.lineTo(w - pad, py(g)); ctx.stroke(); });
+    ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
+    values.forEach((v, i) => i === 0 ? ctx.moveTo(px(i), py(v)) : ctx.lineTo(px(i), py(v)));
+    ctx.stroke();
+    ctx.font = '11px Plus Jakarta Sans, sans-serif'; ctx.textAlign = 'center';
+    values.forEach((v, i) => {
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px(i), py(v), 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = cssVar('--text-2'); ctx.fillText(labels[i], px(i), h - 8);
     });
   }
 
-  // ----------------------------------------------------
-  // Analytics Dashboard
-  // ----------------------------------------------------
-  function renderAnalyticsDashboard() {
-    const accuracy = appState.questionsTotal > 0 
-      ? Math.round((appState.correctTotal / appState.questionsTotal) * 100) 
-      : 0;
-
-    DOM.analyticsAccuracy.textContent = `${accuracy}%`;
-    DOM.analyticsXP.textContent = appState.totalXP;
-    DOM.analyticsStreak.textContent = `${appState.streakCount} Days`;
-    DOM.analyticsTaken.textContent = appState.quizzesTaken;
+  /* ---------------- shared card builders ---------------- */
+  const diffBadge = d => '<span class="badge badge-' + esc(d) + '">' + esc(t(d)) + '</span>';
+  function quizCard(q) {
+    return '<article class="card quiz-card card-hover">' +
+      '<div class="quiz-card-top"><span class="subject-tile" style="background:' + q.color + '1f;color:' + q.color + '">' + q.icon + '</span>' +
+      diffBadge(q.difficulty) + '</div>' +
+      '<h3>' + esc(q.title) + '</h3><p class="muted quiz-card-desc">' + esc(q.desc) + '</p>' +
+      '<div class="quiz-meta"><span>❓ ' + q.questions + ' ' + t('questions') + '</span><span>⏱ ' + q.durationMin + ' ' + t('minutes') + '</span><span>⭐ ' + q.rating + '</span></div>' +
+      '<div class="quiz-card-actions"><button class="btn btn-secondary btn-sm" data-quiz-details="' + q.id + '">Details</button>' +
+      '<button class="btn btn-primary btn-sm" data-quiz-start="' + q.id + '">' + t('start_quiz') + '</button></div></article>';
+  }
+  function emptyState(icon, title, body, btnHtml) {
+    return '<div class="empty-state"><div class="empty-icon">' + icon + '</div><h3>' + esc(title) + '</h3><p class="muted">' + esc(body) + '</p>' + (btnHtml || '') + '</div>';
+  }
+  function skeletonCards(n) {
+    return Array.from({ length: n || 6 }, () => '<div class="card skeleton-card"><div class="skeleton" style="height:44px;width:44px;border-radius:14px"></div><div class="skeleton" style="height:18px;margin-top:14px"></div><div class="skeleton" style="height:14px;margin-top:8px;width:70%"></div><div class="skeleton" style="height:36px;margin-top:16px"></div></div>').join('');
+  }
+  function bindQuizCardButtons(root) {
+    $$('[data-quiz-start]', root).forEach(b => b.onclick = () => startQuizById(b.dataset.quizStart));
+    $$('[data-quiz-details]', root).forEach(b => b.onclick = () => showQuizDetails(b.dataset.quizDetails));
+  }
+  function topicCardHtml() {
+    return '<div class="card featured-card topic-card"><h3>✨ Quiz on Any Topic</h3>' +
+      '<p>Type any topic — Pakistan, fractions, animals, photosynthesis…</p>' +
+      '<div class="topic-row"><input class="input topic-input" type="text" placeholder="e.g. Pakistan" aria-label="Quiz topic">' +
+      '<div class="segmented topic-diff" role="group" aria-label="Difficulty">' +
+      ['mixed','easy','medium','hard'].map(d => '<button type="button" data-diff="' + d + '"' + (d === 'mixed' ? ' class="active"' : '') + '>' + (d === 'mixed' ? 'Mixed' : t(d)) + '</button>').join('') +
+      '</div><button class="btn btn-accent topic-go" type="button">Make my quiz</button></div></div>';
+  }
+  function renderTopicSlots() {
+    $$('.topic-slot').forEach(slot => {
+      slot.innerHTML = topicCardHtml();
+      let diff = 'mixed';
+      $$('.topic-diff button', slot).forEach(b => b.onclick = () => {
+        diff = b.dataset.diff;
+        $$('.topic-diff button', slot).forEach(x => x.classList.toggle('active', x === b));
+      });
+      const go = () => {
+        const topic = $('.topic-input', slot).value.trim();
+        if (!topic) { toast('Type a topic first, e.g. Pakistan', 'error'); $('.topic-input', slot).focus(); return; }
+        startTopicQuiz(topic, diff);
+      };
+      $('.topic-go', slot).onclick = go;
+      $('.topic-input', slot).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    });
   }
 
-  // ----------------------------------------------------
-  // Quiz Engine
-  // ----------------------------------------------------
+  /* ---------------- dashboard ---------------- */
+  function renderDashboard() {
+    const name = state.profile && state.profile.name ? state.profile.name : 'Student';
+    const s = stats();
+    $('#dashWelcome').innerHTML = '<div class="card featured-card welcome-card"><div><h2>Assalam-o-Alaikum, ' + esc(name) + ' 👋</h2>' +
+      '<p>' + (state.taken ? 'You have completed ' + state.taken + ' quizzes. Keep the streak going!' : 'Ready for your first quiz? Pick a subject or type any topic below.') + '</p></div>' +
+      '<div class="welcome-xp"><span>' + state.xp.toLocaleString() + '</span><small>total XP</small></div></div>';
+    renderTopicSlots();
+    $('#dashStats').innerHTML = [
+      ['🔥', state.streak, 'Day streak'], ['✅', s.completed, 'Quizzes completed'],
+      ['🎯', s.avg + '%', 'Average score'], ['🎯', s.accuracy + '%', 'Overall accuracy']
+    ].map(([icon, val, label]) => '<div class="card stat-card"><span class="stat-icon">' + icon + '</span><div><strong>' + val + '</strong><small>' + label + '</small></div></div>').join('');
+
+    const preferred = (state.profile && state.profile.subjects && state.profile.subjects.length)
+      ? state.catalog.filter(q => state.profile.subjects.includes(q.subjectId) && q.difficulty === 'mixed')
+      : [];
+    const recommended = (preferred.length ? preferred : state.catalog.filter(q => q.id.startsWith('sub-') && q.difficulty === 'mixed')).slice(0, 3);
+    $('#dashRecommended').innerHTML = '<div class="quiz-grid">' + recommended.map(quizCard).join('') + '</div>';
+    bindQuizCardButtons($('#dashRecommended'));
+
+    const last = state.history[0];
+    $('#dashContinue').innerHTML = last
+      ? '<div class="card continue-card"><div><h3>' + esc(last.title) + '</h3><p class="muted">Last score ' + last.percentage + '% · ' + new Date(last.date).toLocaleDateString() + '</p>' +
+        '<div class="progress"><div class="progress-fill" style="width:' + last.percentage + '%"></div></div></div>' +
+        '<button class="btn btn-primary" id="btnContinue">Play again</button></div>'
+      : emptyState('🚀', 'Start learning', 'Your continue-learning card will appear after your first quiz.',
+          '<button class="btn btn-primary" data-nav-go="explore">Explore quizzes</button>');
+    const bc = $('#btnContinue');
+    if (bc) bc.onclick = () => last.quizId && quizById(last.quizId) ? startQuizById(last.quizId) : navigate('explore');
+    $$('[data-nav-go]').forEach(b => b.onclick = () => navigate(b.dataset.navGo));
+
+    const days = last7Days();
+    requestAnimationFrame(() => drawBarChart($('#dashWeeklyChart'), days.map(d => d.label), days.map(d => d.quizzes), cssVar('--primary') || '#4965F5'));
+
+    const unlocked = ACHIEVEMENTS.filter(a => state.unlocked.includes(a.id)).slice(0, 4);
+    $('#dashAchievements').innerHTML = unlocked.length
+      ? unlocked.map(a => '<div class="mini-achievement"><span>' + a.icon + '</span><div><strong>' + esc(a.name) + '</strong><small>' + esc(a.desc) + '</small></div></div>').join('') +
+        '<button class="btn btn-ghost btn-sm" data-nav-go="achievements">View all</button>'
+      : '<p class="muted">No badges yet — finish a quiz to earn your first one.</p><button class="btn btn-ghost btn-sm" data-nav-go="achievements">See badges</button>';
+    $$('#dashAchievements [data-nav-go]').forEach(b => b.onclick = () => navigate(b.dataset.navGo));
+
+    $('#dashRecent').innerHTML = state.history.length
+      ? '<div class="card">' + state.history.slice(0, 5).map(historyRow).join('') + '</div>'
+      : emptyState('🕘', 'No quizzes yet', 'Your recent quizzes will show up here.');
+  }
+  function historyRow(x) {
+    return '<div class="history-item"><span class="subject-tile">' + (x.icon || '❓') + '</span><div class="history-main"><strong>' + esc(x.title) + '</strong>' +
+      '<small>' + esc(x.subjectName || '') + ' · ' + new Date(x.date).toLocaleString() + '</small></div>' +
+      '<span class="badge ' + (x.percentage >= 60 ? 'badge-easy' : 'badge-hard') + '">' + x.percentage + '%</span></div>';
+  }
+
+  /* ---------------- explore ---------------- */
+  function renderExplore() {
+    renderTopicSlots();
+    const sel = $('#exploreSubjectFilter');
+    if (sel && sel.options.length <= 1) {
+      SUBJECTS.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; sel.appendChild(o); });
+    }
+    const grid = $('#exploreGrid');
+    const q = state.explore.query.trim().toLowerCase();
+    let items = state.catalog.filter(item =>
+      (state.explore.subject === 'all' || item.subjectId === state.explore.subject) &&
+      (state.explore.difficulty === 'mixed' || item.difficulty === state.explore.difficulty) &&
+      (!q || (item.title + ' ' + item.subjectName + ' ' + item.desc).toLowerCase().includes(q)));
+    grid.className = 'quiz-grid' + (state.explore.listView ? ' list-view' : '');
+    grid.innerHTML = items.length ? items.map(quizCard).join('')
+      : emptyState('🔍', 'No quizzes found', 'Try a different search or filter — or make a quiz on any topic above.');
+    bindQuizCardButtons(grid);
+  }
+
+  /* ---------------- subjects ---------------- */
+  function renderSubjects() {
+    $('#subjectsGrid').innerHTML = SUBJECTS.map(sub => {
+      const p = subjectProgress(sub.id);
+      return '<article class="card subject-card card-hover"><span class="subject-tile big" style="background:' + sub.color + '1f;color:' + sub.color + '">' + sub.icon + '</span>' +
+        '<h3>' + esc(sub.name) + '</h3><p class="muted">' + esc(sub.desc) + '</p>' +
+        '<div class="progress"><div class="progress-fill" style="width:' + p + '%"></div></div>' +
+        '<small class="muted">' + subjectQuestionCount(sub) + ' questions in bank · ' + p + '% average</small>' +
+        '<button class="btn btn-secondary btn-sm" data-subject-open="' + sub.id + '">Open subject</button></article>';
+    }).join('');
+    $$('[data-subject-open]').forEach(b => b.onclick = () => showSubject(b.dataset.subjectOpen));
+  }
+  function showSubject(subjectId) {
+    const sub = subjectById(subjectId); if (!sub) return;
+    const cat = sub.categoryId ? categoryById(sub.categoryId) : null;
+    const quizzes = state.catalog.filter(q => q.subjectId === subjectId);
+    const attempts = state.history.filter(x => x.subjectId === subjectId);
+    const chapters = cat && !sub.chapterId ? (cat.chapters || []) : [];
+    $('#subjectDetail').innerHTML =
+      '<button class="btn btn-ghost btn-sm" id="btnBackSubjects">← All subjects</button>' +
+      '<div class="card featured-card subject-hero"><span class="subject-tile big">' + sub.icon + '</span><div><h2>' + esc(sub.name) + '</h2><p>' + esc(sub.desc) + '</p>' +
+      '<small>' + subjectQuestionCount(sub) + ' questions · ' + attempts.length + ' attempts · ' + subjectProgress(subjectId) + '% average score</small></div></div>' +
+      (chapters.length ? '<h3 class="section-title">Topics</h3><div class="chip-row">' + chapters.map(ch =>
+        '<button class="chip" data-quiz-start="ch-' + ch.id + '">' + esc(ch.name) + '</button>').join('') + '</div>' : '') +
+      '<h3 class="section-title">Quizzes</h3><div class="quiz-grid">' + quizzes.map(quizCard).join('') + '</div>' +
+      '<h3 class="section-title">Recommended path</h3><div class="card"><ol class="path-list"><li>Start with the Easy quiz to warm up.</li><li>Try the ' + esc(sub.name) + ' Challenge (mixed).</li><li>Finish with Hard, then review your answers.</li></ol></div>';
+    navigate('subject-detail');
+    $('#btnBackSubjects').onclick = () => navigate('subjects');
+    bindQuizCardButtons($('#subjectDetail'));
+    $$('#subjectDetail [data-quiz-start]').forEach(b => b.onclick = () => startQuizById(b.dataset.quizStart));
+  }
+
+  /* ---------------- quiz details ---------------- */
+  function showQuizDetails(quizId) {
+    const q = quizById(quizId); if (!q) return;
+    $('#quizDetails').innerHTML =
+      '<button class="btn btn-ghost btn-sm" id="btnBackExplore">← Back</button>' +
+      '<div class="card quiz-details-card"><span class="subject-tile big" style="background:' + q.color + '1f;color:' + q.color + '">' + q.icon + '</span>' +
+      '<h2>' + esc(q.title) + '</h2><p class="muted">' + esc(q.desc) + '</p>' +
+      '<div class="details-grid">' +
+      '<div><small>Subject</small><strong>' + esc(q.subjectName) + '</strong></div>' +
+      '<div><small>Difficulty</small><strong>' + esc(t(q.difficulty)) + '</strong></div>' +
+      '<div><small>Questions</small><strong>' + q.questions + '</strong></div>' +
+      '<div><small>Time per question</small><strong>35 seconds</strong></div>' +
+      '<div><small>Estimated duration</small><strong>~' + q.durationMin + ' minutes</strong></div>' +
+      '<div><small>Passing score</small><strong>60%</strong></div>' +
+      '<div><small>Attempts</small><strong>Unlimited</strong></div>' +
+      '<div><small>Rating</small><strong>⭐ ' + q.rating + '</strong></div></div>' +
+      '<h3>Instructions</h3><ul class="instructions"><li>Every quiz has 10 questions.</li><li>You get 35 seconds for each question — the timer moves you on when it ends.</li>' +
+      '<li>Tap an answer to check it instantly, then press Next.</li><li>Use Mark for Review and the question navigator to jump around.</li><li>Save any question with the Save button to revise it later.</li></ul>' +
+      '<button class="btn btn-primary btn-lg" id="btnStartFromDetails">' + t('start_quiz') + '</button></div>';
+    navigate('quiz-details');
+    $('#btnBackExplore').onclick = () => navigate('explore');
+    $('#btnStartFromDetails').onclick = () => startQuizById(quizId);
+  }
+
+  /* ---------------- quiz engine ---------------- */
+  const QUESTION_SECONDS = 35;
+  let timerId = null;
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+  async function fetchQuestionsFor(source) {
+    if (source.type === 'topic') {
+      const res = await QuizAPI.generateTopicQuiz(source.topic, source.difficulty || 'mixed', 10);
+      if (!res.success) throw new Error(res.message || 'Could not make that quiz.');
+      return res;
+    }
+    const params = { count: 10 };
+    if (source.categoryId) params.categoryId = source.categoryId;
+    if (source.chapterId) params.chapterId = source.chapterId;
+    if (source.difficulty && source.difficulty !== 'mixed') params.difficulty = source.difficulty;
+    const res = await QuizAPI.fetchQuiz(params);
+    if (!res.success) throw new Error(res.message || 'Could not load questions.');
+    return res;
+  }
+
+  async function startQuiz(meta, source) {
+    navigate('quiz');
+    $('#quizTitle').textContent = meta.title;
+    $('#quizQuestion').innerHTML = '<span class="spinner"></span> Loading questions…';
+    $('#quizOptions').innerHTML = skeletonCards(2);
+    $('#quizFeedback').hidden = true;
+    $('#quizNavigator').innerHTML = '';
+    try {
+      const res = await fetchQuestionsFor(source);
+      const questions = (res.questions || []).slice(0, 10);
+      if (!questions.length) {
+        $('#quizQuestion').textContent = 'No questions found for this quiz yet.';
+        $('#quizOptions').innerHTML = emptyState('📭', 'Nothing here yet', 'Try another subject or topic.',
+          '<button class="btn btn-primary" id="btnEmptyBack">Explore quizzes</button>');
+        const b = $('#btnEmptyBack'); if (b) b.onclick = () => { state.currentQuiz = null; navigate('explore'); };
+        return;
+      }
+      state.currentQuiz = {
+        meta, source, questions, index: 0, finished: false,
+        answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, marked: false, timedOut: false })),
+        startedAt: Date.now(), secondsLeft: QUESTION_SECONDS
+      };
+      if (res.matchedAs && String(res.matchedAs).startsWith('mixed')) toast('No exact topic match — here is a general quiz instead.');
+      renderQuestion();
+    } catch (err) {
+      $('#quizQuestion').textContent = 'Something went wrong.';
+      $('#quizOptions').innerHTML = emptyState('⚠️', 'Could not load quiz', err.message,
+        '<button class="btn btn-primary" id="btnErrBack">Back to Explore</button>');
+      const b = $('#btnErrBack'); if (b) b.onclick = () => { state.currentQuiz = null; navigate('explore'); };
+    }
+  }
+  function startQuizById(quizId) {
+    const q = quizById(quizId); if (!q) return;
+    startQuiz({ quizId: q.id, title: q.title, subjectId: q.subjectId, subjectName: q.subjectName, icon: q.icon }, q.source);
+  }
+  function startTopicQuiz(topic, difficulty) {
+    startQuiz({ quizId: null, title: 'Quiz: ' + topic, subjectId: 'general-knowledge', subjectName: 'Topic Quiz', icon: '✨' },
+      { type: 'topic', topic, difficulty });
+  }
+
   function renderQuestion() {
-    stopTimer();
-    DOM.feedbackBox.classList.add('hidden');
-    DOM.nextQuestionBtn.disabled = true;
-
-    const total = appState.questions.length;
-    const currentQ = appState.questions[appState.currentIndex];
-
-    // Check if current question is bookmarked
-    const isBookmarked = appState.bookmarks.some(b => b.id === currentQ.id);
-    if (isBookmarked) {
-      DOM.bookmarkBtn.classList.add('bookmarked');
-      DOM.bookmarkBtn.textContent = '🔖 Bookmarked';
-    } else {
-      DOM.bookmarkBtn.classList.remove('bookmarked');
-      DOM.bookmarkBtn.textContent = '🔖 Bookmark';
-    }
-
-    // Counter & Progress Bar
-    DOM.quizQuestionCounter.textContent = `Question ${appState.currentIndex + 1} of ${total}`;
-    const progressPercent = ((appState.currentIndex) / total) * 100;
-    DOM.progressBarFill.style.width = `${progressPercent}%`;
-
-    DOM.questionText.textContent = `${appState.currentIndex + 1}. ${currentQ.question}`;
-
-    // Options
-    DOM.optionsContainer.innerHTML = '';
-    const letters = ['A', 'B', 'C', 'D'];
-
-    currentQ.options.forEach((optText, index) => {
-      const btn = document.createElement('button');
-      btn.className = 'option-btn';
-      btn.innerHTML = `
-        <span class="option-letter">${letters[index]}</span>
-        <span class="option-text">${escapeHtml(optText)}</span>
-      `;
-      btn.addEventListener('click', () => handleOptionSelection(index, optText, btn));
-      DOM.optionsContainer.appendChild(btn);
-    });
-
-    if (appState.timerEnabled) {
-      DOM.timerContainer.classList.remove('hidden');
-      if (DOM.timeBarContainer) DOM.timeBarContainer.classList.remove('hidden');
-      if (DOM.timeBarFill) { DOM.timeBarFill.style.width = '100%'; DOM.timeBarFill.classList.remove('low'); }
-      startTimer();
-    } else {
-      DOM.timerContainer.classList.add('hidden');
-      if (DOM.timeBarContainer) DOM.timeBarContainer.classList.add('hidden');
-    }
+    const quiz = state.currentQuiz; if (!quiz) return;
+    const i = quiz.index, q = quiz.questions[i], a = quiz.answers[i];
+    $('#quizTitle').textContent = quiz.meta.title;
+    $('#quizQNum').textContent = 'Question ' + (i + 1) + ' of ' + quiz.questions.length +
+      ' · ' + (q.difficulty || 'medium') + (a.marked ? ' · 🚩 marked' : '');
+    $('#quizQuestion').textContent = q.question;
+    $('#quizProgressBar').style.width = ((i) / quiz.questions.length * 100) + '%';
+    $('#quizSaveStatus').textContent = 'Auto-saved ✓';
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    $('#quizOptions').innerHTML = q.options.map((opt, oi) => {
+      let cls = 'option-card';
+      if (a.locked) {
+        cls += ' disabled';
+        if (opt === a.correctOptionText) cls += ' correct';
+        else if (oi === a.selectedIndex) cls += ' wrong';
+      } else if (oi === a.selectedIndex) cls += ' selected';
+      return '<button type="button" class="' + cls + '" data-option="' + oi + '" ' + (a.locked ? 'disabled' : '') + '>' +
+        '<span class="option-letter">' + letters[oi] + '</span><span>' + esc(opt) + '</span></button>';
+    }).join('');
+    $$('#quizOptions .option-card').forEach(btn => btn.onclick = () => selectOption(parseInt(btn.dataset.option, 10)));
+    const fb = $('#quizFeedback');
+    if (a.locked) {
+      fb.hidden = false;
+      fb.className = 'feedback ' + (a.correct ? 'success' : 'error');
+      fb.innerHTML = a.timedOut ? '⏰ Time up! Correct answer: <strong>' + esc(a.correctOptionText || '') + '</strong>'
+        : (a.correct ? '✅ Correct! ' : '❌ Not quite. Correct answer: <strong>' + esc(a.correctOptionText || '') + '</strong> ') +
+          esc(a.explanation || '');
+    } else fb.hidden = true;
+    $('#btnPrev').disabled = i === 0;
+    $('#btnNext').textContent = i === quiz.questions.length - 1 ? 'Finish' : 'Next';
+    $('#btnMark').textContent = a.marked ? '🚩 Marked' : 'Mark for Review';
+    const saved = state.bookmarks.some(b => b.id === q.id);
+    $('#btnBookmarkQ').textContent = saved ? '🔖 Saved' : 'Save';
+    renderNavigator();
+    startTimer();
   }
-
-  async function handleOptionSelection(selectedIndex, selectedOptionText, clickedBtn) {
-    stopTimer();
-
-    const allOptionBtns = DOM.optionsContainer.querySelectorAll('.option-btn');
-    allOptionBtns.forEach(btn => btn.disabled = true);
-
-    const currentQ = appState.questions[appState.currentIndex];
-
-    appState.userAnswers.push({
-      questionId: currentQ.id,
-      selectedIndex,
-      selectedOptionText,
-      optionMapping: currentQ.optionMapping,
-      displayedOptions: currentQ.options
-    });
-
-    clickedBtn.classList.add('selected');
-
-    // Instant feedback is checked on the server for every quiz type.
-    // The correct answer is never sent to the browser in advance.
-    const res = await QuizAPI.checkAnswer({
-      questionId: currentQ.id,
-      selectedOptionText,
-      selectedIndex,
-      optionMapping: currentQ.optionMapping
-    });
-
-    if (res.success) {
-      if (res.isCorrect) {
-        clickedBtn.classList.add('correct');
-        playSfx('correct');
-        appState.streakCount++;
-        updateStreakUI();
-        showFeedback(true, 'Correct Answer! 🎉', res.explanation);
-      } else {
-        clickedBtn.classList.add('incorrect');
-        playSfx('incorrect');
-        appState.streakCount = 0;
-        updateStreakUI();
-
-        const correctDisplayIdx = currentQ.options.findIndex(opt => opt === res.correctOptionText);
-        if (correctDisplayIdx >= 0) {
-          allOptionBtns[correctDisplayIdx].classList.add('correct');
-        }
-        showFeedback(false, 'Incorrect Answer', res.explanation);
-      }
-    }
-
-    DOM.nextQuestionBtn.disabled = false;
-    DOM.nextQuestionBtn.textContent = (appState.currentIndex === appState.questions.length - 1)
-      ? 'View Final Results 🏆'
-      : 'Next Question ➔';
+  function renderNavigator() {
+    const quiz = state.currentQuiz; if (!quiz) return;
+    $('#quizNavigator').innerHTML = quiz.questions.map((q, i) => {
+      const a = quiz.answers[i];
+      let cls = 'navigator-btn';
+      if (a.locked) cls += ' answered';
+      if (a.marked) cls += ' marked';
+      if (i === quiz.index) cls += ' current';
+      return '<button type="button" class="' + cls + '" data-nav-q="' + i + '" aria-label="Question ' + (i + 1) + '">' + (i + 1) + '</button>';
+    }).join('');
+    $$('#quizNavigator .navigator-btn').forEach(b => b.onclick = () => { quiz.index = parseInt(b.dataset.navQ, 10); renderQuestion(); });
   }
-
-  function showFeedback(isCorrect, title, explanation) {
-    DOM.feedbackBox.className = `feedback-box ${isCorrect ? 'correct' : 'incorrect'}`;
-    DOM.feedbackIcon.textContent = isCorrect ? '✓' : '✗';
-    DOM.feedbackTitle.textContent = title;
-    DOM.feedbackExplanation.textContent = explanation;
-    DOM.feedbackBox.classList.remove('hidden');
-  }
-
-  // Timer
   function startTimer() {
-    appState.timerSeconds = 35;
-    updateTimerUI();
-
-    appState.timerInterval = setInterval(() => {
-      appState.timerSeconds--;
-      updateTimerUI();
-
-      if (appState.timerSeconds <= 5 && appState.timerSeconds > 0) {
-        playSfx('tick');
-      }
-
-      if (appState.timerSeconds <= 0) {
-        stopTimer();
-        handleTimerTimeout();
-      }
+    stopTimer();
+    const quiz = state.currentQuiz; if (!quiz) return;
+    const a = quiz.answers[quiz.index];
+    const el = $('#quizTimer');
+    if (a.locked) { el.textContent = '⏱ —'; el.classList.remove('low'); return; }
+    quiz.secondsLeft = QUESTION_SECONDS;
+    const tick = () => {
+      el.textContent = '⏱ ' + quiz.secondsLeft + 's';
+      el.classList.toggle('low', quiz.secondsLeft <= 5);
+    };
+    tick();
+    timerId = setInterval(() => {
+      quiz.secondsLeft--;
+      if (quiz.secondsLeft <= 0) { stopTimer(); onTimeout(); return; }
+      tick();
     }, 1000);
   }
-
-  function stopTimer() {
-    if (appState.timerInterval) {
-      clearInterval(appState.timerInterval);
-      appState.timerInterval = null;
-    }
-  }
-
-  function updateTimerUI() {
-    DOM.timerCountdown.textContent = `${appState.timerSeconds}s`;
-    if (DOM.timeBarFill) {
-      const pct = Math.max(0, (appState.timerSeconds / 35) * 100);
-      DOM.timeBarFill.style.width = `${pct}%`;
-      DOM.timeBarFill.classList.toggle('low', appState.timerSeconds <= 5);
-    }
-    if (appState.timerSeconds <= 5) {
-      DOM.timerContainer.classList.add('warning');
-    } else {
-      DOM.timerContainer.classList.remove('warning');
-    }
-  }
-
-  function handleTimerTimeout() {
-    playSfx('incorrect');
-    appState.streakCount = 0;
-    updateStreakUI();
-
-    const currentQ = appState.questions[appState.currentIndex];
-    appState.userAnswers.push({
-      questionId: currentQ.id,
-      selectedIndex: -1,
-      selectedOptionText: null,
-      optionMapping: currentQ.optionMapping,
-      displayedOptions: currentQ.options
-    });
-
-    const allOptionBtns = DOM.optionsContainer.querySelectorAll('.option-btn');
-    allOptionBtns.forEach(btn => btn.disabled = true);
-
-    showFeedback(false, '⏱️ Time Expired!', 'Time ran out for this question.');
-    DOM.nextQuestionBtn.disabled = false;
-    DOM.nextQuestionBtn.textContent = (appState.currentIndex === appState.questions.length - 1) 
-      ? 'View Final Results 🏆' 
-      : 'Next Question ➔';
-  }
-
-  function handleNextQuestion() {
-    if (appState.currentIndex < appState.questions.length - 1) {
-      appState.currentIndex++;
-      renderQuestion();
-    } else {
-      submitAndShowResults();
-    }
-  }
-
-  // Submit and Render Results
-  async function submitAndShowResults() {
+  async function lockAnswer(selectedIndex, timedOut) {
+    const quiz = state.currentQuiz; if (!quiz) return;
+    const i = quiz.index, q = quiz.questions[i], a = quiz.answers[i];
+    if (a.locked) return;
+    a.selectedIndex = selectedIndex;
+    a.selectedOptionText = selectedIndex == null ? null : q.options[selectedIndex];
+    a.timedOut = !!timedOut;
+    a.locked = true;
     stopTimer();
-    DOM.progressBarFill.style.width = '100%';
-
-    const payload = {
-      categoryId: appState.currentCategory.id,
-      userAnswers: appState.userAnswers,
-      negativeMarking: appState.negativeMarking
+    try {
+      const res = await QuizAPI.checkAnswer({ questionId: q.id, selectedOptionText: a.selectedOptionText });
+      if (res.success) {
+        a.correct = !!res.isCorrect && !timedOut;
+        a.correctOptionText = res.correctOptionText;
+        a.explanation = res.explanation;
+      }
+    } catch (e) { /* feedback is best-effort; submit still scores */ }
+    renderQuestion();
+  }
+  function selectOption(oi) { lockAnswer(oi, false); }
+  function onTimeout() {
+    const quiz = state.currentQuiz; if (!quiz) return;
+    lockAnswer(null, true).then(() => toast('Time up for that question ⏰'));
+  }
+  function quizNext() {
+    const quiz = state.currentQuiz; if (!quiz) return;
+    if (quiz.index < quiz.questions.length - 1) { quiz.index++; renderQuestion(); }
+    else submitQuizFlow();
+  }
+  async function submitQuizFlow() {
+    const quiz = state.currentQuiz; if (!quiz || quiz.finished) return;
+    const unanswered = quiz.answers.filter(a => !a.locked).length;
+    const marked = quiz.answers.filter(a => a.marked).length;
+    const ok = await confirmDialog('Submit quiz?',
+      unanswered ? 'You still have ' + unanswered + ' unanswered question(s)' + (marked ? ' and ' + marked + ' marked for review' : '') + '. Submit anyway?'
+                 : 'All questions answered. Ready to see your result?',
+      'Submit Quiz');
+    if (!ok) return;
+    stopTimer();
+    const userAnswers = quiz.questions.map((q, i) => ({
+      questionId: q.id,
+      selectedIndex: quiz.answers[i].selectedIndex,
+      selectedOptionText: quiz.answers[i].selectedOptionText,
+      optionMapping: q.optionMapping,
+      displayedOptions: q.options
+    }));
+    let res;
+    try { res = await QuizAPI.submitQuiz({ userAnswers, negativeMarking: false }); }
+    catch (e) { res = { success: false }; }
+    if (!res.success) { toast('Could not submit — check your connection and try again.', 'error'); return; }
+    quiz.finished = true;
+    const timeTaken = Math.round((Date.now() - quiz.startedAt) / 1000);
+    finishQuiz(quiz, res, timeTaken);
+  }
+  function updateStreak() {
+    const today = new Date(); const key = today.toISOString().slice(0, 10);
+    const last = store.getRaw('eduquiz_last_day', '');
+    if (last === key) return;
+    const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+    state.streak = last === yesterday.toISOString().slice(0, 10) ? state.streak + 1 : Math.max(1, state.streak || 1);
+    if (!last) state.streak = Math.max(1, state.streak);
+    store.setRaw('eduquiz_last_day', key);
+  }
+  function finishQuiz(quiz, res, timeTaken) {
+    const s = res.summary;
+    state.taken += 1;
+    state.correctTotal += s.correctCount;
+    state.questionsTotal += s.total;
+    state.xp += s.totalXP || 0;
+    updateStreak();
+    const record = {
+      date: new Date().toISOString(), quizId: quiz.meta.quizId, title: quiz.meta.title,
+      subjectId: quiz.meta.subjectId, subjectName: quiz.meta.subjectName, icon: quiz.meta.icon,
+      score: s.correctCount, total: s.total, percentage: s.percentage, correct: s.correctCount,
+      timeTaken, xp: s.totalXP || 0
     };
+    state.history.unshift(record);
+    state.lastResult = { quiz, res, timeTaken, record };
+    saveProgress();
+    checkAchievements(record);
+    state.currentQuiz = null;
+    renderResults();
+    navigate('results');
+  }
 
-    const res = await QuizAPI.submitQuiz(payload);
+  /* ---------------- results & review ---------------- */
+  function renderResults() {
+    const wrap = $('#resultsWrap');
+    if (!state.lastResult) {
+      wrap.innerHTML = emptyState('🏁', 'No result yet', 'Finish a quiz and your result will appear here.',
+        '<button class="btn btn-primary" data-nav-go="explore">Explore quizzes</button>');
+      $$('[data-nav-go]', wrap).forEach(b => b.onclick = () => navigate(b.dataset.navGo));
+      return;
+    }
+    const { res, timeTaken, record } = state.lastResult;
+    const s = res.summary;
+    const passed = s.percentage >= 60;
+    const mins = Math.floor(timeTaken / 60), secs = timeTaken % 60;
+    wrap.innerHTML =
+      '<div class="card results-hero"><div class="score-ring" style="--pct:' + s.percentage + '"><div><strong>' + s.percentage + '%</strong><small>' + esc(s.grade) + '</small></div></div>' +
+      '<h2>' + (passed ? '🎉 ' : '💪 ') + esc(s.badge) + '</h2>' +
+      '<p class="muted">' + esc(record.title) + ' · ' + (passed ? 'You passed!' : 'Keep practicing — you will get there.') + '</p>' +
+      '<div class="stats-grid results-stats">' +
+      [['✅', s.correctCount, 'Correct'], ['❌', s.incorrectCount, 'Incorrect'], ['⏭️', s.unattemptedCount, 'Unanswered'],
+       ['⏱️', mins + 'm ' + secs + 's', 'Time taken'], ['⭐', '+' + (s.totalXP || 0), 'XP earned'], ['🔥', state.streak, 'Day streak']]
+        .map(([i, v, l]) => '<div class="stat-card"><span class="stat-icon">' + i + '</span><div><strong>' + v + '</strong><small>' + l + '</small></div></div>').join('') +
+      '</div><p class="muted">' + feedbackLine(s.percentage) + '</p>' +
+      '<div class="results-actions"><button class="btn btn-secondary" id="btnReview">Review Answers</button>' +
+      '<button class="btn btn-primary" id="btnRetry">Retry Quiz</button>' +
+      '<button class="btn btn-ghost" id="btnShare">Share Results</button>' +
+      '<button class="btn btn-ghost" id="btnDash">Back to Dashboard</button></div></div>';
+    $('#btnReview').onclick = () => { renderReview(); navigate('review'); };
+    $('#btnRetry').onclick = () => record.quizId && quizById(record.quizId) ? startQuizById(record.quizId) : navigate('explore');
+    $('#btnDash').onclick = () => navigate('dashboard');
+    $('#btnShare').onclick = async () => {
+      const text = 'I scored ' + s.percentage + '% on "' + record.title + '" in Quiz App! 🎯';
+      try {
+        if (navigator.share) await navigator.share({ title: 'Quiz App', text });
+        else { await navigator.clipboard.writeText(text); toast('Result copied — paste it anywhere to share.', 'success'); }
+      } catch (e) { /* user cancelled */ }
+    };
+  }
+  function feedbackLine(p) {
+    if (p >= 90) return 'Outstanding! You really know this topic.';
+    if (p >= 70) return 'Great work — review the few you missed to reach the top.';
+    if (p >= 60) return 'You passed. A little more practice and you will shine.';
+    return 'Every expert was once a beginner. Review the answers and try again.';
+  }
+  function renderReview() {
+    const wrap = $('#reviewWrap');
+    if (!state.lastResult) {
+      wrap.innerHTML = emptyState('📝', 'Nothing to review', 'Finish a quiz first.');
+      return;
+    }
+    const { res } = state.lastResult;
+    wrap.innerHTML = res.review.map((r, i) =>
+      '<div class="card review-item ' + (r.isCorrect ? 'correct' : 'wrong') + '">' +
+      '<div class="review-head"><strong>Q' + (i + 1) + '.</strong> <span>' + esc(r.question) + '</span> ' + diffBadge(r.difficulty || 'medium') + '</div>' +
+      '<p>Your answer: <strong class="' + (r.isCorrect ? 'text-accent' : 'text-error') + '">' + esc(r.isAttempted ? (r.selectedOptionText || '—') : 'Not answered') + '</strong></p>' +
+      (r.isCorrect ? '' : '<p>Correct answer: <strong class="text-accent">' + esc(r.correctOptionText) + '</strong></p>') +
+      (r.explanation ? '<p class="muted">💡 ' + esc(r.explanation) + '</p>' : '') + '</div>').join('') +
+      '<div class="results-actions"><button class="btn btn-primary" id="btnReviewDash">Back to Dashboard</button></div>';
+    $('#btnReviewDash').onclick = () => navigate('dashboard');
+  }
 
-    if (res.success && res.summary) {
-      playSfx('victory');
+  /* ---------------- achievements ---------------- */
+  const ACHIEVEMENTS = [
+    { id:'first-quiz', icon:'🌱', name:'First Steps', desc:'Complete your first quiz', test: () => state.taken >= 1, progress: () => [Math.min(state.taken, 1), 1] },
+    { id:'quiz-5', icon:'🎯', name:'Getting Serious', desc:'Complete 5 quizzes', test: () => state.taken >= 5, progress: () => [Math.min(state.taken, 5), 5] },
+    { id:'quiz-10', icon:'🏅', name:'Quiz Regular', desc:'Complete 10 quizzes', test: () => state.taken >= 10, progress: () => [Math.min(state.taken, 10), 10] },
+    { id:'quiz-25', icon:'🏆', name:'Quiz Champion', desc:'Complete 25 quizzes', test: () => state.taken >= 25, progress: () => [Math.min(state.taken, 25), 25] },
+    { id:'perfect', icon:'💯', name:'Perfect Score', desc:'Score 100% in a quiz', test: () => state.history.some(x => x.percentage === 100), progress: () => [state.history.some(x => x.percentage === 100) ? 1 : 0, 1] },
+    { id:'star-80', icon:'⭐', name:'Star Performer', desc:'Score 80% or more', test: () => state.history.some(x => x.percentage >= 80), progress: () => [state.history.some(x => x.percentage >= 80) ? 1 : 0, 1] },
+    { id:'streak-3', icon:'🔥', name:'On Fire', desc:'3-day learning streak', test: () => state.streak >= 3, progress: () => [Math.min(state.streak, 3), 3] },
+    { id:'streak-7', icon:'🌋', name:'Unstoppable', desc:'7-day learning streak', test: () => state.streak >= 7, progress: () => [Math.min(state.streak, 7), 7] },
+    { id:'q-100', icon:'📚', name:'Century', desc:'Answer 100 questions', test: () => state.questionsTotal >= 100, progress: () => [Math.min(state.questionsTotal, 100), 100] },
+    { id:'xp-1000', icon:'💎', name:'XP Collector', desc:'Earn 1,000 XP', test: () => state.xp >= 1000, progress: () => [Math.min(state.xp, 1000), 1000] },
+    { id:'explorer', icon:'🧭', name:'Explorer', desc:'Try 3 different subjects', test: () => new Set(state.history.map(x => x.subjectId)).size >= 3, progress: () => [Math.min(new Set(state.history.map(x => x.subjectId)).size, 3), 3] },
+    { id:'saver', icon:'🔖', name:'Smart Saver', desc:'Save 5 questions', test: () => state.bookmarks.length >= 5, progress: () => [Math.min(state.bookmarks.length, 5), 5] }
+  ];
+  function checkAchievements() {
+    ACHIEVEMENTS.forEach(a => {
+      if (!state.unlocked.includes(a.id) && a.test()) {
+        state.unlocked.push(a.id);
+        toast('🏆 Achievement unlocked: ' + a.name, 'success');
+        pushNotification('achievement', 'Achievement unlocked: ' + a.name, a.desc);
+      }
+    });
+    saveProgress();
+  }
+  function renderAchievements() {
+    $('#achievementsWrap').innerHTML = '<div class="achievements-grid">' + ACHIEVEMENTS.map(a => {
+      const unlocked = state.unlocked.includes(a.id);
+      const [cur, goal] = a.progress();
+      const pct = Math.round((cur / goal) * 100);
+      return '<div class="card achievement-card' + (unlocked ? '' : ' locked') + '"><span class="achievement-icon">' + a.icon + '</span>' +
+        '<h3>' + esc(a.name) + '</h3><p class="muted">' + esc(a.desc) + '</p>' +
+        '<div class="progress"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<small class="muted">' + (unlocked ? 'Unlocked ✓' : cur + ' / ' + goal) + '</small></div>';
+    }).join('') + '</div>';
+  }
 
-      // Update Analytics
-      appState.quizzesTaken++;
-      appState.correctTotal += res.summary.correctCount;
-      appState.questionsTotal += res.summary.total;
-      appState.totalXP += res.summary.totalXP;
-
-      localStorage.setItem('eduquiz_streak', appState.streakCount);
-      localStorage.setItem('eduquiz_xp', appState.totalXP);
-      localStorage.setItem('eduquiz_taken', appState.quizzesTaken);
-      localStorage.setItem('eduquiz_correct', appState.correctTotal);
-      localStorage.setItem('eduquiz_total_q', appState.questionsTotal);
-
-      renderResults(res.summary, res.review);
-      switchTab('result-screen');
-      if (res.summary.percentage >= 60) launchConfetti();
+  /* ---------------- my learning: flashcards / notes / saved ---------------- */
+  function renderLearning() {
+    $$('[data-learn-tab]').forEach(b => b.classList.toggle('active', b.dataset.learnTab === state.learnTab));
+    const wrap = $('#learnContent');
+    if (state.learnTab === 'flashcards') {
+      wrap.innerHTML = state.flashcards.length
+        ? '<p class="muted">Tap a card to flip it.</p><div class="flashcards-grid">' + state.flashcards.map(f =>
+            '<div class="flashcard" tabindex="0" role="button" aria-label="Flashcard ' + esc(f.topic || '') + '"><div class="flashcard-inner">' +
+            '<div class="flashcard-face flashcard-front"><small>' + esc((categoryById(f.categoryId) || {}).name || '') + ' · ' + esc(f.topic || '') + '</small><p>' + esc(f.front) + '</p><small class="muted">Tap to flip</small></div>' +
+            '<div class="flashcard-face flashcard-back"><p>' + esc(f.back) + '</p></div></div></div>').join('') + '</div>'
+        : emptyState('🃏', 'No flashcards', 'Flashcards will appear here.');
+      $$('.flashcard', wrap).forEach(card => {
+        const flip = () => card.classList.toggle('flipped');
+        card.onclick = flip;
+        card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } };
+      });
+    } else if (state.learnTab === 'notes') {
+      wrap.innerHTML = state.notes.length
+        ? '<div class="notes-grid">' + state.notes.map(n =>
+            '<div class="card note-card"><small class="muted">' + esc((categoryById(n.categoryId) || {}).name || '') + '</small><h3>' + esc(n.title) + '</h3><p>' + esc(n.summary).replace(/\n/g, '<br>') + '</p></div>').join('') + '</div>'
+        : emptyState('🗒️', 'No notes', 'Revision notes will appear here.');
     } else {
-      alert('Error submitting answers.');
+      wrap.innerHTML = state.bookmarks.length
+        ? state.bookmarks.map(b => '<div class="card saved-item"><div><strong>' + esc(b.question) + '</strong>' +
+            (b.answer ? '<p class="muted">Answer: ' + esc(b.answer) + '</p>' : '') + '</div>' +
+            '<button class="btn btn-ghost btn-sm" data-unsave="' + esc(b.id) + '">Remove</button></div>').join('')
+        : emptyState('🔖', 'Nothing saved yet', 'Tap Save during a quiz to keep a question here.');
+      $$('[data-unsave]', wrap).forEach(btn => btn.onclick = () => {
+        state.bookmarks = state.bookmarks.filter(b => b.id !== btn.dataset.unsave);
+        saveProgress(); renderLearning(); toast('Removed from saved.');
+      });
     }
   }
 
-  function renderResults(summary, reviewList) {
-    DOM.resultBadge.textContent = summary.badge;
-    DOM.scorePercentage.textContent = `${summary.percentage}%`;
-    DOM.scoreGrade.textContent = `Grade: ${summary.grade}`;
+  /* ---------------- history ---------------- */
+  function renderHistory() {
+    const wrap = $('#historyWrap');
+    if (!state.history.length) {
+      wrap.innerHTML = emptyState('🕘', 'No quiz history yet', 'Finish your first quiz and it will be recorded here.',
+        '<button class="btn btn-primary" data-nav-go="explore">Explore quizzes</button>');
+      $$('[data-nav-go]', wrap).forEach(b => b.onclick = () => navigate(b.dataset.navGo));
+      return;
+    }
+    wrap.innerHTML = '<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Quiz</th><th>Subject</th><th>Date</th><th>Score</th><th>Result</th><th>XP</th></tr></thead><tbody>' +
+      state.history.map(x => '<tr><td>' + (x.icon || '❓') + ' ' + esc(x.title) + '</td><td>' + esc(x.subjectName || '') + '</td>' +
+        '<td>' + new Date(x.date).toLocaleDateString() + '</td><td>' + x.score + '/' + x.total + '</td>' +
+        '<td><span class="badge ' + (x.percentage >= 60 ? 'badge-easy' : 'badge-hard') + '">' + x.percentage + '%</span></td><td>+' + (x.xp || 0) + '</td></tr>').join('') +
+      '</tbody></table></div></div>';
+  }
 
-    DOM.statTotal.textContent = summary.total;
-    DOM.statCorrect.textContent = summary.correctCount;
-    DOM.statIncorrect.textContent = summary.incorrectCount;
-    DOM.statXP.textContent = summary.totalXP;
+  /* ---------------- leaderboard (sample students + your real XP) ---------------- */
+  const SAMPLE_STUDENTS = [
+    ['Ayesha Khan', 4820], ['Bilal Ahmed', 4510], ['Fatima Noor', 4230], ['Usman Tariq', 3980],
+    ['Hira Shahid', 3650], ['Ali Raza', 3320], ['Mahnoor Aslam', 3010], ['Hamza Sheikh', 2740],
+    ['Zainab Tariq', 2400], ['Omar Farooq', 2050]
+  ];
+  function renderLeaderboard() {
+    $$('[data-lb-tab]').forEach(b => b.classList.toggle('active', b.dataset.lbTab === state.lbTab));
+    const factor = state.lbTab === 'weekly' ? 0.18 : state.lbTab === 'monthly' ? 0.55 : 1;
+    const myName = (state.profile && state.profile.name) || 'You';
+    const myPoints = state.lbTab === 'all' ? state.xp
+      : state.history.filter(x => Date.now() - new Date(x.date).getTime() < (state.lbTab === 'weekly' ? 7 : 30) * 864e5)
+          .reduce((a, x) => a + (x.xp || 0), 0);
+    const rows = SAMPLE_STUDENTS.map(([name, pts]) => ({ name, points: Math.round(pts * factor), me: false }))
+      .concat([{ name: myName + ' (You)', points: myPoints, me: true }])
+      .sort((a, b) => b.points - a.points);
+    const medals = ['🥇', '🥈', '🥉'];
+    $('#leaderboardWrap').innerHTML = '<div class="card">' + rows.map((r, i) =>
+      '<div class="lb-row' + (r.me ? ' me' : '') + '"><span class="lb-rank">' + (medals[i] || (i + 1)) + '</span>' +
+      '<span class="avatar">' + esc(r.name.charAt(0)) + '</span><span class="lb-name">' + esc(r.name) + '</span>' +
+      '<strong>' + r.points.toLocaleString() + ' pts</strong></div>').join('') +
+      '<p class="muted lb-note">Sample classmates shown for motivation — your points are your real XP.</p></div>';
+  }
 
-    DOM.reviewContainer.innerHTML = '';
-    reviewList.forEach((item, index) => {
-      const reviewCard = document.createElement('div');
-      reviewCard.className = `review-item ${item.isCorrect ? 'correct' : 'incorrect'}`;
-
-      const userChoiceText = item.selectedOptionText ? item.selectedOptionText : '<em>Skipped / Timed Out</em>';
-
-      reviewCard.innerHTML = `
-        <div class="review-q-title">${index + 1}. ${escapeHtml(item.question)}</div>
-        <div class="review-ans-row">
-          <strong>Your Answer:</strong> <span style="color: ${item.isCorrect ? 'var(--accent-green)' : 'var(--danger-red)'}">${escapeHtml(userChoiceText)}</span>
-        </div>
-        ${!item.isCorrect ? `<div class="review-ans-row"><strong>Correct Answer:</strong> <span style="color: var(--accent-green)">${escapeHtml(item.correctOptionText)}</span></div>` : ''}
-        <div class="review-exp">💡 <strong>Explanation:</strong> ${escapeHtml(item.explanation)}</div>
-      `;
-      DOM.reviewContainer.appendChild(reviewCard);
+  /* ---------------- analytics ---------------- */
+  function renderAnalytics() {
+    const wrap = $('#analyticsWrap');
+    const s = stats();
+    const days = last7Days();
+    const bySubject = SUBJECTS.map(sub => ({ sub, attempts: state.history.filter(x => x.subjectId === sub.id) }))
+      .filter(x => x.attempts.length)
+      .map(x => ({ name: x.sub.name, avg: Math.round(x.attempts.reduce((a, y) => a + y.percentage, 0) / x.attempts.length), n: x.attempts.length }))
+      .sort((a, b) => b.avg - a.avg);
+    const totalMinutes = Math.round(state.history.reduce((a, x) => a + (x.timeTaken || 0), 0) / 60);
+    if (!state.history.length) {
+      wrap.innerHTML = emptyState('📊', 'No data yet', 'Take a quiz and your charts will come to life here.',
+        '<button class="btn btn-primary" data-nav-go="explore">Explore quizzes</button>');
+      $$('[data-nav-go]', wrap).forEach(b => b.onclick = () => navigate(b.dataset.navGo));
+      return;
+    }
+    wrap.innerHTML =
+      '<div class="stats-grid">' +
+      [['✅', s.completed, 'Quizzes'], ['🎯', s.accuracy + '%', 'Accuracy'], ['📈', s.avg + '%', 'Average score'], ['⏱️', totalMinutes + ' min', 'Time learning']]
+        .map(([i, v, l]) => '<div class="card stat-card"><span class="stat-icon">' + i + '</span><div><strong>' + v + '</strong><small>' + l + '</small></div></div>').join('') + '</div>' +
+      '<div class="grid-2"><div class="card"><h3>Weekly activity</h3><canvas id="chartActivity"></canvas></div>' +
+      '<div class="card"><h3>Accuracy trend (daily average %)</h3><canvas id="chartAccuracy"></canvas></div></div>' +
+      '<div class="card"><h3>Subject performance</h3>' + bySubject.map(x =>
+        '<div class="subject-perf"><span>' + esc(x.name) + ' <small class="muted">(' + x.n + ' quizzes)</small></span>' +
+        '<div class="progress"><div class="progress-fill" style="width:' + x.avg + '%"></div></div><strong>' + x.avg + '%</strong></div>').join('') +
+      (bySubject.length > 1 ? '<p class="muted">Strongest: <strong>' + esc(bySubject[0].name) + '</strong> · Needs practice: <strong>' + esc(bySubject[bySubject.length - 1].name) + '</strong></p>' : '') +
+      '</div>';
+    requestAnimationFrame(() => {
+      drawBarChart($('#chartActivity'), days.map(d => d.label), days.map(d => d.quizzes), cssVar('--primary') || '#4965F5');
+      drawLineChart($('#chartAccuracy'), days.map(d => d.label), days.map(d => d.avg), cssVar('--accent') || '#19C997');
     });
   }
 
-  // Lightweight confetti celebration (no library, just animated pieces)
-  function launchConfetti() {
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#a78bfa'];
-    const layer = document.createElement('div');
-    layer.className = 'confetti-layer';
-    for (let i = 0; i < 60; i++) {
-      const piece = document.createElement('span');
-      piece.className = 'confetti-piece';
-      piece.style.left = Math.random() * 100 + '%';
-      piece.style.backgroundColor = colors[i % colors.length];
-      piece.style.animationDelay = (Math.random() * 0.6) + 's';
-      piece.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
-      piece.style.transform = `rotate(${Math.random() * 360}deg)`;
-      layer.appendChild(piece);
+  /* ---------------- profile & settings ---------------- */
+  function profileFormHtml(prefix) {
+    const p = state.profile || {};
+    return '<div class="field"><label for="' + prefix + 'Name">Full name</label><input class="input" id="' + prefix + 'Name" value="' + esc(p.name || '') + '" placeholder="Your name"></div>' +
+      '<div class="field"><label for="' + prefix + 'Email">Email</label><input class="input" id="' + prefix + 'Email" type="email" value="' + esc(p.email || '') + '" placeholder="you@example.com"></div>' +
+      '<div class="field"><label for="' + prefix + 'Level">Class / education level</label><select class="select" id="' + prefix + 'Level">' +
+      ['Class 1-5', 'Class 6-8', 'Class 9-10', 'College', 'University', 'Other'].map(l =>
+        '<option' + (p.level === l ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>';
+  }
+  function renderProfile() {
+    const p = state.profile || {};
+    const s = stats();
+    $('#profileWrap').innerHTML =
+      '<div class="card profile-card"><span class="avatar avatar-lg">' + esc((p.name || 'G').charAt(0).toUpperCase()) + '</span>' +
+      '<h2>' + esc(p.name || 'Guest Student') + '</h2><p class="muted">' + esc(p.email || 'Guest mode — profile saved on this device') + ' · ' + esc(p.level || '') + '</p>' +
+      '<div class="chip-row">' + (p.subjects || []).map(id => { const sub = subjectById(id); return sub ? '<span class="chip selected">' + sub.icon + ' ' + esc(sub.name) + '</span>' : ''; }).join('') + '</div>' +
+      '<div class="stats-grid">' +
+      [['⭐', state.xp.toLocaleString(), 'XP'], ['🔥', state.streak, 'Day streak'], ['✅', s.completed, 'Quizzes'], ['🏆', state.unlocked.length, 'Badges']]
+        .map(([i, v, l]) => '<div class="stat-card"><span class="stat-icon">' + i + '</span><div><strong>' + v + '</strong><small>' + l + '</small></div></div>').join('') + '</div></div>' +
+      '<div class="card"><h3>Edit profile</h3>' + profileFormHtml('profile') +
+      '<button class="btn btn-primary" id="btnSaveProfile">Save profile</button></div>';
+    $('#btnSaveProfile').onclick = () => {
+      const name = $('#profileName').value.trim();
+      if (!name) { toast('Please enter your name.', 'error'); return; }
+      state.profile = Object.assign({}, state.profile, {
+        name, email: $('#profileEmail').value.trim(), level: $('#profileLevel').value, guest: false
+      });
+      saveProfile(); updateChrome(); renderProfile(); toast('Profile saved ✓', 'success');
+    };
+  }
+  function renderSettings() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    $('#settingsWrap').innerHTML =
+      '<div class="card"><h3>Appearance</h3>' +
+      '<label class="setting-row"><span>Dark mode</span><input type="checkbox" class="switch" id="setDark"' + (dark ? ' checked' : '') + '></label>' +
+      '<label class="setting-row"><span>Language / زبان</span><select class="select" id="setLang">' +
+      '<option value="en"' + (lang === 'en' ? ' selected' : '') + '>English</option>' +
+      '<option value="ur"' + (lang === 'ur' ? ' selected' : '') + '>اردو (Urdu)</option></select></label></div>' +
+      '<div class="card"><h3>Notifications</h3>' +
+      '<label class="setting-row"><span>App notifications</span><input type="checkbox" class="switch" id="setNotif"' + (state.prefs.notifications ? ' checked' : '') + '></label>' +
+      '<label class="setting-row"><span>Daily learning reminder</span><input type="checkbox" class="switch" id="setReminder"' + (state.prefs.reminders ? ' checked' : '') + '></label></div>' +
+      '<div class="card"><h3>Account (this device only)</h3>' + profileFormHtml('set') +
+      '<div class="field"><label for="setPassword">Change password</label><input class="input" id="setPassword" type="password" placeholder="New password (stored only on this device)"></div>' +
+      '<button class="btn btn-primary" id="btnSaveSettings">Save settings</button> ' +
+      '<button class="btn btn-ghost" id="btnLogout">Log out</button></div>' +
+      '<div class="card danger-card"><h3>Reset progress</h3><p class="muted">Clear XP, streak, history and badges stored on this device.</p>' +
+      '<button class="btn btn-danger" id="btnReset">Reset everything</button></div>';
+    $('#setDark').onchange = e => setTheme(e.target.checked ? 'dark' : 'light');
+    $('#setLang').onchange = e => { lang = e.target.value; store.setRaw('eduquiz_lang', lang); applyLanguage(); navigate('settings'); toast(lang === 'ur' ? 'زبان اردو ہو گئی' : 'Language set to English', 'success'); };
+    $('#btnSaveSettings').onclick = () => {
+      state.prefs.notifications = $('#setNotif').checked;
+      state.prefs.reminders = $('#setReminder').checked;
+      savePrefs();
+      const name = $('#setName').value.trim();
+      if (name) {
+        state.profile = Object.assign({}, state.profile, { name, email: $('#setEmail').value.trim(), level: $('#setLevel').value });
+        saveProfile();
+      }
+      updateChrome(); toast('Settings saved ✓', 'success');
+    };
+    $('#btnLogout').onclick = logout;
+    $('#btnReset').onclick = async () => {
+      if (!await confirmDialog('Reset everything?', 'XP, streak, history and badges on this device will be cleared.', 'Reset')) return;
+      ['eduquiz_streak','eduquiz_xp','eduquiz_taken','eduquiz_correct','eduquiz_total_q','eduquiz_bookmarks','eduquiz_history','eduquiz_unlocked','eduquiz_last_day']
+        .forEach(k => localStorage.removeItem(k));
+      state.streak = state.xp = state.taken = state.correctTotal = state.questionsTotal = 0;
+      state.history = []; state.bookmarks = []; state.unlocked = [];
+      updateChrome(); navigate('dashboard'); toast('Progress reset.');
+    };
+  }
+
+  /* ---------------- notifications ---------------- */
+  function pushNotification(kind, title, body) {
+    if (!state.notifications) state.notifications = [];
+    state.notifications.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), kind, title, body, date: new Date().toISOString(), read: false });
+    state.notifications = state.notifications.slice(0, 30);
+    saveNotifications(); updateChrome();
+  }
+  function seedNotifications() {
+    if (state.notifications) return;
+    state.notifications = [
+      { id:'n1', kind:'welcome', title:'Welcome to Quiz App 🎉', body:'Take a quiz every day to build your streak.', date:new Date().toISOString(), read:false },
+      { id:'n2', kind:'tip', title:'Try a topic quiz', body:'Type any topic on the dashboard — Pakistan, fractions, animals…', date:new Date().toISOString(), read:false },
+      { id:'n3', kind:'reminder', title:'Daily goal', body:'One 10-question quiz a day keeps the streak alive.', date:new Date().toISOString(), read:false }
+    ];
+    saveNotifications();
+  }
+  function renderNotifications() {
+    const icons = { welcome:'🎉', tip:'💡', reminder:'⏰', achievement:'🏆', system:'🔔' };
+    $('#notifList').innerHTML = (state.notifications || []).length
+      ? state.notifications.map(n => '<div class="notif-item' + (n.read ? '' : ' unread') + '"><span>' + (icons[n.kind] || '🔔') + '</span>' +
+          '<div><strong>' + esc(n.title) + '</strong><p class="muted">' + esc(n.body) + '</p><small class="muted">' + new Date(n.date).toLocaleString() + '</small></div>' +
+          (n.read ? '' : '<span class="unread-dot"></span>') + '</div>').join('')
+      : '<p class="muted" style="padding:16px">No notifications.</p>';
+  }
+
+  /* ---------------- auth & onboarding (local only) ---------------- */
+  let authDraft = {};
+  function showAuth(step) {
+    document.body.classList.add('auth-mode');
+    const card = $('#authCard');
+    if (step === 'welcome') {
+      card.innerHTML = '<h2>Learn. Play. Grow. 🚀</h2><p class="muted">Quizzes for Classes 1–10 — every quiz is 10 questions, 35 seconds each.</p>' +
+        '<button class="btn btn-primary btn-lg btn-block" id="authGetStarted">Get Started</button>' +
+        '<button class="btn btn-secondary btn-block" id="authHaveAccount">I already have a profile</button>' +
+        '<button class="btn btn-ghost btn-block" id="authGuest">Continue as Guest</button>';
+      $('#authGetStarted').onclick = () => showAuth('register');
+      $('#authHaveAccount').onclick = () => showAuth('login');
+      $('#authGuest').onclick = () => {
+        state.profile = { name:'Guest Student', email:'', level:'Class 6-8', subjects:[], goals:[], guest:true };
+        saveProfile(); enterApp();
+      };
+    } else if (step === 'login') {
+      card.innerHTML = '<h2>Welcome back</h2>' +
+        '<div class="field"><label>Email</label><input class="input" id="loginEmail" type="email" placeholder="you@example.com"><small class="field-error" id="loginEmailErr"></small></div>' +
+        '<div class="field"><label>Password</label><div class="password-row"><input class="input" id="loginPassword" type="password" placeholder="Your password"><button class="btn btn-ghost btn-sm" id="toggleLoginPw" type="button">Show</button></div><small class="field-error" id="loginPwErr"></small></div>' +
+        '<button class="btn btn-primary btn-lg btn-block" id="btnLogin">Log in</button>' +
+        '<div class="auth-links"><button class="link-btn" id="goForgot">Forgot password?</button><button class="link-btn" id="goRegister">Create profile</button></div>';
+      $('#toggleLoginPw').onclick = e => togglePassword('#loginPassword', e.target);
+      $('#goForgot').onclick = () => showAuth('forgot');
+      $('#goRegister').onclick = () => showAuth('register');
+      $('#btnLogin').onclick = () => {
+        const email = $('#loginEmail').value.trim(), pw = $('#loginPassword').value;
+        let ok = true;
+        $('#loginEmailErr').textContent = validEmail(email) ? '' : 'Enter a valid email address.';
+        if (!validEmail(email)) ok = false;
+        $('#loginPwErr').textContent = pw.length >= 4 ? '' : 'Password must be at least 4 characters.';
+        if (pw.length < 4) ok = false;
+        if (!ok) return;
+        if (!state.profile || state.profile.guest) {
+          state.profile = { name: email.split('@')[0].replace(/[._-]+/g, ' '), email, level:'Class 6-8', subjects:[], goals:[], guest:false };
+          saveProfile(); showAuth('setup');
+        } else enterApp();
+      };
+    } else if (step === 'register') {
+      card.innerHTML = '<h2>Create your profile</h2>' +
+        '<div class="field"><label>Full name</label><input class="input" id="regName" placeholder="Your name"><small class="field-error" id="regNameErr"></small></div>' +
+        '<div class="field"><label>Email</label><input class="input" id="regEmail" type="email" placeholder="you@example.com"><small class="field-error" id="regEmailErr"></small></div>' +
+        '<div class="field"><label>Password</label><div class="password-row"><input class="input" id="regPassword" type="password" placeholder="At least 4 characters"><button class="btn btn-ghost btn-sm" id="toggleRegPw" type="button">Show</button></div><small class="field-error" id="regPwErr"></small></div>' +
+        '<button class="btn btn-primary btn-lg btn-block" id="btnRegister">Continue</button>' +
+        '<div class="auth-links"><button class="link-btn" id="goLogin">Already have a profile?</button></div>';
+      $('#toggleRegPw').onclick = e => togglePassword('#regPassword', e.target);
+      $('#goLogin').onclick = () => showAuth('login');
+      $('#btnRegister').onclick = () => {
+        const name = $('#regName').value.trim(), email = $('#regEmail').value.trim(), pw = $('#regPassword').value;
+        let ok = true;
+        $('#regNameErr').textContent = name ? '' : 'Please enter your name.'; if (!name) ok = false;
+        $('#regEmailErr').textContent = validEmail(email) ? '' : 'Enter a valid email address.'; if (!validEmail(email)) ok = false;
+        $('#regPwErr').textContent = pw.length >= 4 ? '' : 'Password must be at least 4 characters.'; if (pw.length < 4) ok = false;
+        if (!ok) return;
+        authDraft = { name, email };
+        showAuth('setup');
+      };
+    } else if (step === 'forgot') {
+      card.innerHTML = '<h2>Forgot password</h2><p class="muted">Profiles live on this device, so there is no email reset. Enter your email and continue with a fresh password.</p>' +
+        '<div class="field"><label>Email</label><input class="input" id="forgotEmail" type="email" placeholder="you@example.com"><small class="field-error" id="forgotErr"></small></div>' +
+        '<button class="btn btn-primary btn-lg btn-block" id="btnForgot">Continue</button>' +
+        '<div class="auth-links"><button class="link-btn" id="goLogin2">Back to log in</button></div>';
+      $('#goLogin2').onclick = () => showAuth('login');
+      $('#btnForgot').onclick = () => {
+        const email = $('#forgotEmail').value.trim();
+        if (!validEmail(email)) { $('#forgotErr').textContent = 'Enter a valid email address.'; return; }
+        toast('You can set a new password in Settings after logging in.', 'success');
+        showAuth('login');
+      };
+    } else if (step === 'setup') {
+      const goals = ['Improve grades', 'Exam preparation', 'Daily practice', 'Learn new topics', 'Beat my friends'];
+      card.innerHTML = '<h2>Set up your learning</h2>' +
+        '<div class="field"><label>Class / education level</label><select class="select" id="setupLevel">' +
+        ['Class 1-5','Class 6-8','Class 9-10','College','University','Other'].map(l => '<option>' + l + '</option>').join('') + '</select></div>' +
+        '<div class="field"><label>Your subjects (pick any)</label><div class="chip-row" id="setupSubjects">' +
+        SUBJECTS.map(s => '<button type="button" class="chip" data-subject-chip="' + s.id + '">' + s.icon + ' ' + esc(s.name) + '</button>').join('') + '</div></div>' +
+        '<div class="field"><label>Learning goals</label><div class="chip-row" id="setupGoals">' +
+        goals.map(g => '<button type="button" class="chip" data-goal-chip="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div></div>' +
+        '<button class="btn btn-primary btn-lg btn-block" id="btnSetupDone">Start learning 🚀</button>' +
+        '<button class="btn btn-ghost btn-block" id="btnSetupSkip">Skip for now</button>';
+      $$('#setupSubjects .chip, #setupGoals .chip').forEach(c => c.onclick = () => c.classList.toggle('selected'));
+      const finish = skip => {
+        const base = state.profile && !state.profile.guest ? state.profile : {};
+        state.profile = Object.assign({}, base, authDraft, {
+          name: authDraft.name || base.name || 'Student',
+          email: authDraft.email || base.email || '',
+          level: $('#setupLevel').value,
+          subjects: skip ? (base.subjects || []) : $$('#setupSubjects .chip.selected').map(c => c.dataset.subjectChip),
+          goals: skip ? (base.goals || []) : $$('#setupGoals .chip.selected').map(c => c.dataset.goalChip),
+          guest: false
+        });
+        saveProfile(); enterApp();
+        toast('Welcome, ' + state.profile.name + '! 🎉', 'success');
+      };
+      $('#btnSetupDone').onclick = () => finish(false);
+      $('#btnSetupSkip').onclick = () => finish(true);
     }
-    document.body.appendChild(layer);
-    setTimeout(() => layer.remove(), 4500);
+  }
+  const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  function togglePassword(sel, btn) {
+    const input = $(sel);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.textContent = input.type === 'password' ? 'Show' : 'Hide';
+  }
+  function enterApp() {
+    document.body.classList.remove('auth-mode');
+    navigate('dashboard');
+  }
+  function logout() {
+    stopTimer(); state.currentQuiz = null;
+    showAuth('welcome');
+    toast('Logged out. Your progress stays saved on this device.');
   }
 
-  function restartCurrentQuiz() {
-    if (appState.currentCategory) {
-      appState.currentIndex = 0;
-      appState.userAnswers = [];
-      beginQuizSession();
-    } else {
-      resetToHome();
-    }
+  /* ---------------- theme ---------------- */
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    store.setRaw('eduquiz-theme', theme);
   }
 
-  function escapeHtml(str) {
-    if (typeof str !== 'string') return str;
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }
+  /* ---------------- init & bindings ---------------- */
+  async function init() {
+    applyLanguage();
+    seedNotifications();
+    // static bindings
+    $$('.nav-item, .bottom-nav-item').forEach(b => b.onclick = () => navigate(b.dataset.nav));
+    $('#btnSidebar').onclick = () => {
+      if (window.innerWidth <= 768) document.body.classList.toggle('sidebar-open');
+      else document.body.classList.toggle('sidebar-collapsed');
+    };
+    $('#btnTheme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    $('#btnNotifications').onclick = e => {
+      e.stopPropagation();
+      const panel = $('#notifPanel');
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) renderNotifications();
+    };
+    $('#btnMarkAllRead').onclick = () => {
+      (state.notifications || []).forEach(n => n.read = true);
+      saveNotifications(); renderNotifications(); updateChrome();
+    };
+    $('#profileMenuBtn').onclick = e => { e.stopPropagation(); $('#profileDropdown').hidden = !$('#profileDropdown').hidden; };
+    $$('[data-profile-action]').forEach(b => b.onclick = () => {
+      const a = b.dataset.profileAction;
+      if (a === 'logout') logout(); else navigate(a);
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#notifPanel') && !e.target.closest('#btnNotifications')) $('#notifPanel').hidden = true;
+      if (!e.target.closest('#profileDropdown') && !e.target.closest('#profileMenuBtn')) $('#profileDropdown').hidden = true;
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+    $('#globalSearch').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        state.explore.query = e.target.value;
+        const es = $('#exploreSearch'); if (es) es.value = e.target.value;
+        navigate('explore');
+      }
+    });
+    const es = $('#exploreSearch');
+    if (es) es.addEventListener('input', () => { state.explore.query = es.value; renderExplore(); });
+    const esf = $('#exploreSubjectFilter');
+    if (esf) esf.onchange = () => { state.explore.subject = esf.value; renderExplore(); };
+    const edf = $('#exploreDiffFilter');
+    if (edf) edf.onchange = () => { state.explore.difficulty = edf.value; renderExplore(); };
+    const bgl = $('#btnGridList');
+    if (bgl) bgl.onclick = () => { state.explore.listView = !state.explore.listView; renderExplore(); };
+    $$('[data-learn-tab]').forEach(b => b.onclick = () => { state.learnTab = b.dataset.learnTab; renderLearning(); });
+    $$('[data-lb-tab]').forEach(b => b.onclick = () => { state.lbTab = b.dataset.lbTab; renderLeaderboard(); });
+    $('#btnPrev').onclick = () => { const q = state.currentQuiz; if (q && q.index > 0) { q.index--; renderQuestion(); } };
+    $('#btnNext').onclick = quizNext;
+    $('#btnMark').onclick = () => {
+      const q = state.currentQuiz; if (!q) return;
+      const a = q.answers[q.index]; a.marked = !a.marked; renderQuestion();
+    };
+    $('#btnBookmarkQ').onclick = () => {
+      const q = state.currentQuiz; if (!q) return;
+      const question = q.questions[q.index], a = q.answers[q.index];
+      if (state.bookmarks.some(b => b.id === question.id)) {
+        state.bookmarks = state.bookmarks.filter(b => b.id !== question.id);
+        toast('Removed from saved.');
+      } else {
+        state.bookmarks.unshift({ id: question.id, question: question.question, answer: a.correctOptionText || null, savedAt: new Date().toISOString() });
+        toast('Saved for revision 🔖', 'success');
+        checkAchievements();
+      }
+      saveProgress(); renderQuestion();
+    };
+    $('#btnSubmitQuiz').onclick = submitQuizFlow;
+    const helpBtn = $('#btnHelpContact');
+    if (helpBtn) helpBtn.onclick = () => toast('Thanks! Ask Gohar / your teacher for help, or try the FAQ above.', 'success');
+    document.addEventListener('keydown', e => {
+      if (currentView !== 'quiz' || !state.currentQuiz) return;
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 4) {
+        const a = state.currentQuiz.answers[state.currentQuiz.index];
+        if (!a.locked) selectOption(n - 1);
+      }
+      if (e.key === 'Enter') quizNext();
+    });
 
-  init();
-});
+    // data
+    $('#dashStats').innerHTML = skeletonCards(4);
+    try {
+      const [cats, cards, notes] = await Promise.all([
+        QuizAPI.fetchCategories(), QuizAPI.fetchFlashcards(), QuizAPI.fetchNotes()
+      ]);
+      if (cats.success) state.categories = cats.categories;
+      if (cards.success) state.flashcards = cards.flashcards;
+      if (notes.success) state.notes = notes.notes;
+    } catch (e) { toast('Could not load data — check your connection.', 'error'); }
+    buildCatalog();
+    updateChrome();
+    if (state.profile) enterApp(); else showAuth('welcome');
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
