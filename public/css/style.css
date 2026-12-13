@@ -1972,3 +1972,5 @@ gradients and directional details.
 .btn-small{padding:7px 12px;font-size:13px}
 .topic-slot:empty{display:none}
 @media (max-width:768px){.topbar-search{max-width:none}.auth-brand-name{font-size:25px}}
+.notif-panel{position:fixed;top:76px;inset-inline-end:20px}
+@media (max-width:640px){.notif-panel{top:68px;inset-inline-end:10px}}

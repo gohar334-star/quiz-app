@@ -168,7 +168,7 @@
     $('#pageTitle').textContent = t(meta[0]);
     $('#pageSubtitle').textContent = meta[1] || '';
     document.body.classList.remove('sidebar-open');
-    $('#notifPanel').hidden = true; $('#profileDropdown').hidden = true;
+    $('#notifPanel').hidden = true; $('#notifPanel').classList.remove('open'); $('#profileDropdown').hidden = true; $('#profileDropdown').classList.remove('open');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const renderers = { dashboard:renderDashboard, explore:renderExplore, subjects:renderSubjects,
       learning:renderLearning, history:renderHistory, leaderboard:renderLeaderboard,
@@ -877,13 +877,13 @@
     const dark = document.documentElement.dataset.theme === 'dark';
     $('#settingsWrap').innerHTML =
       '<div class="card"><h3>Appearance</h3>' +
-      '<label class="setting-row"><span>Dark mode</span><input type="checkbox" class="switch" id="setDark"' + (dark ? ' checked' : '') + '></label>' +
+      '<label class="setting-row"><span>Dark mode</span><span class="switch"><input type="checkbox" id="setDark"' + (dark ? ' checked' : '') + '><span></span></span></label>' +
       '<label class="setting-row"><span>Language / زبان</span><select class="select" id="setLang">' +
       '<option value="en"' + (lang === 'en' ? ' selected' : '') + '>English</option>' +
       '<option value="ur"' + (lang === 'ur' ? ' selected' : '') + '>اردو (Urdu)</option></select></label></div>' +
       '<div class="card"><h3>Notifications</h3>' +
-      '<label class="setting-row"><span>App notifications</span><input type="checkbox" class="switch" id="setNotif"' + (state.prefs.notifications ? ' checked' : '') + '></label>' +
-      '<label class="setting-row"><span>Daily learning reminder</span><input type="checkbox" class="switch" id="setReminder"' + (state.prefs.reminders ? ' checked' : '') + '></label></div>' +
+      '<label class="setting-row"><span>App notifications</span><span class="switch"><input type="checkbox" id="setNotif"' + (state.prefs.notifications ? ' checked' : '') + '><span></span></span></label>' +
+      '<label class="setting-row"><span>Daily learning reminder</span><span class="switch"><input type="checkbox" id="setReminder"' + (state.prefs.reminders ? ' checked' : '') + '></label></div>' +
       '<div class="card"><h3>Account (this device only)</h3>' + profileFormHtml('set') +
       '<div class="field"><label for="setPassword">Change password</label><input class="input" id="setPassword" type="password" placeholder="New password (stored only on this device)"></div>' +
       '<button class="btn btn-primary" id="btnSaveSettings">Save settings</button> ' +
@@ -1074,20 +1074,26 @@
       e.stopPropagation();
       const panel = $('#notifPanel');
       panel.hidden = !panel.hidden;
+      panel.classList.toggle('open', !panel.hidden);
       if (!panel.hidden) renderNotifications();
     };
     $('#btnMarkAllRead').onclick = () => {
       (state.notifications || []).forEach(n => n.read = true);
       saveNotifications(); renderNotifications(); updateChrome();
     };
-    $('#profileMenuBtn').onclick = e => { e.stopPropagation(); $('#profileDropdown').hidden = !$('#profileDropdown').hidden; };
+    $('#profileMenuBtn').onclick = e => {
+      e.stopPropagation();
+      const dd = $('#profileDropdown');
+      dd.hidden = !dd.hidden;
+      dd.classList.toggle('open', !dd.hidden);
+    };
     $$('[data-profile-action]').forEach(b => b.onclick = () => {
       const a = b.dataset.profileAction;
       if (a === 'logout') logout(); else navigate(a);
     });
     document.addEventListener('click', e => {
-      if (!e.target.closest('#notifPanel') && !e.target.closest('#btnNotifications')) $('#notifPanel').hidden = true;
-      if (!e.target.closest('#profileDropdown') && !e.target.closest('#profileMenuBtn')) $('#profileDropdown').hidden = true;
+      if (!e.target.closest('#notifPanel') && !e.target.closest('#btnNotifications')) { $('#notifPanel').hidden = true; $('#notifPanel').classList.remove('open'); }
+      if (!e.target.closest('#profileDropdown') && !e.target.closest('#profileMenuBtn')) { $('#profileDropdown').hidden = true; $('#profileDropdown').classList.remove('open'); }
       if (e.target.id === 'modalOverlay') closeModal();
     });
     $('#globalSearch').addEventListener('keydown', e => {
