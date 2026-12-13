@@ -1974,3 +1974,43 @@ gradients and directional details.
 @media (max-width:768px){.topbar-search{max-width:none}.auth-brand-name{font-size:25px}}
 .notif-panel{position:fixed;top:76px;inset-inline-end:20px}
 @media (max-width:640px){.notif-panel{top:68px;inset-inline-end:10px}}
+
+/* ---- mobile layout fixes (2026-12-13 phone feedback) ---- */
+body.auth-mode .auth-screen{flex-direction:column;gap:18px}
+.auth-card{margin-inline:auto}
+@media (max-width:768px){
+  .auth-screen{padding:20px 14px}
+  .auth-card{max-width:100%;padding:22px 18px}
+  .auth-brand{flex-direction:column;text-align:center;gap:8px}
+  .auth-brand-text{align-items:center}
+  .main{padding:16px 14px 96px}
+  .topbar{padding:10px 14px;gap:10px}
+  .topbar-search{display:none}
+  #topName{display:none}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .quiz-grid,.subjects-grid,.achievements-grid,.flashcards-grid,.notes-grid{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .topic-row{flex-direction:column;align-items:stretch}
+  .topic-row .segmented{width:100%}
+  .topic-row .segmented button{flex:1}
+  .welcome-card,.continue-card{flex-direction:column;align-items:flex-start}
+  .quiz-actions{flex-wrap:wrap}
+  .quiz-actions .btn{flex:1 1 42%}
+  .details-grid{grid-template-columns:1fr 1fr}
+  .results-actions .btn{flex:1 1 42%}
+  .explore-toolbar{flex-direction:column;align-items:stretch}
+  .explore-toolbar .select,.explore-toolbar .input{width:100%}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .lb-row{gap:10px}
+  .history-item{gap:10px}
+  .subject-hero{flex-direction:column;align-items:flex-start}
+  .modal{padding:22px 18px}
+  .score-ring{width:140px;height:140px}
+  .score-ring>div{width:110px;height:110px}
+}
+@media (max-width:420px){
+  .stats-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stat-card{padding:14px}
+  .details-grid{grid-template-columns:1fr 1fr}
+  h2{font-size:22px}
+}

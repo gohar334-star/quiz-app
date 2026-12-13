@@ -1049,8 +1049,9 @@
   }
   function logout() {
     stopTimer(); state.currentQuiz = null;
-    showAuth('welcome');
-    toast('Logged out. Your progress stays saved on this device.');
+    state.profile = { name: 'Guest Student', email: '', level: 'Class 6-8', subjects: [], goals: [], guest: true };
+    saveProfile(); updateChrome(); navigate('dashboard');
+    toast('Profile reset to Guest. Your progress stays saved on this device.');
   }
 
   /* ---------------- theme ---------------- */
@@ -1156,8 +1157,12 @@
       if (notes.success) state.notes = notes.notes;
     } catch (e) { toast('Could not load data — check your connection.', 'error'); }
     buildCatalog();
+    if (!state.profile) {
+      state.profile = { name: 'Guest Student', email: '', level: 'Class 6-8', subjects: [], goals: [], guest: true };
+      saveProfile();
+    }
     updateChrome();
-    if (state.profile) enterApp(); else showAuth('welcome');
+    enterApp();
   }
   document.addEventListener('DOMContentLoaded', init);
 })();
