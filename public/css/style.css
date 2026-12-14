@@ -2082,3 +2082,18 @@ body.auth-mode .auth-screen{flex-direction:column;gap:18px}
   .flame,.mascot-celebrate,.mascot-happy{animation:none}
   .level-progress .progress-fill{transition:none}
 }
+
+/* Inline SVG icons (emoji-free UI) */
+.icon{width:1.15em;height:1.15em;flex:none;vertical-align:-0.2em}
+.subject-tile svg{width:24px;height:24px}
+.subject-tile.big svg{width:34px;height:34px}
+.level-icon{display:inline-flex;align-items:center;justify-content:center;color:var(--primary,#4965F5)}
+.level-icon svg{width:30px;height:30px}
+.flame svg{width:1.05em;height:1.05em;color:#FF7A45;vertical-align:-0.15em}
+.table-icon{display:inline-flex;color:var(--primary,#4965F5);vertical-align:-0.25em}
+.table-icon svg{width:18px;height:18px}
+.notif-icon{display:inline-flex;color:var(--primary,#4965F5)}
+.notif-icon svg{width:20px;height:20px}
+.mini-achievement>span{display:inline-flex;color:var(--primary,#4965F5)}
+.mini-achievement>span svg{width:22px;height:22px}
+#sideXp .icon{color:var(--primary,#4965F5)}
