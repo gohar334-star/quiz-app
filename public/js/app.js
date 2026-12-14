@@ -172,19 +172,19 @@
   const MASCOT_LINES = {
     en: {
       idle: ['You can do it!', 'Think calmly, champ.', 'One question at a time.', 'I believe in you!'],
-      correct: ['Shabash! Correct!', 'Kamal kar diya!', 'Yes! That is right!', 'Superb!'],
-      wrong: ['Koi baat nahi, agla sawal!', 'No worries — learn and move on.', 'Almost! Keep going.'],
-      timeout: ['Time up — next one is yours!', 'Koi baat nahi, agla sawal!'],
-      celebrate: ['Kamal kar diya!', 'You are a star! '],
-      daily: ['Aaj ka challenge ready hai!', 'Daily Challenge — let us go!']
+      correct: ['Well done! Correct!', 'Brilliant work!', 'Yes! That is right!', 'Superb!'],
+      wrong: ['No problem — next question!', 'No worries — learn and move on.', 'Almost! Keep going.'],
+      timeout: ["Time's up — the next one is yours!", 'No problem — next question!'],
+      celebrate: ['Amazing work!', 'You are a star!'],
+      daily: ["Today's challenge is ready!", "Daily Challenge — let's go!"]
     },
     ur: {
-      idle: ['Tum kar sakte ho!', 'Sukoon se socho, champ.', 'Ek ek sawal, aaram se.', 'Mujhe tum par yaqeen hai!'],
-      correct: ['Shabash! Bilkul sahi!', 'Kamal kar diya!', 'Wah! Sahi jawab!', 'Zabardast!'],
-      wrong: ['Koi baat nahi, agla sawal!', 'Pareshan na ho, seekho aur aage barho.', 'Qareeb thay! Lage raho.'],
-      timeout: ['Waqt khatam — agla tumhara hai!', 'Koi baat nahi, agla sawal!'],
-      celebrate: ['Kamal kar diya!', 'Tum sitare ho! '],
-      daily: ['Aaj ka challenge ready hai!', 'Daily Challenge — chalo shuru karen!']
+      idle: ['تم کر سکتے ہو!', 'سکون سے سوچو، چیمپئن۔', 'ایک ایک سوال، آرام سے۔', 'مجھے تم پر یقین ہے!'],
+      correct: ['شاباش! بالکل صحیح!', 'کمال کر دیا!', 'واہ! صحیح جواب!', 'زبردست!'],
+      wrong: ['کوئی بات نہیں، اگلا سوال!', 'پریشان نہ ہو، سیکھو اور آگے بڑھو۔', 'قریب تھے! لگے رہو۔'],
+      timeout: ['وقت ختم — اگلا تمہارا ہے!', 'کوئی بات نہیں، اگلا سوال!'],
+      celebrate: ['کمال کر دیا!', 'تم ستارے ہو!'],
+      daily: ['آج کا چیلنج تیار ہے!', 'روزانہ کا چیلنج — چلو شروع کریں!']
     }
   };
   function mascotLine(kind, seed) {
@@ -307,8 +307,8 @@
   async function startDailyChallenge() {
     const key = todayKey();
     navigate('quiz');
-    $('#quizTitle').textContent = 'Aaj ka Challenge';
-    $('#quizQuestion').innerHTML = '<span class="spinner"></span> Aaj ka challenge load ho raha hai…';
+    $('#quizTitle').textContent = 'Daily Challenge';
+    $('#quizQuestion').innerHTML = '<span class="spinner"></span> Loading the Daily Challenge…';
     $('#quizOptions').innerHTML = skeletonCards(2);
     $('#quizFeedback').hidden = true;
     $('#quizNavigator').innerHTML = '';
@@ -316,7 +316,7 @@
       const bank = await loadDailyBank();
       const questions = dailyQuestions(bank, key);
       state.currentQuiz = {
-        meta: { quizId: 'daily-' + key, title: 'Aaj ka Challenge — ' + key, subjectId: 'general-knowledge', subjectName: 'Daily Challenge', icon: 'star', daily: true, dateKey: key },
+        meta: { quizId: 'daily-' + key, title: 'Daily Challenge — ' + key, subjectId: 'general-knowledge', subjectName: 'Daily Challenge', icon: 'star', daily: true, dateKey: key },
         source: { type: 'daily' }, questions, index: 0, finished: false,
         answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, marked: false, timedOut: false, eliminated: [], hintShown: false, secondsLeftAtLock: 0 })),
         lifelines: { fifty: false, hint: false },
@@ -325,7 +325,7 @@
       sfx.lifeline();
       renderQuestion();
     } catch (err) {
-      $('#quizQuestion').textContent = 'Daily Challenge load nahi ho saka.';
+      $('#quizQuestion').textContent = 'Could not load the Daily Challenge.';
       $('#quizOptions').innerHTML = emptyState('alert', 'Could not load challenge', err.message,
         '<button class="btn btn-primary" id="btnDailyErrBack">Back to Dashboard</button>');
       const b = $('#btnDailyErrBack'); if (b) b.onclick = () => { state.currentQuiz = null; navigate('dashboard'); };
@@ -549,7 +549,7 @@
       '<div class="topic-row"><input class="input topic-input" type="text" placeholder="e.g. Pakistan" aria-label="Quiz topic">' +
       '<div class="segmented topic-diff" role="group" aria-label="Difficulty">' +
       ['mixed','easy','medium','hard'].map(d => '<button type="button" data-diff="' + d + '"' + (d === 'mixed' ? ' class="active"' : '') + '>' + (d === 'mixed' ? 'Mixed' : t(d)) + '</button>').join('') +
-      '</div><button class="btn btn-accent topic-go" type="button">Make my quiz</button></div></div>';
+      '</div><button class="btn btn-accent topic-go" type="button">Make My Quiz</button></div></div>';
   }
   function renderTopicSlots() {
     $$('.topic-slot').forEach(slot => {
@@ -577,13 +577,13 @@
     const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     el.innerHTML = '<div class="card daily-card">' +
       '<div class="daily-main"><div class="daily-badge">DAILY CHALLENGE</div>' +
-      '<h3>Aaj ka Challenge</h3>' +
-      '<p class="muted">' + esc(dateLabel) + ' · 10 sawal, sab ke liye wohi · +100 bonus XP pehli dafa complete karne par</p>' +
-      '<div class="daily-meta"><span class="daily-streak"><span class="flame">' + ic('flame') + '</span> ' + (state.daily.streak || 0) + ' din ka daily streak</span>' +
-      (done ? '<span class="badge badge-easy">Aaj complete — ' + done.percentage + '% (' + done.score + '/' + done.total + ')</span>' : '<span class="badge badge-medium">Aaj baaki hai</span>') +
+      '<h3>Daily Challenge</h3>' +
+      '<p class="muted">' + esc(dateLabel) + ' · 10 questions, the same for everyone · +100 bonus XP on first completion</p>' +
+      '<div class="daily-meta"><span class="daily-streak"><span class="flame">' + ic('flame') + '</span> ' + (state.daily.streak || 0) + ' day daily streak</span>' +
+      (done ? '<span class="badge badge-easy">Completed today — ' + done.percentage + '% (' + done.score + '/' + done.total + ')</span>' : '<span class="badge badge-medium">Not done yet today</span>') +
       '</div></div>' +
       '<button type="button" class="btn ' + (done ? 'btn-secondary' : 'btn-accent') + ' btn-lg daily-btn" id="btnDailyChallenge">' +
-      (done ? 'Dobara khelo (practice)' : 'Challenge shuru karo') + '</button></div>';
+      (done ? 'Play Again (Practice)' : 'Start the Challenge') + '</button></div>';
     const b = $('#btnDailyChallenge');
     if (b) b.onclick = () => startDailyChallenge();
   }
@@ -594,7 +594,7 @@
       '<div class="level-head"><span class="level-icon">' + ic(lv.icon) + '</span><div>' +
       '<strong>Level ' + lv.level + ' — ' + esc(lv.title) + '</strong>' +
       '<small class="muted">' + state.xp.toLocaleString() + ' XP' +
-      (lv.next ? ' · agle level (' + esc(lv.next.title) + ') ke liye ' + lv.toNext.toLocaleString() + ' XP aur' : ' · sab se ooncha level!') +
+      (lv.next ? ' · ' + lv.toNext.toLocaleString() + ' XP to the next level (' + esc(lv.next.title) + ')' : ' · highest level!') +
       '</small></div><span class="level-flame"><span class="flame">' + ic('flame') + '</span> ' + state.streak + '</span></div>' +
       '<div class="progress level-progress"><div class="progress-fill" id="levelBarFill" style="width:0%"></div></div></div>';
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -609,7 +609,7 @@
     $('#dashWelcome').innerHTML = '<div class="card featured-card welcome-card"><div class="welcome-main"><h2>Welcome, ' + esc(name) + '</h2>' +
       '<p>' + (state.taken ? 'You have completed ' + state.taken + ' quizzes. Keep the streak going!' : 'Ready for your first quiz? Pick a subject or type any topic below.') + '</p>' +
       mascotHtml('idle', mascotLine('daily', hashCode(todayKey()))) + '</div>' +
-      '<div class="welcome-xp"><span>' + state.xp.toLocaleString() + '</span><small>total XP</small></div></div>';
+      '<div class="welcome-xp"><span>' + state.xp.toLocaleString() + '</span><small>Total XP</small></div></div>';
     renderDailyCard();
     renderLevelCard();
     renderTopicSlots();
@@ -629,9 +629,9 @@
     $('#dashContinue').innerHTML = last
       ? '<div class="card continue-card"><div><h3>' + esc(last.title) + '</h3><p class="muted">Last score ' + last.percentage + '% · ' + new Date(last.date).toLocaleDateString() + '</p>' +
         '<div class="progress"><div class="progress-fill" style="width:' + last.percentage + '%"></div></div></div>' +
-        '<button class="btn btn-primary" id="btnContinue">Play again</button></div>'
-      : emptyState('rocket', 'Start learning', 'Your continue-learning card will appear after your first quiz.',
-          '<button class="btn btn-primary" data-nav-go="explore">Explore quizzes</button>');
+        '<button class="btn btn-primary" id="btnContinue">Play Again</button></div>'
+      : emptyState('rocket', 'Start Learning', 'Your continue-learning card will appear after your first quiz.',
+          '<button class="btn btn-primary" data-nav-go="explore">Explore Quizzes</button>');
     const bc = $('#btnContinue');
     if (bc) bc.onclick = () => last.quizId && quizById(last.quizId) ? startQuizById(last.quizId) : navigate('explore');
     $$('[data-nav-go]').forEach(b => b.onclick = () => navigate(b.dataset.navGo));
@@ -642,7 +642,7 @@
     const unlocked = ACHIEVEMENTS.filter(a => state.unlocked.includes(a.id)).slice(0, 4);
     $('#dashAchievements').innerHTML = unlocked.length
       ? unlocked.map(a => '<div class="mini-achievement"><span>' + ic(a.icon) + '</span><div><strong>' + esc(a.name) + '</strong><small>' + esc(a.desc) + '</small></div></div>').join('') +
-        '<button class="btn btn-ghost btn-sm" data-nav-go="achievements">View all</button>'
+        '<button class="btn btn-ghost btn-sm" data-nav-go="achievements">View All</button>'
       : '<p class="muted">No badges yet — finish a quiz to earn your first one.</p><button class="btn btn-ghost btn-sm" data-nav-go="achievements">See badges</button>';
     $$('#dashAchievements [data-nav-go]').forEach(b => b.onclick = () => navigate(b.dataset.navGo));
 
@@ -682,8 +682,8 @@
       return '<article class="card subject-card card-hover"><span class="subject-tile big" style="background:' + sub.color + '1f;color:' + sub.color + '">' + ic(sub.icon) + '</span>' +
         '<h3>' + esc(sub.name) + '</h3><p class="muted">' + esc(sub.desc) + '</p>' +
         '<div class="progress"><div class="progress-fill" style="width:' + p + '%"></div></div>' +
-        '<small class="muted">' + subjectQuestionCount(sub) + ' questions in bank · ' + p + '% average</small>' +
-        '<button class="btn btn-secondary btn-sm" data-subject-open="' + sub.id + '">Open subject</button></article>';
+        '<small class="muted">' + subjectQuestionCount(sub) + ' questions in the bank · ' + p + '% average</small>' +
+        '<button class="btn btn-secondary btn-sm" data-subject-open="' + sub.id + '">Open Subject</button></article>';
     }).join('');
     $$('[data-subject-open]').forEach(b => b.onclick = () => showSubject(b.dataset.subjectOpen));
   }
@@ -764,7 +764,7 @@
       if (!questions.length) {
         $('#quizQuestion').textContent = 'No questions found for this quiz yet.';
         $('#quizOptions').innerHTML = emptyState('inbox', 'Nothing here yet', 'Try another subject or topic.',
-          '<button class="btn btn-primary" id="btnEmptyBack">Explore quizzes</button>');
+          '<button class="btn btn-primary" id="btnEmptyBack">Explore Quizzes</button>');
         const b = $('#btnEmptyBack'); if (b) b.onclick = () => { state.currentQuiz = null; navigate('explore'); };
         return;
       }
@@ -808,12 +808,12 @@
     const fiftyBtn = $('#btnFifty'), hintBtn = $('#btnHint'), hintBox = $('#quizHint');
     if (fiftyBtn) {
       fiftyBtn.disabled = a.locked || quiz.lifelines.fifty;
-      fiftyBtn.innerHTML = quiz.lifelines.fifty ? '50:50 <small>use ho gaya</small>' : '50:50 <small>1 per quiz</small>';
+      fiftyBtn.innerHTML = quiz.lifelines.fifty ? '50:50 <small>used</small>' : '50:50 <small>1 per quiz</small>';
       fiftyBtn.classList.toggle('lifeline-used', quiz.lifelines.fifty);
     }
     if (hintBtn) {
       hintBtn.disabled = a.locked || quiz.lifelines.hint;
-      hintBtn.innerHTML = quiz.lifelines.hint ? 'Hint <small>use ho gaya</small>' : 'Hint <small>1 per quiz</small>';
+      hintBtn.innerHTML = quiz.lifelines.hint ? 'Hint <small>used</small>' : 'Hint <small>1 per quiz</small>';
       hintBtn.classList.toggle('lifeline-used', quiz.lifelines.hint);
     }
     if (hintBox) {
@@ -832,14 +832,14 @@
       } else if (oi === a.selectedIndex) cls += ' selected';
       return '<button type="button" class="' + cls + '" data-option="' + oi + '" ' + ((a.locked || eliminated) ? 'disabled' : '') + '>' +
         '<span class="option-letter">' + letters[oi] + '</span><span>' + esc(opt) + '</span>' +
-        (eliminated ? '<span class="eliminated-tag">hata diya</span>' : '') + '</button>';
+        (eliminated ? '<span class="eliminated-tag">removed</span>' : '') + '</button>';
     }).join('');
     $$('#quizOptions .option-card').forEach(btn => btn.onclick = () => selectOption(parseInt(btn.dataset.option, 10)));
     const fb = $('#quizFeedback');
     if (a.locked) {
       fb.hidden = false;
       fb.className = 'feedback ' + (a.correct ? 'success' : 'error');
-      fb.innerHTML = a.timedOut ? 'Time up! Correct answer: <strong>' + esc(a.correctOptionText || '') + '</strong>'
+      fb.innerHTML = a.timedOut ? "Time's up! Correct answer: <strong>" + esc(a.correctOptionText || '') + '</strong>'
         : (a.correct ? 'Correct! ' : 'Not quite. Correct answer: <strong>' + esc(a.correctOptionText || '') + '</strong> ') +
           esc(a.explanation || '');
     } else fb.hidden = true;
@@ -917,10 +917,10 @@
       for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp; }
       a.eliminated = shuffled.slice(0, Math.max(0, q.options.length - 2));
       sfx.lifeline();
-      toast(' 50:50 — do ghalat options hata diye!', 'success');
+      toast('50:50 — two wrong options removed!', 'success');
     } catch (e) {
       quiz.lifelines.fifty = false;
-      toast('50:50 abhi kaam nahi kar raha, dobara try karo.', 'error');
+      toast('50:50 is not available right now — please try again.', 'error');
     }
     renderQuestion();
   }
@@ -934,11 +934,11 @@
     const chapter = cat && (cat.chapters || []).find(ch => ch.id === q.chapterId);
     const where = chapter ? chapter.name : (cat ? cat.name : 'General Knowledge');
     const diffTip = q.difficulty === 'hard'
-      ? 'Ye mushkil sawal hai — har option ko sawal se mila kar dekho, jo bilkul alag lage use pehle hatao.'
+      ? 'This is a hard question — compare each option with the question and remove the one that clearly does not fit first.'
       : q.difficulty === 'easy'
-        ? 'Ye asaan sawal hai — pehla khayal aksar sahi hota hai, zyada mat socho.'
-        : 'Sawal ke khaas lafz par ghaur karo, phir do options hata kar baaki do mein se chuno.';
-    a.hintText = 'Ye sawal "' + where + '" se hai. ' + diffTip;
+        ? 'This is an easy question — your first instinct is often right, so do not overthink it.'
+        : 'Look for the key words in the question, remove two options, then choose between the remaining two.';
+    a.hintText = 'This question is from "' + where + '". ' + diffTip;
     sfx.lifeline();
     renderQuestion();
   }
@@ -949,7 +949,7 @@
   }
   function onTimeout() {
     const quiz = state.currentQuiz; if (!quiz) return;
-    lockAnswer(null, true).then(() => toast('Time up for that question'));
+    lockAnswer(null, true).then(() => toast("Time's up for that question"));
   }
   function quizNext() {
     const quiz = state.currentQuiz; if (!quiz) return;
@@ -1045,7 +1045,7 @@
     const wrap = $('#resultsWrap');
     if (!state.lastResult) {
       wrap.innerHTML = emptyState('flag', 'No result yet', 'Finish a quiz and your result will appear here.',
-        '<button class="btn btn-primary" data-nav-go="explore">Explore quizzes</button>');
+        '<button class="btn btn-primary" data-nav-go="explore">Explore Quizzes</button>');
       $$('[data-nav-go]', wrap).forEach(b => b.onclick = () => navigate(b.dataset.navGo));
       return;
     }
@@ -1059,16 +1059,16 @@
         mascotLine(s.percentage >= 70 ? 'celebrate' : 'idle', s.percentage)) +
       '<div class="score-ring" style="--pct:' + s.percentage + '"><div><strong>' + s.percentage + '%</strong><small>' + esc(s.grade) + '</small></div></div>' +
       '<h2>' + (passed ? ' ' : ' ') + esc(s.badge) + '</h2>' +
-      '<p class="muted">' + esc(record.title) + ' · ' + (passed ? 'You passed!' : 'Keep practicing — you will get there.') + '</p>' +
+      '<p class="muted">' + esc(record.title) + ' · ' + (passed ? 'You passed!' : 'Keep practising — you will get there.') + '</p>' +
       '<div class="stats-grid results-stats">' +
       [[ic('check'), s.correctCount, 'Correct'], [ic('x'), s.incorrectCount, 'Incorrect'], [ic('skip'), s.unattemptedCount, 'Unanswered'],
        [ic('clock'), mins + 'm ' + secs + 's', 'Time taken'], [ic('star'), '+' + earnedXP, 'XP earned' + (state.lastResult.bonusXP ? ' (bonus +' + state.lastResult.bonusXP + ')' : '')], ['<span class="flame">' + ic('flame') + '</span>', state.streak, 'Day streak']]
         .map(([i, v, l]) => '<div class="stat-card"><span class="stat-icon">' + i + '</span><div><strong>' + v + '</strong><small>' + l + '</small></div></div>').join('') +
       '</div><p class="muted">' + feedbackLine(s.percentage) + '</p>' +
-      (state.lastResult.dailyBonus ? '<p class="daily-bonus">Daily Challenge bonus: +' + state.lastResult.dailyBonus + ' XP · ' + state.daily.streak + ' din ka daily streak</p>' : '') +
+      (state.lastResult.dailyBonus ? '<p class="daily-bonus">Daily Challenge bonus: +' + state.lastResult.dailyBonus + ' XP · ' + state.daily.streak + ' day daily streak</p>' : '') +
       '<div class="results-actions"><button class="btn btn-secondary" id="btnReview">Review Answers</button>' +
       '<button class="btn btn-primary" id="btnRetry">Retry Quiz</button>' +
-      '<button class="btn btn-accent" id="btnCertificate">Certificate download karo</button>' +
+      '<button class="btn btn-accent" id="btnCertificate">Download Certificate</button>' +
       '<button class="btn btn-ghost" id="btnShare">Share Results</button>' +
       '<button class="btn btn-ghost" id="btnDash">Back to Dashboard</button></div></div>';
     const certBtn = $('#btnCertificate');
@@ -1083,11 +1083,11 @@
         setTimeout(() => {
           sfx.levelUp(); confettiBurst(true);
           openModal('<div class="levelup-modal">' + mascotHtml('celebrate', mascotLine('celebrate', lv.level)) +
-            '<h3>Level Up!</h3><p class="muted">Tum ab <strong>Level ' + lv.level + ' — ' + esc(lv.title) + '</strong> ho. Kamal kar diya!</p>' +
-            '<div class="modal-actions"><button class="btn btn-primary" id="modalLevelOk">Shabash! </button></div></div>');
+            '<h3>Level Up!</h3><p class="muted">You are now <strong>Level ' + lv.level + ' — ' + esc(lv.title) + '</strong>. Amazing work!</p>' +
+            '<div class="modal-actions"><button class="btn btn-primary" id="modalLevelOk">Great!</button></div></div>');
           const okBtn = $('#modalLevelOk');
           if (okBtn) okBtn.onclick = () => closeModal();
-          pushNotification('achievement', 'Level ' + lv.level + ' — ' + lv.title, 'Tum ne naya level hasil kar liya!');
+          pushNotification('achievement', 'Level ' + lv.level + ' — ' + lv.title, 'You have reached a new level!');
         }, 1100);
       }
     }
@@ -1130,11 +1130,11 @@
       ctx.strokeStyle = '#FFB547'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(360, 362); ctx.lineTo(840, 362); ctx.stroke();
       ctx.fillStyle = '#3c4666'; ctx.font = '600 31px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('ne kamal kar diya — "' + record.title + '" mein', 600, 430, 1000);
+      ctx.fillText('has done brilliantly in "' + record.title + '"', 600, 430, 1000);
       ctx.fillStyle = '#19C997'; ctx.font = '800 92px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(s.percentage + '%', 600, 545);
       ctx.fillStyle = '#3c4666'; ctx.font = '700 29px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(s.correctCount + ' / ' + s.total + ' sahi jawab · Grade ' + s.grade + ' · Level ' + lv.level + ' ' + lv.title, 600, 612, 1000);
+      ctx.fillText(s.correctCount + ' / ' + s.total + ' correct answers · Grade ' + s.grade + ' · Level ' + lv.level + ' ' + lv.title, 600, 612, 1000);
       ctx.fillStyle = '#7B8499'; ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(new Date(record.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) + ' · Quiz App — Learn, play, grow', 600, 700, 1000);
       // decorative stars
@@ -1154,9 +1154,9 @@
       a.download = 'quiz-app-certificate-' + s.percentage + 'pct.png';
       document.body.appendChild(a); a.click(); a.remove();
       sfx.fanfare();
-      toast('Certificate download ho gaya!', 'success');
+      toast('Certificate downloaded!', 'success');
     } catch (e) {
-      toast('Certificate nahi ban saka — dobara try karo.', 'error');
+      toast('Could not create the certificate — please try again.', 'error');
     }
   }
   function feedbackLine(p) {
@@ -1261,7 +1261,7 @@
     const wrap = $('#historyWrap');
     if (!state.history.length) {
       wrap.innerHTML = emptyState('history', 'No quiz history yet', 'Finish your first quiz and it will be recorded here.',
-        '<button class="btn btn-primary" data-nav-go="explore">Explore quizzes</button>');
+        '<button class="btn btn-primary" data-nav-go="explore">Explore Quizzes</button>');
       $$('[data-nav-go]', wrap).forEach(b => b.onclick = () => navigate(b.dataset.navGo));
       return;
     }
@@ -1308,7 +1308,7 @@
     const totalMinutes = Math.round(state.history.reduce((a, x) => a + (x.timeTaken || 0), 0) / 60);
     if (!state.history.length) {
       wrap.innerHTML = emptyState('chart', 'No data yet', 'Take a quiz and your charts will come to life here.',
-        '<button class="btn btn-primary" data-nav-go="explore">Explore quizzes</button>');
+        '<button class="btn btn-primary" data-nav-go="explore">Explore Quizzes</button>');
       $$('[data-nav-go]', wrap).forEach(b => b.onclick = () => navigate(b.dataset.navGo));
       return;
     }
@@ -1348,8 +1348,8 @@
       '<div class="stats-grid">' +
       [[ic('star'), state.xp.toLocaleString(), 'XP'], [ic('flame'), state.streak, 'Day streak'], [ic('check'), s.completed, 'Quizzes'], [ic('trophy'), state.unlocked.length, 'Badges']]
         .map(([i, v, l]) => '<div class="stat-card"><span class="stat-icon">' + i + '</span><div><strong>' + v + '</strong><small>' + l + '</small></div></div>').join('') + '</div></div>' +
-      '<div class="card"><h3>Edit profile</h3>' + profileFormHtml('profile') +
-      '<button class="btn btn-primary" id="btnSaveProfile">Save profile</button></div>';
+      '<div class="card"><h3>Edit Profile</h3>' + profileFormHtml('profile') +
+      '<button class="btn btn-primary" id="btnSaveProfile">Save Profile</button></div>';
     $('#btnSaveProfile').onclick = () => {
       const name = $('#profileName').value.trim();
       if (!name) { toast('Please enter your name.', 'error'); return; }
@@ -1372,11 +1372,11 @@
       '<label class="setting-row"><span>Daily learning reminder</span><span class="switch"><input type="checkbox" id="setReminder"' + (state.prefs.reminders ? ' checked' : '') + '><span></span></span></label>' +
       '<label class="setting-row"><span>Sound effects </span><span class="switch"><input type="checkbox" id="setSound"' + (state.soundOn ? ' checked' : '') + '><span></span></span></label></div>' +
       '<div class="card"><h3>Account (this device only)</h3>' + profileFormHtml('set') +
-      '<div class="field"><label for="setPassword">Change password</label><input class="input" id="setPassword" type="password" placeholder="New password (stored only on this device)"></div>' +
-      '<button class="btn btn-primary" id="btnSaveSettings">Save settings</button> ' +
+      '<div class="field"><label for="setPassword">Change Password</label><input class="input" id="setPassword" type="password" placeholder="New password (stored only on this device)"></div>' +
+      '<button class="btn btn-primary" id="btnSaveSettings">Save Settings</button> ' +
       '<button class="btn btn-ghost" id="btnLogout">Log out</button></div>' +
       '<div class="card danger-card"><h3>Reset progress</h3><p class="muted">Clear XP, streak, history and badges stored on this device.</p>' +
-      '<button class="btn btn-danger" id="btnReset">Reset everything</button></div>';
+      '<button class="btn btn-danger" id="btnReset">Reset Everything</button></div>';
     $('#setDark').onchange = e => setTheme(e.target.checked ? 'dark' : 'light');
     const setSoundEl = $('#setSound'); if (setSoundEl) setSoundEl.onchange = e => setSound(e.target.checked);
     $('#setLang').onchange = e => { lang = e.target.value; store.setRaw('eduquiz_lang', lang); applyLanguage(); navigate('settings'); toast(lang === 'ur' ? 'زبان اردو ہو گئی' : 'Language set to English', 'success'); };
@@ -1393,7 +1393,7 @@
     };
     $('#btnLogout').onclick = logout;
     $('#btnReset').onclick = async () => {
-      if (!await confirmDialog('Reset everything?', 'XP, streak, history and badges on this device will be cleared.', 'Reset')) return;
+      if (!await confirmDialog('Reset Everything?', 'XP, streak, history and badges on this device will be cleared.', 'Reset')) return;
       ['eduquiz_streak','eduquiz_xp','eduquiz_taken','eduquiz_correct','eduquiz_total_q','eduquiz_bookmarks','eduquiz_history','eduquiz_unlocked','eduquiz_last_day','eduquiz_daily']
         .forEach(k => localStorage.removeItem(k));
       state.streak = state.xp = state.taken = state.correctTotal = state.questionsTotal = 0;
@@ -1414,8 +1414,8 @@
     if (state.notifications) return;
     state.notifications = [
       { id:'n1', kind:'welcome', title:'Welcome to Quiz App', body:'Take a quiz every day to build your streak.', date:new Date().toISOString(), read:false },
-      { id:'n2', kind:'tip', title:'Try a topic quiz', body:'Type any topic on the dashboard — Pakistan, fractions, animals…', date:new Date().toISOString(), read:false },
-      { id:'n3', kind:'reminder', title:'Daily goal', body:'One 10-question quiz a day keeps the streak alive.', date:new Date().toISOString(), read:false }
+      { id:'n2', kind:'tip', title:'Try a Topic Quiz', body:'Type any topic on the Dashboard — Pakistan, fractions, animals…', date:new Date().toISOString(), read:false },
+      { id:'n3', kind:'reminder', title:'Daily Goal', body:'One 10-question quiz a day keeps the streak alive.', date:new Date().toISOString(), read:false }
     ];
     saveNotifications();
   }
@@ -1489,7 +1489,7 @@
       card.innerHTML = '<h2>Forgot password</h2><p class="muted">Profiles live on this device, so there is no email reset. Enter your email and continue with a fresh password.</p>' +
         '<div class="field"><label>Email</label><input class="input" id="forgotEmail" type="email" placeholder="you@example.com"><small class="field-error" id="forgotErr"></small></div>' +
         '<button class="btn btn-primary btn-lg btn-block" id="btnForgot">Continue</button>' +
-        '<div class="auth-links"><button class="link-btn" id="goLogin2">Back to log in</button></div>';
+        '<div class="auth-links"><button class="link-btn" id="goLogin2">Back to Log In</button></div>';
       $('#goLogin2').onclick = () => showAuth('login');
       $('#btnForgot').onclick = () => {
         const email = $('#forgotEmail').value.trim();
@@ -1506,7 +1506,7 @@
         SUBJECTS.map(s => '<button type="button" class="chip" data-subject-chip="' + s.id + '">' + s.icon + ' ' + esc(s.name) + '</button>').join('') + '</div></div>' +
         '<div class="field"><label>Learning goals</label><div class="chip-row" id="setupGoals">' +
         goals.map(g => '<button type="button" class="chip" data-goal-chip="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div></div>' +
-        '<button class="btn btn-primary btn-lg btn-block" id="btnSetupDone">Start learning </button>' +
+        '<button class="btn btn-primary btn-lg btn-block" id="btnSetupDone">Start Learning</button>' +
         '<button class="btn btn-ghost btn-block" id="btnSetupSkip">Skip for now</button>';
       $$('#setupSubjects .chip, #setupGoals .chip').forEach(c => c.onclick = () => c.classList.toggle('selected'));
       const finish = skip => {
@@ -1631,7 +1631,7 @@
     const fiftyBtn = $('#btnFifty'); if (fiftyBtn) fiftyBtn.onclick = useFiftyFifty;
     const hintBtn = $('#btnHint'); if (hintBtn) hintBtn.onclick = useHint;
     const helpBtn = $('#btnHelpContact');
-    if (helpBtn) helpBtn.onclick = () => toast('Thanks! Ask Gohar / your teacher for help, or try the FAQ above.', 'success');
+    if (helpBtn) helpBtn.onclick = () => toast('Thanks! Ask your teacher for help, or try the FAQ above.', 'success');
     document.addEventListener('keydown', e => {
       if (currentView !== 'quiz' || !state.currentQuiz) return;
       const n = parseInt(e.key, 10);
