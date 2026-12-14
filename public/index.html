@@ -134,6 +134,11 @@
           <input type="search" id="globalSearch" placeholder="Search quizzes, subjects, topics…" autocomplete="off">
         </div>
 
+        <button type="button" id="btnSound" class="icon-btn" aria-label="Toggle sound" aria-pressed="true">
+          <svg class="icon-sound-on" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+          <svg class="icon-sound-off" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>
+        </button>
+
         <button type="button" id="btnTheme" class="icon-btn" aria-label="Toggle theme">
           <svg class="icon-sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></svg>
           <svg class="icon-moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
@@ -171,6 +176,8 @@
         <!-- Dashboard -->
         <section class="view active" id="view-dashboard">
           <div id="dashWelcome"></div>
+          <div id="dashDaily"></div>
+          <div id="dashLevel"></div>
           <div class="topic-slot"></div>
           <div id="dashStats" class="stats-grid"></div>
 
@@ -250,6 +257,12 @@
           </div>
           <div class="quiz-layout">
             <div class="quiz-main card">
+              <div id="quizMascot" class="mascot-row" aria-live="polite"></div>
+              <div class="lifeline-row" role="group" aria-label="Lifelines">
+                <button type="button" id="btnFifty" class="btn btn-secondary lifeline-btn">✂️ 50:50 <small>1 per quiz</small></button>
+                <button type="button" id="btnHint" class="btn btn-secondary lifeline-btn">💡 Hint <small>1 per quiz</small></button>
+              </div>
+              <div id="quizHint" class="hint-box" hidden></div>
               <div id="quizQNum" class="quiz-qnum"></div>
               <h3 id="quizQuestion"></h3>
               <div id="quizOptions" class="options"></div>
@@ -344,6 +357,11 @@
               <details class="faq-item">
                 <summary>What is a quiz on any topic?</summary>
                 <p>On the Dashboard and Explore pages there is a special box: type anything you like — Animals, Addition, Cricket, Plants, Pakistan — pick how hard it should be, and Quiz App builds a 10-question quiz on that topic for you right away. It is a great way to practise exactly what you are learning in class.</p>
+              </details>
+
+              <details class="faq-item">
+                <summary>What is the Daily Challenge and lifelines?</summary>
+                <p>Every day there is a new <strong>Aaj ka Challenge</strong> on the Dashboard — the same 10 questions for everyone that day. Finish it to earn <strong>+100 bonus XP</strong> and grow your daily streak. In any quiz you also get two lifelines, once per quiz: <strong>50:50</strong> removes two wrong options, and <strong>Hint</strong> gives you a helpful clue. Harder questions and faster correct answers earn extra XP, and you can download a certificate from your results!</p>
               </details>
 
               <details class="faq-item">
