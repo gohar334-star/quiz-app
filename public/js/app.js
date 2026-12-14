@@ -49,6 +49,8 @@
     bookmarks: store.get('eduquiz_bookmarks', []),
     categories: [], catalog: [], flashcards: [], notes: [],
     currentQuiz: null, lastResult: null,
+    daily: store.get('eduquiz_daily', { lastDate: '', streak: 0, completions: {} }),
+    soundOn: store.getRaw('eduquiz_sound', '1') !== '0',
     explore: { query: '', subject: 'all', difficulty: 'mixed', listView: false },
     learnTab: 'flashcards', lbTab: 'weekly'
   };
@@ -65,6 +67,228 @@
   const saveProfile = () => store.set('eduquiz_profile', state.profile);
   const savePrefs = () => store.set('eduquiz_prefs', state.prefs);
   const saveNotifications = () => store.set('eduquiz_notifications', state.notifications);
+
+  /* ================= kamal features: sound, confetti, mascot, levels, daily ================= */
+  const saveDaily = () => store.set('eduquiz_daily', state.daily);
+  const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+  /* --- sound effects (WebAudio, no audio files) --- */
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!state.soundOn) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, startIn, dur, type, vol) {
+    const ctx = ensureAudio(); if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + startIn;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
+    } catch (e) { /* sound is best-effort */ }
+  }
+  const sfx = {
+    click() { tone(620, 0, 0.07, 'triangle', 0.03); },
+    correct() { tone(784, 0, 0.14, 'sine', 0.09); tone(1047, 0.11, 0.22, 'sine', 0.09); },
+    wrong() { tone(196, 0, 0.28, 'sawtooth', 0.045); tone(147, 0.05, 0.3, 'sawtooth', 0.04); },
+    timeout() { tone(440, 0, 0.16, 'triangle', 0.06); tone(330, 0.15, 0.24, 'triangle', 0.06); },
+    lifeline() { tone(523, 0, 0.12, 'triangle', 0.07); tone(659, 0.1, 0.12, 'triangle', 0.07); tone(784, 0.2, 0.2, 'triangle', 0.07); },
+    fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, 0.32, 'triangle', 0.09)); tone(1319, 0.58, 0.5, 'sine', 0.08); },
+    levelUp() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.1, 0.3, 'sine', 0.085)); }
+  };
+  function setSound(on) {
+    state.soundOn = !!on;
+    store.setRaw('eduquiz_sound', on ? '1' : '0');
+    const btn = $('#btnSound');
+    if (btn) { btn.classList.toggle('sound-off', !on); btn.setAttribute('aria-pressed', String(on)); }
+    if (on) sfx.click();
+  }
+
+  /* --- confetti (lightweight canvas, brand colors) --- */
+  function confettiBurst(big) {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = document.createElement('canvas');
+      canvas.className = 'confetti-canvas'; canvas.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+      const colors = ['#4965F5', '#7856DC', '#19C997', '#FFB547', '#F05252'];
+      const parts = Array.from({ length: big ? 170 : 110 }, () => ({
+        x: Math.random() * W, y: -30 - Math.random() * H * 0.35,
+        w: 6 + Math.random() * 7, h: 8 + Math.random() * 9,
+        vy: 2.4 + Math.random() * 3.4, vx: -1.6 + Math.random() * 3.2,
+        rot: Math.random() * Math.PI, vr: -0.14 + Math.random() * 0.28,
+        color: colors[Math.floor(Math.random() * colors.length)], circle: Math.random() < 0.35
+      }));
+      const started = performance.now();
+      (function frame(now) {
+        const elapsed = now - started;
+        ctx.clearRect(0, 0, W, H);
+        parts.forEach(pt => {
+          pt.y += pt.vy; pt.x += pt.vx + Math.sin((elapsed / 320) + pt.rot) * 0.7; pt.rot += pt.vr;
+          ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(pt.rot);
+          ctx.globalAlpha = elapsed > 2100 ? Math.max(0, 1 - (elapsed - 2100) / 700) : 1;
+          ctx.fillStyle = pt.color;
+          if (pt.circle) { ctx.beginPath(); ctx.arc(0, 0, pt.w / 2, 0, Math.PI * 2); ctx.fill(); }
+          else ctx.fillRect(-pt.w / 2, -pt.h / 2, pt.w, pt.h);
+          ctx.restore();
+        });
+        if (elapsed < 2900) requestAnimationFrame(frame); else canvas.remove();
+      })(started);
+    } catch (e) { /* celebration is best-effort */ }
+  }
+
+  /* --- mascot (inline SVG owl, no external image) --- */
+  function mascotSvg(mood) {
+    const eyes = mood === 'happy' || mood === 'celebrate'
+      ? '<path d="M28 42q5-6 10 0M62 42q5-6 10 0" stroke="#18213B" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      : mood === 'sad'
+        ? '<circle cx="33" cy="44" r="4" fill="#18213B"/><circle cx="67" cy="44" r="4" fill="#18213B"/><path d="M26 34l12 4M74 34l-12 4" stroke="#18213B" stroke-width="3.4" stroke-linecap="round"/>'
+        : '<circle cx="33" cy="43" r="5" fill="#18213B"/><circle cx="67" cy="43" r="5" fill="#18213B"/><circle cx="35" cy="41" r="1.7" fill="#fff"/><circle cx="69" cy="41" r="1.7" fill="#fff"/>';
+    const beak = mood === 'celebrate'
+      ? '<path d="M42 54h16l-8 11z" fill="#FFB547"/>'
+      : '<path d="M43 53h14l-7 8z" fill="#FFB547"/>';
+    const wings = mood === 'celebrate'
+      ? '<path d="M14 58Q2 44 8 30q12 8 14 22zM86 58q12-14 6-28-12 8-14 22z" fill="#7856DC"/>'
+      : '<path d="M15 56q-8 16 4 26 6-12 4-26zM85 56q8 16-4 26-6-12-4-26z" fill="#7856DC"/>';
+    const hat = '<path d="M50 4 88 20 50 34 12 20z" fill="#18213B"/><path d="M34 27v13q16 9 32 0V27L50 34z" fill="#2b3757"/><path d="M88 20v16" stroke="#FFB547" stroke-width="4" stroke-linecap="round"/><circle cx="88" cy="40" r="5" fill="#FFB547"/>';
+    return '<svg class="mascot-svg mascot-' + mood + '" viewBox="0 0 100 100" role="img" aria-label="Quiz App mascot" focusable="false">' +
+      wings + '<ellipse cx="50" cy="58" rx="36" ry="38" fill="#4965F5"/>' +
+      '<ellipse cx="50" cy="70" rx="22" ry="23" fill="#EEF1FF"/>' +
+      '<circle cx="33" cy="43" r="13" fill="#fff"/><circle cx="67" cy="43" r="13" fill="#fff"/>' +
+      eyes + beak +
+      '<circle cx="24" cy="56" r="5" fill="#FFB547" opacity=".65"/><circle cx="76" cy="56" r="5" fill="#FFB547" opacity=".65"/>' +
+      '<path d="M38 94h9M53 94h9" stroke="#FFB547" stroke-width="5" stroke-linecap="round"/>' + hat + '</svg>';
+  }
+  const MASCOT_LINES = {
+    en: {
+      idle: ['You can do it!', 'Think calmly, champ.', 'One question at a time.', 'I believe in you!'],
+      correct: ['Shabash! Correct!', 'Kamal kar diya!', 'Yes! That is right!', 'Superb!'],
+      wrong: ['Koi baat nahi, agla sawal!', 'No worries — learn and move on.', 'Almost! Keep going.'],
+      timeout: ['Time up — next one is yours!', 'Koi baat nahi, agla sawal!'],
+      celebrate: ['Kamal kar diya! 🎉', 'You are a star! ⭐'],
+      daily: ['Aaj ka challenge ready hai!', 'Daily Challenge — let us go!']
+    },
+    ur: {
+      idle: ['Tum kar sakte ho!', 'Sukoon se socho, champ.', 'Ek ek sawal, aaram se.', 'Mujhe tum par yaqeen hai!'],
+      correct: ['Shabash! Bilkul sahi!', 'Kamal kar diya!', 'Wah! Sahi jawab!', 'Zabardast!'],
+      wrong: ['Koi baat nahi, agla sawal!', 'Pareshan na ho, seekho aur aage barho.', 'Qareeb thay! Lage raho.'],
+      timeout: ['Waqt khatam — agla tumhara hai!', 'Koi baat nahi, agla sawal!'],
+      celebrate: ['Kamal kar diya! 🎉', 'Tum sitare ho! ⭐'],
+      daily: ['Aaj ka challenge ready hai!', 'Daily Challenge — chalo shuru karen!']
+    }
+  };
+  function mascotLine(kind, seed) {
+    const lines = (MASCOT_LINES[lang] || MASCOT_LINES.en)[kind] || MASCOT_LINES.en.idle;
+    return lines[Math.abs(seed || 0) % lines.length];
+  }
+  function mascotHtml(mood, line) {
+    return '<div class="mascot-wrap">' + mascotSvg(mood) +
+      '<div class="mascot-bubble">' + esc(line) + '</div></div>';
+  }
+
+  /* --- XP levels --- */
+  const LEVELS = [
+    { xp: 0, title: 'Beginner', icon: '🌱' },
+    { xp: 300, title: 'Quiz Explorer', icon: '🧭' },
+    { xp: 800, title: 'Rising Star', icon: '⭐' },
+    { xp: 1500, title: 'Quiz Star', icon: '🌟' },
+    { xp: 2500, title: 'Quiz Champion', icon: '🏆' },
+    { xp: 4000, title: 'Quiz Master', icon: '👑' },
+    { xp: 6000, title: 'Legend', icon: '💎' }
+  ];
+  function levelFor(xp) {
+    let idx = 0;
+    LEVELS.forEach((l, i) => { if (xp >= l.xp) idx = i; });
+    const cur = LEVELS[idx], next = LEVELS[idx + 1] || null;
+    const pct = next ? clamp(Math.round(((xp - cur.xp) / (next.xp - cur.xp)) * 100), 0, 100) : 100;
+    return { level: idx + 1, title: cur.title, icon: cur.icon, next, pct, toNext: next ? next.xp - xp : 0 };
+  }
+
+  /* --- daily challenge (date-seeded, same 10 questions for everyone) --- */
+  function seededRandom(seedStr) {
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let a = h >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function seededShuffle(arr, rand) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
+    return a;
+  }
+  let dailyBankPromise = null;
+  function loadDailyBank() {
+    if (window.QUIZ_DAILY_BANK) return Promise.resolve(window.QUIZ_DAILY_BANK);
+    if (!dailyBankPromise) {
+      dailyBankPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'js/daily-bank.js';
+        sc.onload = () => window.QUIZ_DAILY_BANK ? resolve(window.QUIZ_DAILY_BANK) : reject(new Error('Daily bank missing'));
+        sc.onerror = () => reject(new Error('Could not load Daily Challenge'));
+        document.head.appendChild(sc);
+      });
+    }
+    return dailyBankPromise;
+  }
+  function dailyQuestions(bank, dateKey) {
+    const rand = seededRandom('quizapp-daily-' + dateKey);
+    const cats = ['cs', 'math', 'science', 'history'];
+    const byCat = {};
+    cats.forEach(c => { byCat[c] = seededShuffle(bank.filter(r => r[1] === c), rand); });
+    // 3/3/2/2 split, the two "extra" categories rotate deterministically by date
+    const order = seededShuffle(cats, rand);
+    const counts = {}; order.forEach((c, i) => { counts[c] = i < 2 ? 3 : 2; });
+    let picked = [];
+    cats.forEach(c => { picked = picked.concat(byCat[c].slice(0, counts[c])); });
+    picked = seededShuffle(picked, rand).slice(0, 10);
+    return picked.map(r => ({
+      id: r[0], categoryId: r[1], chapterId: r[2], difficulty: r[3], question: r[4],
+      options: seededShuffle(r[5], rand)
+    }));
+  }
+  async function startDailyChallenge() {
+    const key = todayKey();
+    navigate('quiz');
+    $('#quizTitle').textContent = '🌟 Aaj ka Challenge';
+    $('#quizQuestion').innerHTML = '<span class="spinner"></span> Aaj ka challenge load ho raha hai…';
+    $('#quizOptions').innerHTML = skeletonCards(2);
+    $('#quizFeedback').hidden = true;
+    $('#quizNavigator').innerHTML = '';
+    try {
+      const bank = await loadDailyBank();
+      const questions = dailyQuestions(bank, key);
+      state.currentQuiz = {
+        meta: { quizId: 'daily-' + key, title: '🌟 Aaj ka Challenge — ' + key, subjectId: 'general-knowledge', subjectName: 'Daily Challenge', icon: '🌟', daily: true, dateKey: key },
+        source: { type: 'daily' }, questions, index: 0, finished: false,
+        answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, marked: false, timedOut: false, eliminated: [], hintShown: false, secondsLeftAtLock: 0 })),
+        lifelines: { fifty: false, hint: false },
+        startedAt: Date.now(), secondsLeft: QUESTION_SECONDS
+      };
+      sfx.lifeline();
+      renderQuestion();
+    } catch (err) {
+      $('#quizQuestion').textContent = 'Daily Challenge load nahi ho saka.';
+      $('#quizOptions').innerHTML = emptyState('⚠️', 'Could not load challenge', err.message,
+        '<button class="btn btn-primary" id="btnDailyErrBack">Back to Dashboard</button>');
+      const b = $('#btnDailyErrBack'); if (b) b.onclick = () => { state.currentQuiz = null; navigate('dashboard'); };
+    }
+  }
+
 
   const SUBJECTS = [
     { id:'mathematics', name:'Mathematics', icon:'📐', color:'#4965F5', categoryId:'math', desc:'Algebra, calculus, geometry and problem solving.' },
@@ -180,8 +404,9 @@
     const name = state.profile && state.profile.name ? state.profile.name : 'Guest';
     $('#topName').textContent = name;
     $('#topAvatar').textContent = name.trim().charAt(0).toUpperCase() || 'G';
-    $('#sideStreak').innerHTML = '🔥 <strong>' + state.streak + '</strong> day streak';
-    $('#sideXp').innerHTML = '⭐ <strong>' + state.xp.toLocaleString() + '</strong> XP';
+    $('#sideStreak').innerHTML = '<span class="flame">🔥</span> <strong>' + state.streak + '</strong> day streak';
+    const lv = levelFor(state.xp);
+    $('#sideXp').innerHTML = lv.icon + ' <strong>Level ' + lv.level + '</strong> ' + esc(lv.title) + ' · ⭐ ' + state.xp.toLocaleString() + ' XP';
     const unread = (state.notifications || []).filter(n => !n.read).length;
     const badge = $('#notifBadge');
     badge.hidden = unread === 0;
@@ -301,16 +526,52 @@
     });
   }
 
+  /* ---------------- dashboard: daily challenge + level ---------------- */
+  function renderDailyCard() {
+    const el = $('#dashDaily'); if (!el) return;
+    const key = todayKey();
+    const done = state.daily.completions && state.daily.completions[key];
+    const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    el.innerHTML = '<div class="card daily-card">' +
+      '<div class="daily-main"><div class="daily-badge">🌟 DAILY CHALLENGE</div>' +
+      '<h3>Aaj ka Challenge</h3>' +
+      '<p class="muted">' + esc(dateLabel) + ' · 10 sawal, sab ke liye wohi · +100 bonus XP pehli dafa complete karne par</p>' +
+      '<div class="daily-meta"><span class="daily-streak"><span class="flame">🔥</span> ' + (state.daily.streak || 0) + ' din ka daily streak</span>' +
+      (done ? '<span class="badge badge-easy">✅ Aaj complete — ' + done.percentage + '% (' + done.score + '/' + done.total + ')</span>' : '<span class="badge badge-medium">⏳ Aaj baaki hai</span>') +
+      '</div></div>' +
+      '<button type="button" class="btn ' + (done ? 'btn-secondary' : 'btn-accent') + ' btn-lg daily-btn" id="btnDailyChallenge">' +
+      (done ? '🔁 Dobara khelo (practice)' : '🚀 Challenge shuru karo') + '</button></div>';
+    const b = $('#btnDailyChallenge');
+    if (b) b.onclick = () => startDailyChallenge();
+  }
+  function renderLevelCard() {
+    const el = $('#dashLevel'); if (!el) return;
+    const lv = levelFor(state.xp);
+    el.innerHTML = '<div class="card level-card">' +
+      '<div class="level-head"><span class="level-icon">' + lv.icon + '</span><div>' +
+      '<strong>Level ' + lv.level + ' — ' + esc(lv.title) + '</strong>' +
+      '<small class="muted">' + state.xp.toLocaleString() + ' XP' +
+      (lv.next ? ' · agle level (' + esc(lv.next.title) + ') ke liye ' + lv.toNext.toLocaleString() + ' XP aur' : ' · sab se ooncha level! 💎') +
+      '</small></div><span class="level-flame"><span class="flame">🔥</span> ' + state.streak + '</span></div>' +
+      '<div class="progress level-progress"><div class="progress-fill" id="levelBarFill" style="width:0%"></div></div></div>';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const fill = $('#levelBarFill'); if (fill) fill.style.width = lv.pct + '%';
+    }));
+  }
+
   /* ---------------- dashboard ---------------- */
   function renderDashboard() {
     const name = state.profile && state.profile.name ? state.profile.name : 'Student';
     const s = stats();
-    $('#dashWelcome').innerHTML = '<div class="card featured-card welcome-card"><div><h2>Assalam-o-Alaikum, ' + esc(name) + ' 👋</h2>' +
-      '<p>' + (state.taken ? 'You have completed ' + state.taken + ' quizzes. Keep the streak going!' : 'Ready for your first quiz? Pick a subject or type any topic below.') + '</p></div>' +
+    $('#dashWelcome').innerHTML = '<div class="card featured-card welcome-card"><div class="welcome-main"><h2>Assalam-o-Alaikum, ' + esc(name) + ' 👋</h2>' +
+      '<p>' + (state.taken ? 'You have completed ' + state.taken + ' quizzes. Keep the streak going!' : 'Ready for your first quiz? Pick a subject or type any topic below.') + '</p>' +
+      mascotHtml('idle', mascotLine('daily', hashCode(todayKey()))) + '</div>' +
       '<div class="welcome-xp"><span>' + state.xp.toLocaleString() + '</span><small>total XP</small></div></div>';
+    renderDailyCard();
+    renderLevelCard();
     renderTopicSlots();
     $('#dashStats').innerHTML = [
-      ['🔥', state.streak, 'Day streak'], ['✅', s.completed, 'Quizzes completed'],
+      ['<span class="flame">🔥</span>', state.streak, 'Day streak'], ['✅', s.completed, 'Quizzes completed'],
       ['🎯', s.avg + '%', 'Average score'], ['🎯', s.accuracy + '%', 'Overall accuracy']
     ].map(([icon, val, label]) => '<div class="card stat-card"><span class="stat-icon">' + icon + '</span><div><strong>' + val + '</strong><small>' + label + '</small></div></div>').join('');
 
@@ -466,7 +727,8 @@
       }
       state.currentQuiz = {
         meta, source, questions, index: 0, finished: false,
-        answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, marked: false, timedOut: false })),
+        answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, marked: false, timedOut: false, eliminated: [], hintShown: false, secondsLeftAtLock: 0 })),
+        lifelines: { fifty: false, hint: false },
         startedAt: Date.now(), secondsLeft: QUESTION_SECONDS
       };
       if (res.matchedAs && String(res.matchedAs).startsWith('mixed')) toast('No exact topic match — here is a general quiz instead.');
@@ -496,16 +758,38 @@
     $('#quizQuestion').textContent = q.question;
     $('#quizProgressBar').style.width = ((i) / quiz.questions.length * 100) + '%';
     $('#quizSaveStatus').textContent = 'Auto-saved ✓';
+    const mood = a.locked ? (a.timedOut ? 'sad' : a.correct ? 'happy' : 'sad') : 'idle';
+    const lineKind = a.locked ? (a.timedOut ? 'timeout' : a.correct ? 'correct' : 'wrong') : 'idle';
+    const mascotEl = $('#quizMascot');
+    if (mascotEl) mascotEl.innerHTML = mascotHtml(mood, mascotLine(lineKind, i + (a.correct ? 1 : 0)));
+    const fiftyBtn = $('#btnFifty'), hintBtn = $('#btnHint'), hintBox = $('#quizHint');
+    if (fiftyBtn) {
+      fiftyBtn.disabled = a.locked || quiz.lifelines.fifty;
+      fiftyBtn.innerHTML = quiz.lifelines.fifty ? '✂️ 50:50 <small>use ho gaya</small>' : '✂️ 50:50 <small>1 per quiz</small>';
+      fiftyBtn.classList.toggle('lifeline-used', quiz.lifelines.fifty);
+    }
+    if (hintBtn) {
+      hintBtn.disabled = a.locked || quiz.lifelines.hint;
+      hintBtn.innerHTML = quiz.lifelines.hint ? '💡 Hint <small>use ho gaya</small>' : '💡 Hint <small>1 per quiz</small>';
+      hintBtn.classList.toggle('lifeline-used', quiz.lifelines.hint);
+    }
+    if (hintBox) {
+      if (a.hintShown && a.hintText) { hintBox.hidden = false; hintBox.textContent = '💡 ' + a.hintText; }
+      else hintBox.hidden = true;
+    }
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
     $('#quizOptions').innerHTML = q.options.map((opt, oi) => {
       let cls = 'option-card';
+      const eliminated = (a.eliminated || []).includes(oi);
+      if (eliminated) cls += ' eliminated';
       if (a.locked) {
         cls += ' disabled';
         if (opt === a.correctOptionText) cls += ' correct';
         else if (oi === a.selectedIndex) cls += ' wrong';
       } else if (oi === a.selectedIndex) cls += ' selected';
-      return '<button type="button" class="' + cls + '" data-option="' + oi + '" ' + (a.locked ? 'disabled' : '') + '>' +
-        '<span class="option-letter">' + letters[oi] + '</span><span>' + esc(opt) + '</span></button>';
+      return '<button type="button" class="' + cls + '" data-option="' + oi + '" ' + ((a.locked || eliminated) ? 'disabled' : '') + '>' +
+        '<span class="option-letter">' + letters[oi] + '</span><span>' + esc(opt) + '</span>' +
+        (eliminated ? '<span class="eliminated-tag">✂️ hata diya</span>' : '') + '</button>';
     }).join('');
     $$('#quizOptions .option-card').forEach(btn => btn.onclick = () => selectOption(parseInt(btn.dataset.option, 10)));
     const fb = $('#quizFeedback');
@@ -561,6 +845,7 @@
     a.selectedIndex = selectedIndex;
     a.selectedOptionText = selectedIndex == null ? null : q.options[selectedIndex];
     a.timedOut = !!timedOut;
+    a.secondsLeftAtLock = Math.max(0, quiz.secondsLeft || 0);
     a.locked = true;
     stopTimer();
     try {
@@ -571,9 +856,54 @@
         a.explanation = res.explanation;
       }
     } catch (e) { /* feedback is best-effort; submit still scores */ }
+    if (timedOut) sfx.timeout(); else if (a.correct) sfx.correct(); else sfx.wrong();
     renderQuestion();
   }
-  function selectOption(oi) { lockAnswer(oi, false); }
+  async function useFiftyFifty() {
+    const quiz = state.currentQuiz; if (!quiz || quiz.lifelines.fifty) return;
+    const q = quiz.questions[quiz.index], a = quiz.answers[quiz.index];
+    if (a.locked) return;
+    quiz.lifelines.fifty = true;
+    try {
+      // Server check reveals the correct text to the app only so two WRONG
+      // options can be removed; the UI never shows which one is correct.
+      const res = await QuizAPI.checkAnswer({ questionId: q.id, selectedOptionText: null });
+      const correctText = res && res.success ? res.correctOptionText : null;
+      const wrongIdx = q.options.map((opt, oi) => oi).filter(oi => q.options[oi] !== correctText);
+      const shuffled = wrongIdx.slice();
+      for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp; }
+      a.eliminated = shuffled.slice(0, Math.max(0, q.options.length - 2));
+      sfx.lifeline();
+      toast('✂️ 50:50 — do ghalat options hata diye!', 'success');
+    } catch (e) {
+      quiz.lifelines.fifty = false;
+      toast('50:50 abhi kaam nahi kar raha, dobara try karo.', 'error');
+    }
+    renderQuestion();
+  }
+  function useHint() {
+    const quiz = state.currentQuiz; if (!quiz || quiz.lifelines.hint) return;
+    const q = quiz.questions[quiz.index], a = quiz.answers[quiz.index];
+    if (a.locked) return;
+    quiz.lifelines.hint = true;
+    a.hintShown = true;
+    const cat = categoryById(q.categoryId);
+    const chapter = cat && (cat.chapters || []).find(ch => ch.id === q.chapterId);
+    const where = chapter ? chapter.name : (cat ? cat.name : 'General Knowledge');
+    const diffTip = q.difficulty === 'hard'
+      ? 'Ye mushkil sawal hai — har option ko sawal se mila kar dekho, jo bilkul alag lage use pehle hatao.'
+      : q.difficulty === 'easy'
+        ? 'Ye asaan sawal hai — pehla khayal aksar sahi hota hai, zyada mat socho.'
+        : 'Sawal ke khaas lafz par ghaur karo, phir do options hata kar baaki do mein se chuno.';
+    a.hintText = 'Ye sawal "' + where + '" se hai. ' + diffTip;
+    sfx.lifeline();
+    renderQuestion();
+  }
+  function selectOption(oi) {
+    const quiz = state.currentQuiz;
+    if (quiz && (quiz.answers[quiz.index].eliminated || []).includes(oi)) return;
+    lockAnswer(oi, false);
+  }
   function onTimeout() {
     const quiz = state.currentQuiz; if (!quiz) return;
     lockAnswer(null, true).then(() => toast('Time up for that question ⏰'));
@@ -619,19 +949,47 @@
   }
   function finishQuiz(quiz, res, timeTaken) {
     const s = res.summary;
+    const levelBefore = levelFor(state.xp).level;
+    // Bonus XP: harder questions and faster correct answers earn more.
+    let bonusXP = 0;
+    quiz.questions.forEach((q, i) => {
+      const a = quiz.answers[i];
+      if (a.correct) {
+        bonusXP += q.difficulty === 'hard' ? 50 : q.difficulty === 'medium' ? 25 : 10;
+        bonusXP += Math.min(25, a.secondsLeftAtLock || 0);
+      }
+    });
+    let dailyBonus = 0, dailyFirstToday = false;
+    if (quiz.meta.daily) {
+      const key = quiz.meta.dateKey || todayKey();
+      if (!state.daily.completions) state.daily.completions = {};
+      dailyFirstToday = !state.daily.completions[key];
+      if (dailyFirstToday) {
+        dailyBonus = 100;
+        const y = new Date(); y.setDate(y.getDate() - 1);
+        const yKey = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0');
+        state.daily.streak = state.daily.lastDate === yKey ? (state.daily.streak || 0) + 1 : 1;
+        state.daily.lastDate = key;
+      }
+      state.daily.completions[key] = { score: s.correctCount, total: s.total, percentage: s.percentage, date: new Date().toISOString() };
+      saveDaily();
+    }
+    const earnedXP = (s.totalXP || 0) + bonusXP + dailyBonus;
     state.taken += 1;
     state.correctTotal += s.correctCount;
     state.questionsTotal += s.total;
-    state.xp += s.totalXP || 0;
+    state.xp += earnedXP;
     updateStreak();
+    const levelAfter = levelFor(state.xp);
     const record = {
       date: new Date().toISOString(), quizId: quiz.meta.quizId, title: quiz.meta.title,
       subjectId: quiz.meta.subjectId, subjectName: quiz.meta.subjectName, icon: quiz.meta.icon,
       score: s.correctCount, total: s.total, percentage: s.percentage, correct: s.correctCount,
-      timeTaken, xp: s.totalXP || 0
+      timeTaken, xp: earnedXP, daily: !!quiz.meta.daily
     };
     state.history.unshift(record);
-    state.lastResult = { quiz, res, timeTaken, record };
+    state.lastResult = { quiz, res, timeTaken, record, earnedXP, bonusXP, dailyBonus, dailyFirstToday,
+      levelUp: levelAfter.level > levelBefore ? levelAfter : null, celebrated: false };
     saveProgress();
     checkAchievements(record);
     state.currentQuiz = null;
@@ -649,22 +1007,47 @@
       return;
     }
     const { res, timeTaken, record } = state.lastResult;
+    const earnedXP = state.lastResult.earnedXP != null ? state.lastResult.earnedXP : (res.summary.totalXP || 0);
     const s = res.summary;
     const passed = s.percentage >= 60;
     const mins = Math.floor(timeTaken / 60), secs = timeTaken % 60;
     wrap.innerHTML =
-      '<div class="card results-hero"><div class="score-ring" style="--pct:' + s.percentage + '"><div><strong>' + s.percentage + '%</strong><small>' + esc(s.grade) + '</small></div></div>' +
+      '<div class="card results-hero">' + mascotHtml(s.percentage >= 70 ? 'celebrate' : s.percentage >= 40 ? 'happy' : 'idle',
+        mascotLine(s.percentage >= 70 ? 'celebrate' : 'idle', s.percentage)) +
+      '<div class="score-ring" style="--pct:' + s.percentage + '"><div><strong>' + s.percentage + '%</strong><small>' + esc(s.grade) + '</small></div></div>' +
       '<h2>' + (passed ? '🎉 ' : '💪 ') + esc(s.badge) + '</h2>' +
       '<p class="muted">' + esc(record.title) + ' · ' + (passed ? 'You passed!' : 'Keep practicing — you will get there.') + '</p>' +
       '<div class="stats-grid results-stats">' +
       [['✅', s.correctCount, 'Correct'], ['❌', s.incorrectCount, 'Incorrect'], ['⏭️', s.unattemptedCount, 'Unanswered'],
-       ['⏱️', mins + 'm ' + secs + 's', 'Time taken'], ['⭐', '+' + (s.totalXP || 0), 'XP earned'], ['🔥', state.streak, 'Day streak']]
+       ['⏱️', mins + 'm ' + secs + 's', 'Time taken'], ['⭐', '+' + earnedXP, 'XP earned' + (state.lastResult.bonusXP ? ' (bonus +' + state.lastResult.bonusXP + ')' : '')], ['<span class="flame">🔥</span>', state.streak, 'Day streak']]
         .map(([i, v, l]) => '<div class="stat-card"><span class="stat-icon">' + i + '</span><div><strong>' + v + '</strong><small>' + l + '</small></div></div>').join('') +
       '</div><p class="muted">' + feedbackLine(s.percentage) + '</p>' +
+      (state.lastResult.dailyBonus ? '<p class="daily-bonus">🌟 Daily Challenge bonus: +' + state.lastResult.dailyBonus + ' XP · 🔥 ' + state.daily.streak + ' din ka daily streak</p>' : '') +
       '<div class="results-actions"><button class="btn btn-secondary" id="btnReview">Review Answers</button>' +
       '<button class="btn btn-primary" id="btnRetry">Retry Quiz</button>' +
+      '<button class="btn btn-accent" id="btnCertificate">🏅 Certificate download karo</button>' +
       '<button class="btn btn-ghost" id="btnShare">Share Results</button>' +
       '<button class="btn btn-ghost" id="btnDash">Back to Dashboard</button></div></div>';
+    const certBtn = $('#btnCertificate');
+    if (certBtn) certBtn.onclick = () => downloadCertificate();
+    if (!state.lastResult.celebrated) {
+      state.lastResult.celebrated = true;
+      const isDaily = !!(state.lastResult.quiz && state.lastResult.quiz.meta && state.lastResult.quiz.meta.daily);
+      if (s.percentage >= 70 || isDaily) setTimeout(() => confettiBurst(s.percentage >= 90 || isDaily), 250);
+      if (s.percentage >= 60 || isDaily) setTimeout(() => sfx.fanfare(), 200);
+      if (state.lastResult.levelUp) {
+        const lv = state.lastResult.levelUp;
+        setTimeout(() => {
+          sfx.levelUp(); confettiBurst(true);
+          openModal('<div class="levelup-modal">' + mascotHtml('celebrate', mascotLine('celebrate', lv.level)) +
+            '<h3>🎉 Level Up!</h3><p class="muted">Tum ab <strong>Level ' + lv.level + ' — ' + esc(lv.title) + '</strong> ' + lv.icon + ' ho. Kamal kar diya!</p>' +
+            '<div class="modal-actions"><button class="btn btn-primary" id="modalLevelOk">Shabash! 🚀</button></div></div>');
+          const okBtn = $('#modalLevelOk');
+          if (okBtn) okBtn.onclick = () => closeModal();
+          pushNotification('achievement', 'Level ' + lv.level + ' — ' + lv.title + ' ' + lv.icon, 'Tum ne naya level hasil kar liya!');
+        }, 1100);
+      }
+    }
     $('#btnReview').onclick = () => { renderReview(); navigate('review'); };
     $('#btnRetry').onclick = () => record.quizId && quizById(record.quizId) ? startQuizById(record.quizId) : navigate('explore');
     $('#btnDash').onclick = () => navigate('dashboard');
@@ -675,6 +1058,55 @@
         else { await navigator.clipboard.writeText(text); toast('Result copied — paste it anywhere to share.', 'success'); }
       } catch (e) { /* user cancelled */ }
     };
+  }
+  function downloadCertificate() {
+    if (!state.lastResult) return;
+    try {
+      const { res, record } = state.lastResult;
+      const s = res.summary;
+      const name = (state.profile && state.profile.name) || 'Guest Student';
+      const lv = levelFor(state.xp);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 850;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 1200, 850);
+      grad.addColorStop(0, '#4965F5'); grad.addColorStop(0.55, '#7856DC'); grad.addColorStop(1, '#19C997');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1200, 850);
+      ctx.fillStyle = '#FFFFFF';
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(46, 46, 1108, 758, 36); ctx.fill(); }
+      else ctx.fillRect(46, 46, 1108, 758);
+      ctx.strokeStyle = '#FFB547'; ctx.lineWidth = 6;
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(74, 74, 1052, 702, 26); ctx.stroke(); }
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#4965F5'; ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('🏆 Quiz App', 600, 168);
+      ctx.fillStyle = '#7B8499'; ctx.font = '700 27px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('CERTIFICATE OF ACHIEVEMENT', 600, 222);
+      ctx.fillStyle = '#18213B'; ctx.font = '800 64px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(name, 600, 330, 980);
+      ctx.strokeStyle = '#FFB547'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(360, 362); ctx.lineTo(840, 362); ctx.stroke();
+      ctx.fillStyle = '#3c4666'; ctx.font = '600 31px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('ne kamal kar diya — "' + record.title + '" mein', 600, 430, 1000);
+      ctx.fillStyle = '#19C997'; ctx.font = '800 92px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(s.percentage + '%', 600, 545);
+      ctx.fillStyle = '#3c4666'; ctx.font = '700 29px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(s.correctCount + ' / ' + s.total + ' sahi jawab · Grade ' + s.grade + ' · Level ' + lv.level + ' ' + lv.title, 600, 612, 1000);
+      ctx.fillStyle = '#7B8499'; ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(new Date(record.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) + ' · Quiz App — Learn, play, grow', 600, 700, 1000);
+      // decorative stars
+      ctx.fillStyle = '#FFB547'; ctx.font = '40px sans-serif';
+      [[150, 160], [1050, 160], [150, 700], [1050, 700]].forEach(([x, y]) => ctx.fillText('★', x, y));
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'quiz-app-certificate-' + s.percentage + 'pct.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      sfx.fanfare();
+      toast('🏅 Certificate download ho gaya!', 'success');
+    } catch (e) {
+      toast('Certificate nahi ban saka — dobara try karo.', 'error');
+    }
   }
   function feedbackLine(p) {
     if (p >= 90) return 'Outstanding! You really know this topic.';
@@ -712,6 +1144,9 @@
     { id:'q-100', icon:'📚', name:'Century', desc:'Answer 100 questions', test: () => state.questionsTotal >= 100, progress: () => [Math.min(state.questionsTotal, 100), 100] },
     { id:'xp-1000', icon:'💎', name:'XP Collector', desc:'Earn 1,000 XP', test: () => state.xp >= 1000, progress: () => [Math.min(state.xp, 1000), 1000] },
     { id:'explorer', icon:'🧭', name:'Explorer', desc:'Try 3 different subjects', test: () => new Set(state.history.map(x => x.subjectId)).size >= 3, progress: () => [Math.min(new Set(state.history.map(x => x.subjectId)).size, 3), 3] },
+    { id:'daily-1', icon:'🌟', name:'Daily Hero', desc:'Complete a Daily Challenge', test: () => Object.keys(state.daily.completions || {}).length >= 1, progress: () => [Math.min(Object.keys(state.daily.completions || {}).length, 1), 1] },
+    { id:'daily-7', icon:'🔥', name:'Daily Streak 7', desc:'7-day Daily Challenge streak', test: () => (state.daily.streak || 0) >= 7, progress: () => [Math.min(state.daily.streak || 0, 7), 7] },
+    { id:'level-5', icon:'👑', name:'Quiz Champion Level', desc:'Reach Level 5', test: () => levelFor(state.xp).level >= 5, progress: () => [Math.min(levelFor(state.xp).level, 5), 5] },
     { id:'saver', icon:'🔖', name:'Smart Saver', desc:'Save 5 questions', test: () => state.bookmarks.length >= 5, progress: () => [Math.min(state.bookmarks.length, 5), 5] }
   ];
   function checkAchievements() {
@@ -883,7 +1318,8 @@
       '<option value="ur"' + (lang === 'ur' ? ' selected' : '') + '>اردو (Urdu)</option></select></label></div>' +
       '<div class="card"><h3>Notifications</h3>' +
       '<label class="setting-row"><span>App notifications</span><span class="switch"><input type="checkbox" id="setNotif"' + (state.prefs.notifications ? ' checked' : '') + '><span></span></span></label>' +
-      '<label class="setting-row"><span>Daily learning reminder</span><span class="switch"><input type="checkbox" id="setReminder"' + (state.prefs.reminders ? ' checked' : '') + '></label></div>' +
+      '<label class="setting-row"><span>Daily learning reminder</span><span class="switch"><input type="checkbox" id="setReminder"' + (state.prefs.reminders ? ' checked' : '') + '><span></span></span></label>' +
+      '<label class="setting-row"><span>Sound effects 🔊</span><span class="switch"><input type="checkbox" id="setSound"' + (state.soundOn ? ' checked' : '') + '><span></span></span></label></div>' +
       '<div class="card"><h3>Account (this device only)</h3>' + profileFormHtml('set') +
       '<div class="field"><label for="setPassword">Change password</label><input class="input" id="setPassword" type="password" placeholder="New password (stored only on this device)"></div>' +
       '<button class="btn btn-primary" id="btnSaveSettings">Save settings</button> ' +
@@ -891,6 +1327,7 @@
       '<div class="card danger-card"><h3>Reset progress</h3><p class="muted">Clear XP, streak, history and badges stored on this device.</p>' +
       '<button class="btn btn-danger" id="btnReset">Reset everything</button></div>';
     $('#setDark').onchange = e => setTheme(e.target.checked ? 'dark' : 'light');
+    const setSoundEl = $('#setSound'); if (setSoundEl) setSoundEl.onchange = e => setSound(e.target.checked);
     $('#setLang').onchange = e => { lang = e.target.value; store.setRaw('eduquiz_lang', lang); applyLanguage(); navigate('settings'); toast(lang === 'ur' ? 'زبان اردو ہو گئی' : 'Language set to English', 'success'); };
     $('#btnSaveSettings').onclick = () => {
       state.prefs.notifications = $('#setNotif').checked;
@@ -906,10 +1343,11 @@
     $('#btnLogout').onclick = logout;
     $('#btnReset').onclick = async () => {
       if (!await confirmDialog('Reset everything?', 'XP, streak, history and badges on this device will be cleared.', 'Reset')) return;
-      ['eduquiz_streak','eduquiz_xp','eduquiz_taken','eduquiz_correct','eduquiz_total_q','eduquiz_bookmarks','eduquiz_history','eduquiz_unlocked','eduquiz_last_day']
+      ['eduquiz_streak','eduquiz_xp','eduquiz_taken','eduquiz_correct','eduquiz_total_q','eduquiz_bookmarks','eduquiz_history','eduquiz_unlocked','eduquiz_last_day','eduquiz_daily']
         .forEach(k => localStorage.removeItem(k));
       state.streak = state.xp = state.taken = state.correctTotal = state.questionsTotal = 0;
       state.history = []; state.bookmarks = []; state.unlocked = [];
+      state.daily = { lastDate: '', streak: 0, completions: {} };
       updateChrome(); navigate('dashboard'); toast('Progress reset.');
     };
   }
@@ -1071,6 +1509,11 @@
       else document.body.classList.toggle('sidebar-collapsed');
     };
     $('#btnTheme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    const soundBtn = $('#btnSound');
+    if (soundBtn) { soundBtn.classList.toggle('sound-off', !state.soundOn); soundBtn.setAttribute('aria-pressed', String(state.soundOn));
+      soundBtn.onclick = () => { setSound(!state.soundOn); toast(state.soundOn ? '🔊 Sound on' : '🔇 Sound off'); }; }
+    document.addEventListener('pointerdown', () => ensureAudio(), { once: true });
+    document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.classList.contains('option-card') && b.id !== 'btnSound') sfx.click(); });
     $('#btnNotifications').onclick = e => {
       e.stopPropagation();
       const panel = $('#notifPanel');
@@ -1134,6 +1577,8 @@
       saveProgress(); renderQuestion();
     };
     $('#btnSubmitQuiz').onclick = submitQuizFlow;
+    const fiftyBtn = $('#btnFifty'); if (fiftyBtn) fiftyBtn.onclick = useFiftyFifty;
+    const hintBtn = $('#btnHint'); if (hintBtn) hintBtn.onclick = useHint;
     const helpBtn = $('#btnHelpContact');
     if (helpBtn) helpBtn.onclick = () => toast('Thanks! Ask Gohar / your teacher for help, or try the FAQ above.', 'success');
     document.addEventListener('keydown', e => {
@@ -1144,6 +1589,8 @@
         if (!a.locked) selectOption(n - 1);
       }
       if (e.key === 'Enter') quizNext();
+      if (e.key.toLowerCase() === 'f') useFiftyFifty();
+      if (e.key.toLowerCase() === 'h') useHint();
     });
 
     // data
