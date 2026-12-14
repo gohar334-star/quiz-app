@@ -960,20 +960,12 @@ body.sidebar-open .sidebar-scrim, body.sidebar-open .scrim { opacity: 1; pointer
   position: relative; display: inline-flex; align-items: center; justify-content: center; aspect-ratio: 1;
   min-height: 42px; font-size: var(--font-size-sm); font-weight: 800; font-variant-numeric: tabular-nums;
   color: var(--text-secondary); background: var(--surface-muted); border: 2px solid transparent;
-  border-radius: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--transition), color var(--transition), border-color var(--transition), transform var(--transition-fast), box-shadow var(--transition);
+  border-radius: 12px; cursor: default; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
-.navigator-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-tint); }
-.navigator-btn:active { transform: scale(0.94); }
 .navigator-btn.answered {
   background: var(--gradient-primary); color: #ffffff; border-color: transparent;
   box-shadow: var(--shadow-primary);
-}
-.navigator-btn.answered:hover { color: #ffffff; filter: brightness(1.06); }
-.navigator-btn.marked { border-color: var(--highlight); box-shadow: 0 0 0 2px var(--highlight-tint); }
-.navigator-btn.marked::after {
-  content: ""; position: absolute; top: 4px; inset-inline-end: 4px; width: 8px; height: 8px;
-  background: var(--highlight); border-radius: 50%;
 }
 .navigator-btn.current {
   border-color: var(--primary); color: var(--primary); background: var(--surface);
