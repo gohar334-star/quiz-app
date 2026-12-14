@@ -306,6 +306,8 @@
   }
   async function startDailyChallenge() {
     const key = todayKey();
+    stopTimer(); stopAutoAdvance();
+    const retryBtn = $('#btnRetryResult'); if (retryBtn) retryBtn.remove();
     navigate('quiz');
     $('#quizTitle').textContent = 'Daily Challenge';
     $('#quizQuestion').innerHTML = '<span class="spinner"></span> Loading the Daily Challenge…';
@@ -318,7 +320,7 @@
       state.currentQuiz = {
         meta: { quizId: 'daily-' + key, title: 'Daily Challenge — ' + key, subjectId: 'general-knowledge', subjectName: 'Daily Challenge', icon: 'star', daily: true, dateKey: key },
         source: { type: 'daily' }, questions, index: 0, finished: false,
-        answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, marked: false, timedOut: false, eliminated: [], hintShown: false, secondsLeftAtLock: 0 })),
+        answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, timedOut: false, eliminated: [], hintShown: false, secondsLeftAtLock: 0 })),
         lifelines: { fifty: false, hint: false },
         startedAt: Date.now(), secondsLeft: QUESTION_SECONDS
       };
@@ -424,7 +426,7 @@
   function navigate(view) {
     if (state.currentQuiz && view !== 'quiz' && !state.currentQuiz.finished) {
       confirmDialog('Leave this quiz?', 'Your answers in this quiz will be lost.', 'Leave quiz').then(ok => {
-        if (ok) { stopTimer(); state.currentQuiz = null; navigate(view); }
+        if (ok) { stopTimer(); stopAutoAdvance(); state.currentQuiz = null; navigate(view); }
       });
       return;
     }
@@ -724,7 +726,7 @@
       '<div><small>Attempts</small><strong>Unlimited</strong></div>' +
       '<div><small>Rating</small><strong> ' + q.rating + '</strong></div></div>' +
       '<h3>Instructions</h3><ul class="instructions"><li>Every quiz has 10 questions.</li><li>You get 35 seconds for each question — the timer moves you on when it ends.</li>' +
-      '<li>Tap an answer to check it instantly, then press Next.</li><li>Use Mark for Review and the question navigator to jump around.</li><li>Save any question with the Save button to revise it later.</li></ul>' +
+      '<li>Tap an answer to check it instantly — the next question appears by itself.</li><li>Your result shows automatically after the last question.</li><li>Save any question with the Save button to revise it later.</li></ul>' +
       '<button class="btn btn-primary btn-lg" id="btnStartFromDetails">' + t('start_quiz') + '</button></div>';
     navigate('quiz-details');
     $('#btnBackExplore').onclick = () => navigate('explore');
@@ -733,8 +735,11 @@
 
   /* ---------------- quiz engine ---------------- */
   const QUESTION_SECONDS = 35;
+  const FEEDBACK_MS = 1200; // green/red feedback stays this long, then auto-advance
   let timerId = null;
+  let autoAdvanceId = null;
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function stopAutoAdvance() { if (autoAdvanceId) { clearTimeout(autoAdvanceId); autoAdvanceId = null; } }
 
   async function fetchQuestionsFor(source) {
     if (source.type === 'topic') {
@@ -752,6 +757,8 @@
   }
 
   async function startQuiz(meta, source) {
+    stopTimer(); stopAutoAdvance();
+    const retryBtn = $('#btnRetryResult'); if (retryBtn) retryBtn.remove();
     navigate('quiz');
     $('#quizTitle').textContent = meta.title;
     $('#quizQuestion').innerHTML = '<span class="spinner"></span> Loading questions…';
@@ -770,7 +777,7 @@
       }
       state.currentQuiz = {
         meta, source, questions, index: 0, finished: false,
-        answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, marked: false, timedOut: false, eliminated: [], hintShown: false, secondsLeftAtLock: 0 })),
+        answers: questions.map(() => ({ selectedIndex: null, selectedOptionText: null, locked: false, correct: null, correctOptionText: null, explanation: null, timedOut: false, eliminated: [], hintShown: false, secondsLeftAtLock: 0 })),
         lifelines: { fifty: false, hint: false },
         startedAt: Date.now(), secondsLeft: QUESTION_SECONDS
       };
@@ -797,7 +804,7 @@
     const i = quiz.index, q = quiz.questions[i], a = quiz.answers[i];
     $('#quizTitle').textContent = quiz.meta.title;
     $('#quizQNum').textContent = 'Question ' + (i + 1) + ' of ' + quiz.questions.length +
-      ' · ' + (q.difficulty || 'medium') + (a.marked ? ' · marked' : '');
+      ' · ' + (q.difficulty || 'medium');
     $('#quizQuestion').textContent = q.question;
     $('#quizProgressBar').style.width = ((i) / quiz.questions.length * 100) + '%';
     $('#quizSaveStatus').textContent = 'Auto-saved ';
@@ -843,25 +850,21 @@
         : (a.correct ? 'Correct! ' : 'Not quite. Correct answer: <strong>' + esc(a.correctOptionText || '') + '</strong> ') +
           esc(a.explanation || '');
     } else fb.hidden = true;
-    $('#btnPrev').disabled = i === 0;
-    $('#btnNext').textContent = i === quiz.questions.length - 1 ? 'Finish' : 'Next';
-    $('#btnMark').textContent = a.marked ? 'Marked' : 'Mark for Review';
     const saved = state.bookmarks.some(b => b.id === q.id);
     $('#btnBookmarkQ').textContent = saved ? 'Saved' : 'Save';
     renderNavigator();
     startTimer();
   }
   function renderNavigator() {
+    // Status display only: the quiz moves forward by itself after each answer.
     const quiz = state.currentQuiz; if (!quiz) return;
     $('#quizNavigator').innerHTML = quiz.questions.map((q, i) => {
       const a = quiz.answers[i];
       let cls = 'navigator-btn';
       if (a.locked) cls += ' answered';
-      if (a.marked) cls += ' marked';
       if (i === quiz.index) cls += ' current';
-      return '<button type="button" class="' + cls + '" data-nav-q="' + i + '" aria-label="Question ' + (i + 1) + '">' + (i + 1) + '</button>';
+      return '<span class="' + cls + '" aria-label="Question ' + (i + 1) + (a.locked ? ', answered' : '') + '">' + (i + 1) + '</span>';
     }).join('');
-    $$('#quizNavigator .navigator-btn').forEach(b => b.onclick = () => { quiz.index = parseInt(b.dataset.navQ, 10); renderQuestion(); });
   }
   function startTimer() {
     stopTimer();
@@ -882,7 +885,7 @@
     }, 1000);
   }
   async function lockAnswer(selectedIndex, timedOut) {
-    const quiz = state.currentQuiz; if (!quiz) return;
+    const quiz = state.currentQuiz; if (!quiz || quiz.finished) return;
     const i = quiz.index, q = quiz.questions[i], a = quiz.answers[i];
     if (a.locked) return;
     a.selectedIndex = selectedIndex;
@@ -891,6 +894,12 @@
     a.secondsLeftAtLock = Math.max(0, quiz.secondsLeft || 0);
     a.locked = true;
     stopTimer();
+    // Lock the UI at once so a second tap cannot change the answer
+    // while the correct/incorrect check is still loading.
+    $$('#quizOptions .option-card').forEach(b => { b.disabled = true; });
+    const fiftyBtn = $('#btnFifty'), hintBtn = $('#btnHint');
+    if (fiftyBtn) fiftyBtn.disabled = true;
+    if (hintBtn) hintBtn.disabled = true;
     try {
       const res = await QuizAPI.checkAnswer({ questionId: q.id, selectedOptionText: a.selectedOptionText });
       if (res.success) {
@@ -899,8 +908,23 @@
         a.explanation = res.explanation;
       }
     } catch (e) { /* feedback is best-effort; submit still scores */ }
+    if (state.currentQuiz !== quiz) return; // student left mid-check
     if (timedOut) sfx.timeout(); else if (a.correct) sfx.correct(); else sfx.wrong();
     renderQuestion();
+    scheduleAutoAdvance(quiz, i);
+  }
+  function scheduleAutoAdvance(quiz, answeredIndex) {
+    stopAutoAdvance();
+    autoAdvanceId = setTimeout(() => {
+      autoAdvanceId = null;
+      if (state.currentQuiz !== quiz || quiz.finished || quiz.index !== answeredIndex) return;
+      if (answeredIndex < quiz.questions.length - 1) {
+        quiz.index = answeredIndex + 1;
+        renderQuestion();
+      } else {
+        submitQuizFlow(); // last question done: result appears by itself
+      }
+    }, FEEDBACK_MS);
   }
   async function useFiftyFifty() {
     const quiz = state.currentQuiz; if (!quiz || quiz.lifelines.fifty) return;
@@ -915,7 +939,7 @@
       const wrongIdx = q.options.map((opt, oi) => oi).filter(oi => q.options[oi] !== correctText);
       const shuffled = wrongIdx.slice();
       for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp; }
-      a.eliminated = shuffled.slice(0, Math.max(0, q.options.length - 2));
+      if (!a.locked) a.eliminated = shuffled.slice(0, Math.max(0, q.options.length - 2));
       sfx.lifeline();
       toast('50:50 — two wrong options removed!', 'success');
     } catch (e) {
@@ -944,28 +968,22 @@
   }
   function selectOption(oi) {
     const quiz = state.currentQuiz;
-    if (quiz && (quiz.answers[quiz.index].eliminated || []).includes(oi)) return;
+    if (!quiz || quiz.finished) return;
+    const a = quiz.answers[quiz.index];
+    if (a.locked || (a.eliminated || []).includes(oi)) return;
     lockAnswer(oi, false);
   }
   function onTimeout() {
-    const quiz = state.currentQuiz; if (!quiz) return;
-    lockAnswer(null, true).then(() => toast("Time's up for that question"));
-  }
-  function quizNext() {
-    const quiz = state.currentQuiz; if (!quiz) return;
-    if (quiz.index < quiz.questions.length - 1) { quiz.index++; renderQuestion(); }
-    else submitQuizFlow();
+    const quiz = state.currentQuiz; if (!quiz || quiz.finished) return;
+    if (quiz.answers[quiz.index].locked) return;
+    lockAnswer(null, true); // shows the correct answer, then auto-advances
   }
   async function submitQuizFlow() {
-    const quiz = state.currentQuiz; if (!quiz || quiz.finished) return;
-    const unanswered = quiz.answers.filter(a => !a.locked).length;
-    const marked = quiz.answers.filter(a => a.marked).length;
-    const ok = await confirmDialog('Submit quiz?',
-      unanswered ? 'You still have ' + unanswered + ' unanswered question(s)' + (marked ? ' and ' + marked + ' marked for review' : '') + '. Submit anyway?'
-                 : 'All questions answered. Ready to see your result?',
-      'Submit Quiz');
-    if (!ok) return;
-    stopTimer();
+    // Called automatically after the last question — no Submit button,
+    // no confirmation dialog. Only a failed request offers a retry.
+    const quiz = state.currentQuiz; if (!quiz || quiz.finished || quiz.submitting) return;
+    quiz.submitting = true;
+    stopTimer(); stopAutoAdvance();
     const userAnswers = quiz.questions.map((q, i) => ({
       questionId: q.id,
       selectedIndex: quiz.answers[i].selectedIndex,
@@ -976,7 +994,19 @@
     let res;
     try { res = await QuizAPI.submitQuiz({ userAnswers, negativeMarking: false }); }
     catch (e) { res = { success: false }; }
-    if (!res.success) { toast('Could not submit — check your connection and try again.', 'error'); return; }
+    if (!res.success) {
+      quiz.submitting = false;
+      toast('Could not load your result — check your connection and try again.', 'error');
+      const actions = $('.quiz-actions');
+      if (actions && !$('#btnRetryResult')) {
+        const retry = document.createElement('button');
+        retry.type = 'button'; retry.id = 'btnRetryResult';
+        retry.className = 'btn btn-primary'; retry.textContent = 'Try Again';
+        retry.onclick = () => { retry.disabled = true; submitQuizFlow(); };
+        actions.appendChild(retry);
+      }
+      return;
+    }
     quiz.finished = true;
     const timeTaken = Math.round((Date.now() - quiz.startedAt) / 1000);
     finishQuiz(quiz, res, timeTaken);
@@ -1058,7 +1088,7 @@
       '<div class="card results-hero">' + mascotHtml(s.percentage >= 70 ? 'celebrate' : s.percentage >= 40 ? 'happy' : 'idle',
         mascotLine(s.percentage >= 70 ? 'celebrate' : 'idle', s.percentage)) +
       '<div class="score-ring" style="--pct:' + s.percentage + '"><div><strong>' + s.percentage + '%</strong><small>' + esc(s.grade) + '</small></div></div>' +
-      '<h2>' + (passed ? ' ' : ' ') + esc(s.badge) + '</h2>' +
+      '<h2>' + esc(String(s.badge || '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').trim()) + '</h2>' +
       '<p class="muted">' + esc(record.title) + ' · ' + (passed ? 'You passed!' : 'Keep practising — you will get there.') + '</p>' +
       '<div class="stats-grid results-stats">' +
       [[ic('check'), s.correctCount, 'Correct'], [ic('x'), s.incorrectCount, 'Incorrect'], [ic('skip'), s.unattemptedCount, 'Unanswered'],
@@ -1608,12 +1638,6 @@
     if (bgl) bgl.onclick = () => { state.explore.listView = !state.explore.listView; renderExplore(); };
     $$('[data-learn-tab]').forEach(b => b.onclick = () => { state.learnTab = b.dataset.learnTab; renderLearning(); });
     $$('[data-lb-tab]').forEach(b => b.onclick = () => { state.lbTab = b.dataset.lbTab; renderLeaderboard(); });
-    $('#btnPrev').onclick = () => { const q = state.currentQuiz; if (q && q.index > 0) { q.index--; renderQuestion(); } };
-    $('#btnNext').onclick = quizNext;
-    $('#btnMark').onclick = () => {
-      const q = state.currentQuiz; if (!q) return;
-      const a = q.answers[q.index]; a.marked = !a.marked; renderQuestion();
-    };
     $('#btnBookmarkQ').onclick = () => {
       const q = state.currentQuiz; if (!q) return;
       const question = q.questions[q.index], a = q.answers[q.index];
@@ -1627,7 +1651,6 @@
       }
       saveProgress(); renderQuestion();
     };
-    $('#btnSubmitQuiz').onclick = submitQuizFlow;
     const fiftyBtn = $('#btnFifty'); if (fiftyBtn) fiftyBtn.onclick = useFiftyFifty;
     const hintBtn = $('#btnHint'); if (hintBtn) hintBtn.onclick = useHint;
     const helpBtn = $('#btnHelpContact');
@@ -1639,7 +1662,6 @@
         const a = state.currentQuiz.answers[state.currentQuiz.index];
         if (!a.locked) selectOption(n - 1);
       }
-      if (e.key === 'Enter') quizNext();
       if (e.key.toLowerCase() === 'f') useFiftyFifty();
       if (e.key.toLowerCase() === 'h') useHint();
     });
