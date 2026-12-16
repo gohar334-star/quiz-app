@@ -3,8 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz App</title>
-  <meta name="description" content="Quiz App — a friendly student quiz app for Class 1 to 10. Explore quizzes by subject, play a quiz on any topic, earn XP and achievements, and track your learning progress.">
+  <title>Brainy - Free Online Quiz for Class 1 to 10</title>
+  <meta name="description" content="Free online quizzes for school students of Class 1 to 10. Practice Math, Science, History and Computer Science, play a quiz on any topic, earn XP and track your progress.">
+  <meta name="keywords" content="brainy, quiz app, free online quiz, class 1 to 10 quiz, math quiz, science quiz, history quiz, computer science quiz, quiz for kids, school quiz">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#4965F5">
+  <!-- __SITE_ORIGIN__ is replaced by server.js with the real site address,
+       so canonical and share links stay correct on any domain. -->
+  <link rel="canonical" href="__SITE_ORIGIN__/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Brainy">
+  <meta property="og:title" content="Brainy - Free Online Quiz for Class 1 to 10">
+  <meta property="og:description" content="Free online quizzes for school students of Class 1 to 10. Practice Math, Science, History and Computer Science, earn XP and track your progress.">
+  <meta property="og:url" content="__SITE_ORIGIN__/">
+  <meta property="og:image" content="__SITE_ORIGIN__/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Brainy - Free online quizzes for Class 1 to 10">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Brainy - Free Online Quiz for Class 1 to 10">
+  <meta name="twitter:description" content="Free online quizzes for school students of Class 1 to 10. Practice Math, Science, History and Computer Science, earn XP and track your progress.">
+  <meta name="twitter:image" content="__SITE_ORIGIN__/og-image.png">
+  <meta name="twitter:image:alt" content="Brainy - Free online quizzes for Class 1 to 10">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Brainy",
+    "url": "__SITE_ORIGIN__/",
+    "image": "__SITE_ORIGIN__/og-image.png",
+    "description": "Free online quizzes for school students of Class 1 to 10 in Math, Science, History and Computer Science.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": ["en", "ur"],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "student"
+    }
+  }
+  </script>
   <script>
     // Apply the saved theme and language before the page paints (no flash).
     try {
@@ -27,7 +72,7 @@
 <body>
 
   <!-- ===================== Auth screen ===================== -->
-  <section id="view-auth" class="auth-screen" aria-label="Welcome to Quiz App">
+  <section id="view-auth" class="auth-screen" aria-label="Welcome to Brainy">
     <div class="auth-brand">
       <span class="logo-mark" aria-hidden="true">
         <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -40,7 +85,7 @@
         </svg>
       </span>
       <span class="auth-brand-text">
-        <span class="auth-brand-name">Quiz App</span>
+        <span class="auth-brand-name">Brainy</span>
         <span class="auth-brand-tagline">Learn, play, grow — quizzes for Class 1 to 10.</span>
       </span>
     </div>
@@ -65,7 +110,7 @@
             <path d="m37.5 7.8.8 1.7 1.9.3-1.4 1.3.4 1.9-1.7-.9-1.7.9.4-1.9-1.4-1.3 1.9-.3.8-1.7Z" fill="#FFFFFF"/>
           </svg>
         </span>
-        <span class="sidebar-logo-name">Quiz App</span>
+        <span class="sidebar-logo-name">Brainy</span>
       </div>
 
       <nav class="side-nav" aria-label="Main">
@@ -341,7 +386,7 @@
         <section class="view" id="view-help">
           <div class="help-wrap">
             <h2 class="section-title">Help &amp; Support</h2>
-            <p class="help-intro">New here? No problem — these short answers explain how Quiz App works. Parents, you are welcome too: everything is free, friendly, and made for Class 1 to 10 students.</p>
+            <p class="help-intro">New here? No problem — these short answers explain how Brainy works. Parents, you are welcome too: everything is free, friendly, and made for Class 1 to 10 students.</p>
 
             <div class="faq-list">
               <details class="faq-item">
@@ -351,7 +396,7 @@
 
               <details class="faq-item">
                 <summary>What is a quiz on any topic?</summary>
-                <p>On the Dashboard and Explore pages there is a special box: type anything you like — Animals, Addition, Cricket, Plants, Pakistan — pick how hard it should be, and Quiz App builds a 10-question quiz on that topic for you right away. It is a great way to practise exactly what you are learning in class.</p>
+                <p>On the Dashboard and Explore pages there is a special box: type anything you like — Animals, Addition, Cricket, Plants, Pakistan — pick how hard it should be, and Brainy builds a 10-question quiz on that topic for you right away. It is a great way to practise exactly what you are learning in class.</p>
               </details>
 
               <details class="faq-item">
@@ -366,11 +411,11 @@
 
               <details class="faq-item">
                 <summary>How do I turn on dark mode?</summary>
-                <p>Tap the sun/moon button at the top of the screen to switch between light and dark mode. Dark mode is easier on the eyes in the evening. Quiz App remembers your choice, so it will look the same next time you visit. You can also change it anytime in Settings.</p>
+                <p>Tap the sun/moon button at the top of the screen to switch between light and dark mode. Dark mode is easier on the eyes in the evening. Brainy remembers your choice, so it will look the same next time you visit. You can also change it anytime in Settings.</p>
               </details>
 
               <details class="faq-item">
-                <summary>Can I use Quiz App in Urdu?</summary>
+                <summary>Can I use Brainy in Urdu?</summary>
                 <p>Yes! Open Settings and choose Urdu as your language. Menus and headings will switch to Urdu and the layout will flip to read right-to-left, just like an Urdu book. You can switch back to English whenever you like — your progress is not affected.</p>
               </details>
 
@@ -382,7 +427,7 @@
 
             <div class="card support-card">
               <h3>Still need help?</h3>
-              <p>If something looks broken, or you have an idea to make Quiz App better, tell us. Students and parents are both welcome — we read every message.</p>
+              <p>If something looks broken, or you have an idea to make Brainy better, tell us. Students and parents are both welcome — we read every message.</p>
               <button type="button" id="btnHelpContact" class="btn btn-primary">Contact Support</button>
             </div>
           </div>
@@ -391,7 +436,7 @@
       </main>
 
       <footer class="app-footer">
-        <p>Quiz App — Learn, play, grow.</p>
+        <p>Brainy — Learn, play, grow.</p>
       </footer>
     </div>
 

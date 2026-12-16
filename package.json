@@ -1,7 +1,7 @@
 {
   "name": "quiz-app",
   "version": "1.0.0",
-  "description": "A student-friendly full-stack Quiz Application using Node.js, Express, and Vanilla JavaScript — 100% API-free, no API keys needed",
+  "description": "Brainy — a student-friendly full-stack quiz application using Node.js, Express, and Vanilla JavaScript — 100% API-free, no API keys needed",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
