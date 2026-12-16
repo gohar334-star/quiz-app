@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Brainy - Free Online Quiz for Class 1 to 10</title>
-  <meta name="description" content="Free online quizzes for school students of Class 1 to 10. Practice Math, Science, History and Computer Science, play a quiz on any topic, earn XP and track your progress.">
+  <meta name="description" content="Brainy is a free online quiz app for Class 1 to 10 students, with 1,026 questions in Math, Science, History and Computer Science. Every quiz has 10 questions, and no sign-in is needed.">
   <meta name="keywords" content="brainy, quiz app, free online quiz, class 1 to 10 quiz, math quiz, science quiz, history quiz, computer science quiz, quiz for kids, school quiz">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#4965F5">
@@ -30,24 +30,128 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Brainy",
-    "url": "__SITE_ORIGIN__/",
-    "image": "__SITE_ORIGIN__/og-image.png",
-    "description": "Free online quizzes for school students of Class 1 to 10 in Math, Science, History and Computer Science.",
-    "applicationCategory": "EducationalApplication",
-    "operatingSystem": "Any",
-    "browserRequirements": "Requires JavaScript",
-    "inLanguage": ["en", "ur"],
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "audience": {
-      "@type": "EducationalAudience",
-      "educationalRole": "student"
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "__SITE_ORIGIN__/#organization",
+        "name": "Brainy",
+        "url": "__SITE_ORIGIN__/",
+        "logo": "__SITE_ORIGIN__/favicon.svg",
+        "description": "Brainy makes free online quizzes for school students of Class 1 to 10."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "__SITE_ORIGIN__/#website",
+        "name": "Brainy",
+        "url": "__SITE_ORIGIN__/",
+        "publisher": { "@id": "__SITE_ORIGIN__/#organization" },
+        "inLanguage": ["en", "ur"]
+      },
+      {
+        "@type": ["WebApplication", "EducationalApplication"],
+        "@id": "__SITE_ORIGIN__/#app",
+        "name": "Brainy",
+        "url": "__SITE_ORIGIN__/",
+        "image": "__SITE_ORIGIN__/og-image.png",
+        "description": "Brainy is a free online quiz app for Class 1 to 10 students, with 1,026 questions in Math, Science, History and Computer Science. Every quiz has 10 questions with 35 seconds per question, and no sign-in is needed.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": ["en", "ur"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "audience": {
+          "@type": "EducationalAudience",
+          "educationalRole": "student"
+        },
+        "educationalLevel": "Class 1 to Class 10",
+        "teaches": ["Math", "Science", "History", "Computer Science"],
+        "featureList": [
+          "1,026 questions: Math 280, Science 277, History 249, Computer Science 220",
+          "10 questions in every quiz",
+          "35 seconds per question",
+          "Quiz on any topic with Easy, Medium and Hard levels",
+          "Daily Challenge with streaks and bonus XP",
+          "XP, levels, achievements and a downloadable certificate",
+          "No sign-in needed"
+        ],
+        "publisher": { "@id": "__SITE_ORIGIN__/#organization" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "__SITE_ORIGIN__/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Brainy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Brainy is a free online quiz app for school students of Class 1 to 10. It has 1,026 questions in Math, Science, History and Computer Science, and students can also play a quiz on any topic they type in."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which classes and subjects does Brainy cover?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Brainy is made for students of Class 1 to Class 10. It covers four subjects: Math (280 questions), Science (277 questions), History (249 questions) and Computer Science (220 questions)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Brainy free? Do I need to sign in?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, Brainy is completely free, and no sign-in is needed. The app opens straight to the Dashboard, and progress such as XP and streaks is saved on the student's own device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do quizzes work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every quiz has 10 questions, and you get 35 seconds for each question. Tap an answer and you will see straight away if it is correct. The next question then appears by itself, and your result shows automatically after the last question, with your score, the correct answers and XP earned."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is a quiz on any topic?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On the Dashboard and Explore pages there is a special box: type anything you like, such as Animals, Addition, Cricket, Plants or Pakistan, pick how hard it should be, and Brainy builds a 10-question quiz on that topic right away."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the Daily Challenge and lifelines?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every day there is a new Daily Challenge on the Dashboard: the same 10 questions for everyone that day. Finishing it earns +100 bonus XP and grows the daily streak. In any quiz there are also two lifelines, once per quiz: 50:50 removes two wrong options, and Hint gives a helpful clue."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where is my progress saved?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Profile, scores, XP, streak and saved questions are saved on the student's own device, in the browser. There is no server account, so progress stays private, but clearing browser data or switching devices starts fresh."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use Brainy in Urdu?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. In Settings, Urdu can be chosen as the language. Menus and headings switch to Urdu and the layout flips to read right-to-left. Switching back to English is possible anytime, and progress is not affected."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <script>
@@ -389,6 +493,21 @@
             <p class="help-intro">New here? No problem — these short answers explain how Brainy works. Parents, you are welcome too: everything is free, friendly, and made for Class 1 to 10 students.</p>
 
             <div class="faq-list">
+              <details class="faq-item">
+                <summary>What is Brainy?</summary>
+                <p>Brainy is a <strong>free online quiz app</strong> for school students of <strong>Class 1 to 10</strong>. It has <strong>1,026 questions</strong> in Math, Science, History and Computer Science, and you can also play a quiz on any topic you type in.</p>
+              </details>
+
+              <details class="faq-item">
+                <summary>Which classes and subjects does Brainy cover?</summary>
+                <p>Brainy is made for students of <strong>Class 1 to Class 10</strong>. It covers four subjects: <strong>Math</strong> (280 questions), <strong>Science</strong> (277 questions), <strong>History</strong> (249 questions) and <strong>Computer Science</strong> (220 questions).</p>
+              </details>
+
+              <details class="faq-item">
+                <summary>Is Brainy free? Do I need to sign in?</summary>
+                <p>Yes, Brainy is <strong>completely free</strong>, and <strong>no sign-in is needed</strong>. The app opens straight to the Dashboard, and your progress, such as XP and streaks, is saved on your own device.</p>
+              </details>
+
               <details class="faq-item">
                 <summary>How do quizzes work?</summary>
                 <p>Every quiz has <strong>10 questions</strong>, and you get <strong>35 seconds</strong> for each question — plenty of time to think, so do not rush. Tap an answer and you will see straight away if it is correct — the next question then appears by itself, and your result shows automatically after the last question. You will see your score, the correct answers, and earn XP for finishing.</p>
