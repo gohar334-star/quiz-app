@@ -23,8 +23,8 @@
   };
 
   const I18N = {
-    en: { nav_dashboard:'Dashboard', nav_explore:'Explore Quizzes', nav_subjects:'My Subjects', nav_learning:'My Learning', nav_history:'Quiz History', nav_leaderboard:'Leaderboard', nav_achievements:'Achievements', nav_analytics:'Analytics', nav_settings:'Settings', nav_help:'Help & Support', dashboard:'Dashboard', explore:'Explore Quizzes', subjects:'My Subjects', learning:'My Learning', history:'Quiz History', leaderboard:'Leaderboard', achievements:'Achievements', analytics:'Analytics', settings:'Settings', help:'Help & Support', profile:'My Profile', quiz:'Quiz', results:'Your Results', review:'Review Answers', subject:'Subject', details:'Quiz Details', start_quiz:'Start Quiz', questions:'questions', minutes:'min', easy:'Easy', medium:'Medium', hard:'Hard', mixed:'Mixed', search_ph:'Search quizzes, subjects, topics…' },
-    ur: { nav_dashboard:'ڈیش بورڈ', nav_explore:'کوئز دیکھیں', nav_subjects:'میرے مضامین', nav_learning:'میری تعلیم', nav_history:'کوئز کی تاریخ', nav_leaderboard:'لیڈر بورڈ', nav_achievements:'کامیابیاں', nav_analytics:'تجزیہ', nav_settings:'ترتیبات', nav_help:'مدد', dashboard:'ڈیش بورڈ', explore:'کوئز دیکھیں', subjects:'میرے مضامین', learning:'میری تعلیم', history:'کوئز کی تاریخ', leaderboard:'لیڈر بورڈ', achievements:'کامیابیاں', analytics:'تجزیہ', settings:'ترتیبات', help:'مدد', profile:'میرا پروفائل', quiz:'کوئز', results:'آپ کا نتیجہ', review:'جوابات دیکھیں', subject:'مضمون', details:'کوئز کی تفصیل', start_quiz:'کوئز شروع کریں', questions:'سوالات', minutes:'منٹ', easy:'آسان', medium:'درمیانہ', hard:'مشکل', mixed:'مختلف', search_ph:'کوئز، مضامین، موضوعات تلاش کریں…' }
+    en: { nav_dashboard:'Dashboard', nav_explore:'Explore Quizzes', nav_subjects:'My Subjects', nav_learning:'My Learning', games:'Brain Games', nav_games:'Brain Games', nav_history:'Quiz History', nav_leaderboard:'Leaderboard', nav_achievements:'Achievements', nav_analytics:'Analytics', nav_settings:'Settings', nav_help:'Help & Support', dashboard:'Dashboard', explore:'Explore Quizzes', subjects:'My Subjects', learning:'My Learning', history:'Quiz History', leaderboard:'Leaderboard', achievements:'Achievements', analytics:'Analytics', settings:'Settings', help:'Help & Support', profile:'My Profile', quiz:'Quiz', results:'Your Results', review:'Review Answers', subject:'Subject', details:'Quiz Details', start_quiz:'Start Quiz', questions:'questions', minutes:'min', easy:'Easy', medium:'Medium', hard:'Hard', mixed:'Mixed', search_ph:'Search quizzes, subjects, topics…' },
+    ur: { nav_dashboard:'ڈیش بورڈ', nav_explore:'کوئز دیکھیں', nav_subjects:'میرے مضامین', nav_learning:'میری تعلیم', games:'دماغی کھیل', nav_games:'دماغی کھیل', nav_history:'کوئز کی تاریخ', nav_leaderboard:'لیڈر بورڈ', nav_achievements:'کامیابیاں', nav_analytics:'تجزیہ', nav_settings:'ترتیبات', nav_help:'مدد', dashboard:'ڈیش بورڈ', explore:'کوئز دیکھیں', subjects:'میرے مضامین', learning:'میری تعلیم', history:'کوئز کی تاریخ', leaderboard:'لیڈر بورڈ', achievements:'کامیابیاں', analytics:'تجزیہ', settings:'ترتیبات', help:'مدد', profile:'میرا پروفائل', quiz:'کوئز', results:'آپ کا نتیجہ', review:'جوابات دیکھیں', subject:'مضمون', details:'کوئز کی تفصیل', start_quiz:'کوئز شروع کریں', questions:'سوالات', minutes:'منٹ', easy:'آسان', medium:'درمیانہ', hard:'مشکل', mixed:'مختلف', search_ph:'کوئز، مضامین، موضوعات تلاش کریں…' }
   };
   let lang = store.getRaw('eduquiz_lang', 'en') === 'ur' ? 'ur' : 'en';
   const t = key => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
@@ -420,7 +420,7 @@
     learning:['learning','Flashcards, notes and saved questions.'], history:['history','Every quiz you have attempted.'],
     leaderboard:['leaderboard','See how you rank this week.'], achievements:['achievements','Badges you have earned.'],
     analytics:['analytics','Your learning, in charts.'], profile:['profile',''],
-    settings:['settings','Make the app yours.'], help:['help','Answers to common questions.']
+    games:['games','Six short games for a sharp, focused mind.'], settings:['settings','Make the app yours.'], help:['help','Answers to common questions.']
   };
   let currentView = 'dashboard';
   function navigate(view) {
@@ -430,6 +430,7 @@
       });
       return;
     }
+    if (view !== 'games') stopGames();
     currentView = view;
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
     $$('.nav-item, .bottom-nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
@@ -441,7 +442,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const renderers = { dashboard:renderDashboard, explore:renderExplore, subjects:renderSubjects,
       learning:renderLearning, history:renderHistory, leaderboard:renderLeaderboard,
-      achievements:renderAchievements, analytics:renderAnalytics, profile:renderProfile, settings:renderSettings };
+      achievements:renderAchievements, analytics:renderAnalytics, profile:renderProfile, settings:renderSettings, games:renderGames };
     if (renderers[view]) renderers[view]();
     updateChrome();
   }
@@ -614,6 +615,7 @@
       '<div class="welcome-xp"><span>' + state.xp.toLocaleString() + '</span><small>Total XP</small></div></div>';
     renderDailyCard();
     renderLevelCard();
+    renderGamesCard();
     renderTopicSlots();
     $('#dashStats').innerHTML = [
       ['<span class="flame">' + ic('flame') + '</span>', state.streak, 'Day streak'], [ic('check'), s.completed, 'Quizzes completed'],
@@ -1456,6 +1458,548 @@
           (n.read ? '' : '<span class="unread-dot"></span>') + '</div>').join('')
       : '<p class="muted" style="padding:16px">No notifications.</p>';
   }
+
+  /* ================= Brain Games (separate section, all client-side) =================
+     Six short focus games. No server calls, no data collection: best scores
+     live in localStorage (eduquiz_games) and XP goes into the same
+     eduquiz_xp total as quizzes. */
+  const GAME_META = [
+    { id: 'memory', name: 'Memory Match', trains: 'Trains memory and focus', how: 'Flip two cards. Find all the matching pairs in as few moves as you can.', color: '#4965F5',
+      icon: '<rect x="3.5" y="5" width="12" height="15" rx="2.5"/><rect x="8.5" y="3.5" width="12" height="15" rx="2.5"/>' },
+    { id: 'pattern', name: 'Pattern Game', trains: 'Trains logic and number sense', how: 'Look at the sequence and tap what comes next. 10 rounds.', color: '#7856DC',
+      icon: '<circle cx="5" cy="12" r="2.2"/><path d="M10 8.5 13.5 12 10 15.5Z"/><rect x="16.5" y="9.5" width="5" height="5" rx="1"/>' },
+    { id: 'odd', name: 'Odd One Out', trains: 'Trains sharp eyes and attention', how: 'One tile is different from all the others. Tap it fast. 10 rounds.', color: '#19C997',
+      icon: '<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="7" r="2.6"/><circle cx="7" cy="17" r="2.6"/><path d="m14.5 14.5 5 5M19.5 14.5l-5 5"/>' },
+    { id: 'stroop', name: 'Stroop Focus', trains: 'Trains focus and self-control', how: 'Tap the colour of the ink, not the word you read. 15 rounds.', color: '#F05252',
+      icon: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/>' },
+    { id: 'sequence', name: 'Sequence Repeat', trains: 'Trains working memory', how: 'Watch the colours light up, then tap them back in the same order. It grows every round.', color: '#FFB547',
+      icon: '<path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5"/><path d="M20 17H7M10.5 13.5 7 17l3.5 3.5"/>' },
+    { id: 'math', name: 'Math Sprint', trains: 'Trains fast mental maths', how: 'Answer as many maths questions as you can in 60 seconds.', color: '#12A8C9',
+      icon: '<path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12l1-7.5Z"/>' }
+  ];
+  let gameDifficulty = 'easy';
+  let gameTimers = [];
+  function gameLater(fn, ms) { const id = setTimeout(fn, ms); gameTimers.push(id); return id; }
+  function gameEvery(fn, ms) { const id = setInterval(fn, ms); gameTimers.push(id); return id; }
+  function stopGames() {
+    gameTimers.forEach(id => { clearTimeout(id); clearInterval(id); });
+    gameTimers = [];
+  }
+  const gameBest = () => store.get('eduquiz_games', {});
+  function awardGame(gameId, score, xp, headline, detail) {
+    stopGames();
+    const best = gameBest();
+    const isBest = !best[gameId] || score > best[gameId];
+    if (isBest) { best[gameId] = score; store.set('eduquiz_games', best); }
+    const xpEarned = clamp(Math.round(xp), 0, 120);
+    state.xp += xpEarned;
+    saveProgress();
+    updateChrome();
+    if (xpEarned >= 60) confettiBurst(false);
+    const area = $('#gameArea');
+    if (!area) return;
+    area.innerHTML =
+      '<div class="game-result card">' +
+      '<div class="game-result-badge">' + ic('trophy') + '</div>' +
+      '<h3>' + esc(headline) + '</h3>' +
+      '<p class="muted">' + esc(detail) + '</p>' +
+      '<div class="game-result-stats">' +
+      '<div><strong>' + score + '</strong><small>Score</small></div>' +
+      '<div><strong>+' + xpEarned + '</strong><small>XP earned</small></div>' +
+      '<div><strong>' + (best[gameId] || score) + '</strong><small>' + (isBest ? 'New best!' : 'Your best') + '</small></div>' +
+      '</div>' +
+      '<div class="game-result-actions">' +
+      '<button type="button" class="btn btn-primary btn-lg" id="btnGameAgain">Play Again</button>' +
+      '<button type="button" class="btn btn-secondary btn-lg" id="btnGameHub">Back to Games</button>' +
+      '</div></div>';
+    $('#btnGameAgain').onclick = () => startGame(gameId);
+    $('#btnGameHub').onclick = () => renderGames();
+    sfx.fanfare();
+  }
+  const rnd = n => Math.floor(Math.random() * n);
+  const pick = arr => arr[rnd(arr.length)];
+  function shuffled(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function gameShell(meta, hudHtml) {
+    const wrap = $('#gamesWrap');
+    wrap.innerHTML =
+      '<div class="game-play">' +
+      '<div class="game-play-head">' +
+      '<button type="button" class="btn btn-ghost" id="btnGameBack">Back to Games</button>' +
+      '<span class="badge badge-easy">' + esc(gameDifficulty.charAt(0).toUpperCase() + gameDifficulty.slice(1)) + '</span>' +
+      '</div>' +
+      '<h2 class="game-title"><span class="game-title-icon" style="background:' + meta.color + '">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + meta.icon + '</svg></span>' +
+      esc(meta.name) + '</h2>' +
+      '<p class="muted game-how">' + esc(meta.how) + '</p>' +
+      '<div class="game-hud" id="gameHud">' + hudHtml + '</div>' +
+      '<div id="gameArea"></div>' +
+      '</div>';
+    $('#btnGameBack').onclick = () => { stopGames(); renderGames(); };
+  }
+  function hudItem(label, id, value) {
+    return '<div class="game-hud-item"><small>' + esc(label) + '</small><strong id="' + id + '">' + esc(String(value)) + '</strong></div>';
+  }
+  function setHud(id, value) { const el = document.getElementById(id); if (el) el.textContent = String(value); }
+
+  /* --- pure generators (also used by tests) --- */
+  function memoryDeck(pairs) {
+    const letters = 'ABCDEFGHJK'.slice(0, pairs).split('');
+    const colors = ['#4965F5', '#7856DC', '#19C997', '#F05252', '#FFB547', '#12A8C9', '#9B4DCA', '#0A8A66', '#E86A92', '#5B8C5A'];
+    const cards = letters.flatMap((letter, i) => [
+      { key: letter, label: letter, color: colors[i % colors.length] },
+      { key: letter, label: letter, color: colors[i % colors.length] }
+    ]);
+    return shuffled(cards);
+  }
+  function genPatternRound(diff) {
+    const kind = pick(diff === 'easy' ? ['add', 'add', 'shape'] : diff === 'medium' ? ['add', 'mul', 'alt', 'shape'] : ['mul', 'alt', 'square', 'add2']);
+    let seq = [], answer;
+    if (kind === 'shape') {
+      const shapes = [['●', '#4965F5'], ['▲', '#F05252'], ['■', '#19C997'], ['◆', '#FFB547']];
+      const a = pick(shapes); let b = pick(shapes); while (b === a) b = pick(shapes);
+      const useThree = diff !== 'easy' && Math.random() < 0.5;
+      let c = pick(shapes); while (c === a || c === b) c = pick(shapes);
+      const pat = useThree ? [a, b, c] : [a, b];
+      seq = [0, 1, 2, 3, 4].map(i => pat[i % pat.length]);
+      answer = pat[5 % pat.length];
+      const opts = shuffled(shapes.slice());
+      return { seq, answer, options: opts, isShape: true };
+    }
+    if (kind === 'add') {
+      const step = diff === 'easy' ? 1 + rnd(5) : 3 + rnd(12);
+      const start = rnd(diff === 'easy' ? 10 : 40);
+      seq = [0, 1, 2, 3, 4].map(i => start + step * i);
+      answer = start + step * 5;
+    } else if (kind === 'mul') {
+      const ratio = diff === 'medium' ? 2 : pick([2, 3]);
+      const start = 1 + rnd(diff === 'medium' ? 5 : 4);
+      seq = [0, 1, 2, 3].map(i => start * Math.pow(ratio, i));
+      answer = start * Math.pow(ratio, 4);
+    } else if (kind === 'alt') {
+      const a = rnd(20), b = a + 5 + rnd(20), step = 1 + rnd(6);
+      seq = [a, b, a + step, b + step, a + step * 2];
+      answer = b + step * 2;
+    } else if (kind === 'square') {
+      const start = 1 + rnd(6);
+      seq = [0, 1, 2, 3].map(i => (start + i) * (start + i));
+      answer = (start + 4) * (start + 4);
+    } else { // add2: growing steps
+      let v = rnd(10); const base = 1 + rnd(4);
+      seq = [v];
+      for (let i = 1; i < 5; i++) { v += base + i - 1; seq.push(v); }
+      answer = v + base + 4;
+    }
+    const opts = new Set([answer]);
+    while (opts.size < 4) {
+      const d = pick([-10, -5, -2, -1, 1, 2, 5, 10]) * (diff === 'hard' ? 2 : 1);
+      if (answer + d > 0) opts.add(answer + d);
+    }
+    return { seq, answer, options: shuffled(Array.from(opts)), isShape: false };
+  }
+  function genOddRound(diff) {
+    const size = diff === 'easy' ? 9 : diff === 'medium' ? 12 : 16;
+    const kind = pick(['letter', 'color', 'number', 'shape']);
+    const oddIndex = rnd(size);
+    let tiles = [];
+    if (kind === 'letter') {
+      const pairs = [['O', 'Q'], ['I', 'l'], ['E', 'F'], ['M', 'N'], ['b', 'd'], ['p', 'q'], ['C', 'G'], ['U', 'V']];
+      const [a, b] = pick(pairs);
+      const main = Math.random() < 0.5 ? a : b, odd = main === a ? b : a;
+      tiles = Array.from({ length: size }, (_, i) => ({ label: i === oddIndex ? odd : main }));
+    } else if (kind === 'color') {
+      const colors = ['#4965F5', '#7856DC', '#19C997', '#F05252', '#FFB547', '#12A8C9'];
+      const main = pick(colors); let odd = pick(colors); while (odd === main) odd = pick(colors);
+      tiles = Array.from({ length: size }, (_, i) => ({ label: '●', color: i === oddIndex ? odd : main }));
+    } else if (kind === 'number') {
+      const oddIsOdd = Math.random() < 0.5;
+      tiles = Array.from({ length: size }, (_, i) => {
+        let n = 2 + rnd(48);
+        const wantOdd = i === oddIndex ? oddIsOdd : !oddIsOdd;
+        if ((n % 2 === 1) !== wantOdd) n += 1;
+        return { label: String(n) };
+      });
+    } else {
+      const shapes = ['●', '▲', '■', '◆', '★'];
+      const main = pick(shapes); let odd = pick(shapes); while (odd === main) odd = pick(shapes);
+      const color = pick(['#4965F5', '#7856DC', '#19C997', '#F05252']);
+      tiles = Array.from({ length: size }, (_, i) => ({ label: i === oddIndex ? odd : main, color }));
+    }
+    return { tiles, oddIndex, size };
+  }
+  const STROOP_COLORS = [
+    { name: 'RED', hex: '#F05252' }, { name: 'BLUE', hex: '#4965F5' },
+    { name: 'GREEN', hex: '#12A873' }, { name: 'PURPLE', hex: '#7856DC' },
+    { name: 'ORANGE', hex: '#F08A24' }, { name: 'PINK', hex: '#E86A92' }
+  ];
+  function genStroopRound(diff) {
+    const pool = STROOP_COLORS.slice(0, diff === 'easy' ? 4 : 6);
+    const ink = pick(pool);
+    let word = pick(pool);
+    if (diff !== 'easy' || Math.random() < 0.75) { while (word === ink) word = pick(pool); }
+    return { word: word.name, ink, options: shuffled(pool.slice()) };
+  }
+  function genMathQuestion(diff) {
+    let a, b, op, answer;
+    const ops = diff === 'easy' ? ['+', '+', '-'] : diff === 'medium' ? ['+', '-', '×', '×'] : ['×', '÷', '+', '-'];
+    op = pick(ops);
+    if (op === '+') {
+      const max = diff === 'easy' ? 20 : diff === 'medium' ? 100 : 250;
+      a = rnd(max); b = rnd(max); answer = a + b;
+    } else if (op === '-') {
+      const max = diff === 'easy' ? 20 : diff === 'medium' ? 100 : 250;
+      a = rnd(max); b = rnd(max); if (b > a) { const t = a; a = b; b = t; } answer = a - b;
+    } else if (op === '×') {
+      a = 2 + rnd(diff === 'medium' ? 11 : 15); b = 2 + rnd(diff === 'medium' ? 11 : 12); answer = a * b;
+    } else {
+      b = 2 + rnd(11); answer = 2 + rnd(12); a = b * answer;
+    }
+    const opts = new Set([answer]);
+    while (opts.size < 4) {
+      const d = pick([-10, -5, -2, -1, 1, 2, 5, 10]);
+      if (answer + d >= 0) opts.add(answer + d);
+    }
+    return { text: a + ' ' + op + ' ' + b + ' = ?', answer, options: shuffled(Array.from(opts)) };
+  }
+
+  /* --- games hub --- */
+  function renderGames() {
+    stopGames();
+    const best = gameBest();
+    const wrap = $('#gamesWrap');
+    wrap.innerHTML =
+      '<div class="games-hero card">' +
+      '<div><h2>Brain Games</h2><p>Six short games to make your mind sharp and focused. Play, score, and earn XP — right here, no sign-in.</p></div>' +
+      '<div class="games-hero-xp"><span>' + state.xp.toLocaleString() + '</span><small>Total XP</small></div>' +
+      '</div>' +
+      '<div class="games-diff" role="group" aria-label="Difficulty">' +
+      ['easy', 'medium', 'hard'].map(d =>
+        '<button type="button" class="chip' + (gameDifficulty === d ? ' selected' : '') + '" data-game-diff="' + d + '">' +
+        d.charAt(0).toUpperCase() + d.slice(1) + '</button>').join('') +
+      '</div>' +
+      '<div class="games-grid">' +
+      GAME_META.map(g =>
+        '<article class="game-card card">' +
+        '<span class="game-card-icon" style="background:' + g.color + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + g.icon + '</svg></span>' +
+        '<h3>' + esc(g.name) + '</h3>' +
+        '<p class="game-trains">' + esc(g.trains) + '</p>' +
+        '<p class="muted game-card-how">' + esc(g.how) + '</p>' +
+        '<div class="game-card-foot">' +
+        '<span class="game-best">' + (best[g.id] ? 'Best: ' + best[g.id] : 'Not played yet') + '</span>' +
+        '<button type="button" class="btn btn-primary" data-play-game="' + g.id + '">Play</button>' +
+        '</div></article>').join('') +
+      '</div>';
+    $$('[data-game-diff]', wrap).forEach(b => b.onclick = () => { gameDifficulty = b.dataset.gameDiff; renderGames(); });
+    $$('[data-play-game]', wrap).forEach(b => b.onclick = () => startGame(b.dataset.playGame));
+  }
+  function renderGamesCard() {
+    const el = $('#dashGames');
+    if (!el) return;
+    el.innerHTML =
+      '<div class="card games-banner">' +
+      '<div class="games-banner-main"><h3>Brain Games</h3>' +
+      '<p>Six fun games for a sharp mind — Memory, Patterns, Focus and Math Sprint. Earn XP while you play.</p></div>' +
+      '<div class="games-banner-dots" aria-hidden="true">' +
+      GAME_META.map(g => '<span style="background:' + g.color + '"></span>').join('') +
+      '</div>' +
+      '<button type="button" class="btn btn-primary btn-lg" id="btnDashGames">Play Games</button>' +
+      '</div>';
+    $('#btnDashGames').onclick = () => navigate('games');
+  }
+  function startGame(id) {
+    stopGames();
+    const meta = GAME_META.find(g => g.id === id);
+    if (!meta) return;
+    ({ memory: playMemory, pattern: playPattern, odd: playOdd, stroop: playStroop, sequence: playSequence, math: playMath })[id](meta);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* --- 1. Memory Match --- */
+  function playMemory(meta) {
+    const pairs = gameDifficulty === 'easy' ? 6 : gameDifficulty === 'medium' ? 8 : 10;
+    const deck = memoryDeck(pairs);
+    gameShell(meta, hudItem('Pairs found', 'hudScore', '0 / ' + pairs) + hudItem('Moves', 'hudMoves', 0) + hudItem('Time', 'hudTime', '0s'));
+    const area = $('#gameArea');
+    area.innerHTML = '<div class="memory-grid cols-' + (pairs === 6 ? 3 : 4) + '">' +
+      deck.map((c, i) => '<button type="button" class="memory-card" data-i="' + i + '" aria-label="Card ' + (i + 1) + '">' +
+        '<span class="memory-back">?</span><span class="memory-face" style="color:' + c.color + '">' + esc(c.label) + '</span></button>').join('') +
+      '</div>';
+    let first = null, lock = false, moves = 0, found = 0, seconds = 0;
+    gameEvery(() => { seconds++; setHud('hudTime', seconds + 's'); }, 1000);
+    $$('.memory-card', area).forEach(btn => {
+      btn.onclick = () => {
+        if (lock || btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+        btn.classList.add('flipped'); sfx.click();
+        if (!first) { first = btn; return; }
+        moves++; setHud('hudMoves', moves);
+        const a = deck[Number(first.dataset.i)], b = deck[Number(btn.dataset.i)];
+        if (a.key === b.key) {
+          first.classList.add('matched'); btn.classList.add('matched');
+          first = null; found++; setHud('hudScore', found + ' / ' + pairs); sfx.correct();
+          if (found === pairs) {
+            const score = Math.max(100, pairs * 100 - (moves - pairs) * 15 - seconds);
+            awardGame('memory', score, 30 + pairs * 6,
+              moves <= pairs + 3 ? 'Amazing memory!' : 'Well done, sharp mind!',
+              'You found all ' + pairs + ' pairs in ' + moves + ' moves and ' + seconds + ' seconds.');
+          }
+        } else {
+          lock = true; sfx.wrong();
+          const f = first; first = null;
+          gameLater(() => { f.classList.remove('flipped'); btn.classList.remove('flipped'); lock = false; }, 750);
+        }
+      };
+    });
+  }
+
+  /* --- 2. Pattern Game --- */
+  function playPattern(meta) {
+    const total = 10;
+    let round = 0, score = 0;
+    gameShell(meta, hudItem('Round', 'hudRound', '1 / ' + total) + hudItem('Score', 'hudScore', 0));
+    const area = $('#gameArea');
+    function next() {
+      if (round >= total) {
+        awardGame('pattern', score, score / 2,
+          score >= 800 ? 'Pattern master!' : score >= 500 ? 'Great thinking!' : 'Good try — patterns get easier with practice!',
+          'You scored ' + score + ' out of ' + (total * 100) + ' in Pattern Game.');
+        return;
+      }
+      const r = genPatternRound(gameDifficulty);
+      setHud('hudRound', (round + 1) + ' / ' + total);
+      const seqHtml = r.seq.map(v => r.isShape
+        ? '<span class="pattern-tile" style="color:' + v[1] + '">' + v[0] + '</span>'
+        : '<span class="pattern-tile">' + v + '</span>').join('<span class="pattern-sep">,</span>') +
+        '<span class="pattern-sep">,</span><span class="pattern-tile pattern-q">?</span>';
+      area.innerHTML = '<div class="card game-stage"><p class="game-prompt">What comes next?</p>' +
+        '<div class="pattern-seq">' + seqHtml + '</div>' +
+        '<div class="game-options">' +
+        r.options.map((o, i) => r.isShape
+          ? '<button type="button" class="game-option game-option-shape" data-i="' + i + '" style="color:' + o[1] + '" aria-label="Option ' + (i + 1) + '">' + o[0] + '</button>'
+          : '<button type="button" class="game-option" data-i="' + i + '">' + o + '</button>').join('') +
+        '</div><p class="game-feedback" id="gameFeedback" aria-live="polite"></p></div>';
+      $$('.game-option', area).forEach(btn => {
+        btn.onclick = () => {
+          const chosen = r.options[Number(btn.dataset.i)];
+          const correct = r.isShape ? chosen[0] === r.answer[0] : chosen === r.answer;
+          $$('.game-option', area).forEach(b => { b.disabled = true; });
+          btn.classList.add(correct ? 'correct' : 'wrong');
+          if (correct) { score += 100; sfx.correct(); $('#gameFeedback').textContent = pick(['Correct! Sharp thinking.', 'Yes! You saw the pattern.', 'Brilliant!']); }
+          else { sfx.wrong(); $('#gameFeedback').textContent = 'Not quite — the answer was ' + (r.isShape ? r.answer[0] : r.answer) + '.'; }
+          setHud('hudScore', score);
+          round++;
+          gameLater(next, 1100);
+        };
+      });
+    }
+    next();
+  }
+
+  /* --- 3. Odd One Out --- */
+  function playOdd(meta) {
+    const total = 10;
+    let round = 0, score = 0, startedAt = 0;
+    gameShell(meta, hudItem('Round', 'hudRound', '1 / ' + total) + hudItem('Score', 'hudScore', 0));
+    const area = $('#gameArea');
+    function next() {
+      if (round >= total) {
+        awardGame('odd', score, score / 2,
+          score >= 800 ? 'Eagle eyes!' : score >= 500 ? 'Sharp eyes!' : 'Good try — keep looking closely!',
+          'You scored ' + score + ' out of ' + (total * 100) + ' in Odd One Out.');
+        return;
+      }
+      const r = genOddRound(gameDifficulty);
+      const cols = r.size === 9 ? 3 : 4;
+      setHud('hudRound', (round + 1) + ' / ' + total);
+      startedAt = Date.now();
+      area.innerHTML = '<div class="card game-stage"><p class="game-prompt">Tap the one that is different</p>' +
+        '<div class="odd-grid cols-' + cols + '">' +
+        r.tiles.map((tile, i) => '<button type="button" class="odd-tile" data-i="' + i + '" aria-label="Tile ' + (i + 1) + '"' +
+          (tile.color ? ' style="color:' + tile.color + '"' : '') + '>' + esc(tile.label) + '</button>').join('') +
+        '</div><p class="game-feedback" id="gameFeedback" aria-live="polite"></p></div>';
+      $$('.odd-tile', area).forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.i);
+          $$('.odd-tile', area).forEach(b => { b.disabled = true; });
+          const oddBtn = $('.odd-tile[data-i="' + r.oddIndex + '"]', area);
+          if (oddBtn) oddBtn.classList.add('correct');
+          if (i === r.oddIndex) {
+            const fast = Date.now() - startedAt < 4000;
+            score += fast ? 100 : 70; sfx.correct();
+            $('#gameFeedback').textContent = fast ? 'Fast and correct!' : 'Correct!';
+          } else {
+            btn.classList.add('wrong'); sfx.wrong();
+            $('#gameFeedback').textContent = 'That one was the same — the different tile is marked green.';
+          }
+          setHud('hudScore', score);
+          round++;
+          gameLater(next, 1100);
+        };
+      });
+    }
+    next();
+  }
+
+  /* --- 4. Stroop Focus --- */
+  function playStroop(meta) {
+    const total = 15;
+    let round = 0, score = 0;
+    gameShell(meta, hudItem('Round', 'hudRound', '1 / ' + total) + hudItem('Score', 'hudScore', 0));
+    const area = $('#gameArea');
+    function next() {
+      if (round >= total) {
+        awardGame('stroop', score, score / 2,
+          score >= 1200 ? 'Super focus!' : score >= 800 ? 'Great focus!' : 'Good try — focus grows with practice!',
+          'You scored ' + score + ' out of ' + (total * 100) + ' in Stroop Focus.');
+        return;
+      }
+      const r = genStroopRound(gameDifficulty);
+      setHud('hudRound', (round + 1) + ' / ' + total);
+      area.innerHTML = '<div class="card game-stage"><p class="game-prompt">Tap the colour of the ink</p>' +
+        '<div class="stroop-word" style="color:' + r.ink.hex + '">' + esc(r.word) + '</div>' +
+        '<div class="game-options">' +
+        r.options.map((o, i) => '<button type="button" class="game-option stroop-option" data-i="' + i + '">' +
+          '<span class="stroop-dot" style="background:' + o.hex + '"></span>' + esc(o.name) + '</button>').join('') +
+        '</div><p class="game-feedback" id="gameFeedback" aria-live="polite"></p></div>';
+      $$('.game-option', area).forEach(btn => {
+        btn.onclick = () => {
+          const chosen = r.options[Number(btn.dataset.i)];
+          const correct = chosen.name === r.ink.name;
+          $$('.game-option', area).forEach(b => { b.disabled = true; });
+          btn.classList.add(correct ? 'correct' : 'wrong');
+          if (correct) { score += 100; sfx.correct(); $('#gameFeedback').textContent = pick(['Correct! You stayed focused.', 'Yes! Ink colour, not the word.', 'Sharp!']); }
+          else { sfx.wrong(); $('#gameFeedback').textContent = 'The ink was ' + r.ink.name + '. Ignore the word!'; }
+          setHud('hudScore', score);
+          round++;
+          gameLater(next, 1000);
+        };
+      });
+    }
+    next();
+  }
+
+  /* --- 5. Sequence Repeat --- */
+  function playSequence(meta) {
+    const pads = [
+      { name: 'Blue', hex: '#4965F5', freq: 392 },
+      { name: 'Green', hex: '#19C997', freq: 494 },
+      { name: 'Yellow', hex: '#FFB547', freq: 587 },
+      { name: 'Red', hex: '#F05252', freq: 330 }
+    ];
+    const startLen = gameDifficulty === 'easy' ? 3 : gameDifficulty === 'medium' ? 4 : 5;
+    const flashMs = gameDifficulty === 'hard' ? 420 : 560;
+    let sequence = [], input = [], round = 0, accepting = false;
+    gameShell(meta, hudItem('Round', 'hudRound', 1) + hudItem('Sequence', 'hudScore', startLen) + hudItem('Status', 'hudStatus', 'Watch'));
+    const area = $('#gameArea');
+    area.innerHTML = '<div class="card game-stage"><p class="game-prompt" id="seqPrompt">Watch the colours...</p>' +
+      '<div class="seq-grid">' +
+      pads.map((pad, i) => '<button type="button" class="seq-pad" data-i="' + i + '" style="background:' + pad.hex + '" aria-label="' + pad.name + ' pad">' + pad.name + '</button>').join('') +
+      '</div></div>';
+    const padEls = $$('.seq-pad', area);
+    function flash(i, ms) {
+      const el = padEls[i];
+      el.classList.add('lit');
+      tone(pads[i].freq, 0, 0.25, 'sine', 0.08);
+      gameLater(() => el.classList.remove('lit'), ms || 340);
+    }
+    function playBack() {
+      accepting = false;
+      setHud('hudStatus', 'Watch');
+      $('#seqPrompt').textContent = 'Watch the colours...';
+      sequence.forEach((padIdx, i) => gameLater(() => flash(padIdx), 500 + i * flashMs));
+      gameLater(() => {
+        accepting = true; input = [];
+        setHud('hudStatus', 'Your turn');
+        $('#seqPrompt').textContent = 'Your turn — tap the colours in order';
+      }, 500 + sequence.length * flashMs + 200);
+    }
+    function nextRound() {
+      round++;
+      sequence.push(rnd(4));
+      setHud('hudRound', round);
+      setHud('hudScore', sequence.length);
+      playBack();
+    }
+    padEls.forEach(btn => {
+      btn.onclick = () => {
+        if (!accepting) return;
+        const i = Number(btn.dataset.i);
+        flash(i, 260);
+        input.push(i);
+        const pos = input.length - 1;
+        if (input[pos] !== sequence[pos]) {
+          accepting = false; sfx.wrong();
+          const done = round - 1;
+          const score = done * 100 + Math.max(0, sequence.length - startLen) * 20;
+          gameLater(() => awardGame('sequence', score, 20 + done * 12,
+            done >= 6 ? 'Incredible memory!' : done >= 3 ? 'Great memory!' : 'Good try — memory grows with practice!',
+            'You repeated ' + done + ' full sequence' + (done === 1 ? '' : 's') + ' and reached round ' + round + '.'), 600);
+          return;
+        }
+        if (input.length === sequence.length) {
+          accepting = false; sfx.correct();
+          $('#seqPrompt').textContent = 'Perfect! Get ready for a longer sequence...';
+          gameLater(nextRound, 1000);
+        }
+      };
+    });
+    for (let i = 0; i < startLen - 1; i++) sequence.push(rnd(4));
+    nextRound();
+  }
+
+  /* --- 6. Math Sprint --- */
+  function playMath(meta) {
+    let score = 0, correct = 0, answered = 0, streak = 0, timeLeft = 60, finished = false;
+    gameShell(meta, hudItem('Time', 'hudTime', '60s') + hudItem('Score', 'hudScore', 0) + hudItem('Correct', 'hudCorrect', 0));
+    const area = $('#gameArea');
+    gameEvery(() => {
+      timeLeft--;
+      setHud('hudTime', Math.max(0, timeLeft) + 's');
+      if (timeLeft <= 0 && !finished) {
+        finished = true;
+        awardGame('math', score, score / 4,
+          correct >= 25 ? 'Math sprinter!' : correct >= 15 ? 'Fast maths!' : 'Good sprint — speed comes with practice!',
+          'You answered ' + correct + ' correctly out of ' + answered + ' in 60 seconds.');
+      }
+    }, 1000);
+    function next() {
+      if (finished) return;
+      const q = genMathQuestion(gameDifficulty);
+      area.innerHTML = '<div class="card game-stage"><p class="game-prompt">Solve it fast</p>' +
+        '<div class="math-question">' + esc(q.text) + '</div>' +
+        '<div class="game-options">' +
+        q.options.map((o, i) => '<button type="button" class="game-option" data-i="' + i + '">' + o + '</button>').join('') +
+        '</div><p class="game-feedback" id="gameFeedback" aria-live="polite"></p></div>';
+      $$('.game-option', area).forEach(btn => {
+        btn.onclick = () => {
+          if (finished) return;
+          answered++;
+          const chosen = q.options[Number(btn.dataset.i)];
+          if (chosen === q.answer) {
+            correct++; streak++;
+            score += 10 + Math.min(10, streak);
+            sfx.correct();
+          } else {
+            streak = 0; sfx.wrong();
+            btn.classList.add('wrong');
+          }
+          setHud('hudScore', score);
+          setHud('hudCorrect', correct);
+          gameLater(next, chosen === q.answer ? 120 : 450);
+        };
+      });
+    }
+    next();
+  }
+
+  // Exposed for local logic tests; harmless in the browser.
+  if (typeof window !== 'undefined') {
+    window.BrainyGames = { GAME_META, memoryDeck, genPatternRound, genOddRound, genStroopRound, genMathQuestion };
+  }
+
 
   /* ---------------- auth & onboarding (local only) ---------------- */
   let authDraft = {};
