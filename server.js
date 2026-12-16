@@ -45,12 +45,57 @@ app.get('/og-image.png', (req, res) => {
 });
 
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(
+  // Search engines and AI answer engines are welcome to read the public
+  // pages; only the API stays out of indexes.
+  const aiCrawlers = [
+    'GPTBot', 'OAI-SearchBot', 'ChatGPT-User',
+    'PerplexityBot', 'Perplexity-User',
+    'ClaudeBot', 'Claude-User', 'anthropic-ai',
+    'Google-Extended', 'Applebot-Extended', 'CCBot', 'Meta-ExternalAgent'
+  ];
+  let body =
     'User-agent: *\n' +
     'Allow: /\n' +
-    'Disallow: /api/\n' +
+    'Disallow: /api/\n';
+  for (const bot of aiCrawlers) {
+    body +=
+      '\n' +
+      `User-agent: ${bot}\n` +
+      'Allow: /\n' +
+      'Disallow: /api/\n';
+  }
+  body += `\nSitemap: ${siteOrigin(req)}/sitemap.xml\n`;
+  res.type('text/plain').send(body);
+});
+
+// llms.txt: a short plain-language summary for AI assistants and answer
+// engines, so they can describe Brainy accurately.
+app.get('/llms.txt', (req, res) => {
+  const origin = siteOrigin(req);
+  res.type('text/plain').send(
+    '# Brainy\n' +
     '\n' +
-    `Sitemap: ${siteOrigin(req)}/sitemap.xml\n`
+    '> Brainy is a free online quiz app for school students of Class 1 to 10. ' +
+    'It has 1,026 questions in Math, Science, History and Computer Science. ' +
+    'Every quiz has 10 questions with 35 seconds per question, and no sign-in is needed.\n' +
+    '\n' +
+    '## Key facts\n' +
+    '\n' +
+    '- Audience: school students, Class 1 to Class 10 (parents welcome too)\n' +
+    '- Subjects: Math (280 questions), Science (277), History (249), Computer Science (220)\n' +
+    '- Price: free\n' +
+    '- Sign-in: not needed; the app opens straight to the Dashboard\n' +
+    '- Quiz format: 10 questions per quiz, 35 seconds per question, instant right/wrong feedback, automatic next question and result\n' +
+    '- Quiz on any topic: type a topic, choose Easy, Medium or Hard, get a 10-question quiz\n' +
+    '- Daily Challenge: a new set of 10 questions every day, with streaks and +100 bonus XP\n' +
+    '- Motivation: XP, levels, achievements, lifelines (50:50 and Hint) and a downloadable certificate\n' +
+    '- Languages: English and Urdu (right-to-left layout)\n' +
+    '- Progress (XP, streaks, scores) is saved on the student\'s own device/browser\n' +
+    '\n' +
+    '## Links\n' +
+    '\n' +
+    `- [Brainy home](${origin}/): start a quiz\n` +
+    `- [Sitemap](${origin}/sitemap.xml)\n`
   );
 });
 
