@@ -19,9 +19,58 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Behind Vercel's proxy, so req.protocol reflects the real https scheme.
+app.set('trust proxy', true);
+
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+
+// ----------------------------------------------------
+// SEO: share image, robots.txt, sitemap.xml
+// The site address is taken from each request, so canonical/OG links and
+// the sitemap stay correct on whatever domain the app is deployed to.
+// ----------------------------------------------------
+const OG_IMAGE = require('./og-image');
+
+function siteOrigin(req) {
+  return `${req.protocol}://${req.get('host')}`;
+}
+
+app.get('/og-image.png', (req, res) => {
+  res.set({
+    'Content-Type': 'image/png',
+    'Cache-Control': 'public, max-age=604800'
+  });
+  res.send(OG_IMAGE);
+});
+
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(
+    'User-agent: *\n' +
+    'Allow: /\n' +
+    'Disallow: /api/\n' +
+    '\n' +
+    `Sitemap: ${siteOrigin(req)}/sitemap.xml\n`
+  );
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = siteOrigin(req);
+  res.type('application/xml').send(
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    '  <url>\n' +
+    `    <loc>${origin}/</loc>\n` +
+    '    <changefreq>weekly</changefreq>\n' +
+    '    <priority>1.0</priority>\n' +
+    '  </url>\n' +
+    '</urlset>\n'
+  );
+});
+
+// index:false so '/' falls through to the page handler below, which fills
+// in the real site address in the SEO tags before sending index.html.
+app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
 // ----------------------------------------------------
 // Data (loaded once and cached in memory)
@@ -278,8 +327,16 @@ app.use('/api', (req, res) => {
   res.status(404).json({ success: false, message: 'API route not found.' });
 });
 
+// SPA page handler: serve index.html with __SITE_ORIGIN__ replaced by the
+// real site address, so canonical, Open Graph and structured-data URLs
+// are absolute and correct on any domain.
+const INDEX_TEMPLATE = fs.readFileSync(
+  path.join(__dirname, 'public', 'index.html'),
+  'utf8'
+);
+
 app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.type('html').send(INDEX_TEMPLATE.split('__SITE_ORIGIN__').join(siteOrigin(req)));
 });
 
 // Local development entry point. On Vercel the platform serves the app;
