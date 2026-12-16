@@ -988,7 +988,6 @@
       questionId: q.id,
       selectedIndex: quiz.answers[i].selectedIndex,
       selectedOptionText: quiz.answers[i].selectedOptionText,
-      optionMapping: q.optionMapping,
       displayedOptions: q.options
     }));
     let res;
@@ -1401,8 +1400,8 @@
       '<label class="setting-row"><span>App notifications</span><span class="switch"><input type="checkbox" id="setNotif"' + (state.prefs.notifications ? ' checked' : '') + '><span></span></span></label>' +
       '<label class="setting-row"><span>Daily learning reminder</span><span class="switch"><input type="checkbox" id="setReminder"' + (state.prefs.reminders ? ' checked' : '') + '><span></span></span></label>' +
       '<label class="setting-row"><span>Sound effects </span><span class="switch"><input type="checkbox" id="setSound"' + (state.soundOn ? ' checked' : '') + '><span></span></span></label></div>' +
-      '<div class="card"><h3>Account (this device only)</h3>' + profileFormHtml('set') +
-      '<div class="field"><label for="setPassword">Change Password</label><input class="input" id="setPassword" type="password" placeholder="New password (stored only on this device)"></div>' +
+      '<div class="card"><h3>Profile (this device only)</h3>' + profileFormHtml('set') +
+      '<p class="muted">No password is needed. Your profile is saved only on this device, and nothing is uploaded.</p>' +
       '<button class="btn btn-primary" id="btnSaveSettings">Save Settings</button> ' +
       '<button class="btn btn-ghost" id="btnLogout">Log out</button></div>' +
       '<div class="card danger-card"><h3>Reset progress</h3><p class="muted">Clear XP, streak, history and badges stored on this device.</p>' +
@@ -1476,21 +1475,15 @@
       };
     } else if (step === 'login') {
       card.innerHTML = '<h2>Welcome back</h2>' +
+        '<p class="muted">Your profile is saved only on this device. No password is needed.</p>' +
         '<div class="field"><label>Email</label><input class="input" id="loginEmail" type="email" placeholder="you@example.com"><small class="field-error" id="loginEmailErr"></small></div>' +
-        '<div class="field"><label>Password</label><div class="password-row"><input class="input" id="loginPassword" type="password" placeholder="Your password"><button class="btn btn-ghost btn-sm" id="toggleLoginPw" type="button">Show</button></div><small class="field-error" id="loginPwErr"></small></div>' +
-        '<button class="btn btn-primary btn-lg btn-block" id="btnLogin">Log in</button>' +
-        '<div class="auth-links"><button class="link-btn" id="goForgot">Forgot password?</button><button class="link-btn" id="goRegister">Create profile</button></div>';
-      $('#toggleLoginPw').onclick = e => togglePassword('#loginPassword', e.target);
-      $('#goForgot').onclick = () => showAuth('forgot');
+        '<button class="btn btn-primary btn-lg btn-block" id="btnLogin">Continue</button>' +
+        '<div class="auth-links"><button class="link-btn" id="goRegister">Create profile</button></div>';
       $('#goRegister').onclick = () => showAuth('register');
       $('#btnLogin').onclick = () => {
-        const email = $('#loginEmail').value.trim(), pw = $('#loginPassword').value;
-        let ok = true;
+        const email = $('#loginEmail').value.trim();
         $('#loginEmailErr').textContent = validEmail(email) ? '' : 'Enter a valid email address.';
-        if (!validEmail(email)) ok = false;
-        $('#loginPwErr').textContent = pw.length >= 4 ? '' : 'Password must be at least 4 characters.';
-        if (pw.length < 4) ok = false;
-        if (!ok) return;
+        if (!validEmail(email)) return;
         if (!state.profile || state.profile.guest) {
           state.profile = { name: email.split('@')[0].replace(/[._-]+/g, ' '), email, level:'Class 6-8', subjects:[], goals:[], guest:false };
           saveProfile(); showAuth('setup');
@@ -1498,34 +1491,20 @@
       };
     } else if (step === 'register') {
       card.innerHTML = '<h2>Create your profile</h2>' +
+        '<p class="muted">Your profile is saved only on this device. No password is needed.</p>' +
         '<div class="field"><label>Full name</label><input class="input" id="regName" placeholder="Your name"><small class="field-error" id="regNameErr"></small></div>' +
         '<div class="field"><label>Email</label><input class="input" id="regEmail" type="email" placeholder="you@example.com"><small class="field-error" id="regEmailErr"></small></div>' +
-        '<div class="field"><label>Password</label><div class="password-row"><input class="input" id="regPassword" type="password" placeholder="At least 4 characters"><button class="btn btn-ghost btn-sm" id="toggleRegPw" type="button">Show</button></div><small class="field-error" id="regPwErr"></small></div>' +
         '<button class="btn btn-primary btn-lg btn-block" id="btnRegister">Continue</button>' +
         '<div class="auth-links"><button class="link-btn" id="goLogin">Already have a profile?</button></div>';
-      $('#toggleRegPw').onclick = e => togglePassword('#regPassword', e.target);
       $('#goLogin').onclick = () => showAuth('login');
       $('#btnRegister').onclick = () => {
-        const name = $('#regName').value.trim(), email = $('#regEmail').value.trim(), pw = $('#regPassword').value;
+        const name = $('#regName').value.trim(), email = $('#regEmail').value.trim();
         let ok = true;
         $('#regNameErr').textContent = name ? '' : 'Please enter your name.'; if (!name) ok = false;
         $('#regEmailErr').textContent = validEmail(email) ? '' : 'Enter a valid email address.'; if (!validEmail(email)) ok = false;
-        $('#regPwErr').textContent = pw.length >= 4 ? '' : 'Password must be at least 4 characters.'; if (pw.length < 4) ok = false;
         if (!ok) return;
         authDraft = { name, email };
         showAuth('setup');
-      };
-    } else if (step === 'forgot') {
-      card.innerHTML = '<h2>Forgot password</h2><p class="muted">Profiles live on this device, so there is no email reset. Enter your email and continue with a fresh password.</p>' +
-        '<div class="field"><label>Email</label><input class="input" id="forgotEmail" type="email" placeholder="you@example.com"><small class="field-error" id="forgotErr"></small></div>' +
-        '<button class="btn btn-primary btn-lg btn-block" id="btnForgot">Continue</button>' +
-        '<div class="auth-links"><button class="link-btn" id="goLogin2">Back to Log In</button></div>';
-      $('#goLogin2').onclick = () => showAuth('login');
-      $('#btnForgot').onclick = () => {
-        const email = $('#forgotEmail').value.trim();
-        if (!validEmail(email)) { $('#forgotErr').textContent = 'Enter a valid email address.'; return; }
-        toast('You can set a new password in Settings after logging in.', 'success');
-        showAuth('login');
       };
     } else if (step === 'setup') {
       const goals = ['Improve grades', 'Exam preparation', 'Daily practice', 'Learn new topics', 'Beat my friends'];
@@ -1557,11 +1536,6 @@
     }
   }
   const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
-  function togglePassword(sel, btn) {
-    const input = $(sel);
-    input.type = input.type === 'password' ? 'text' : 'password';
-    btn.textContent = input.type === 'password' ? 'Show' : 'Hide';
-  }
   function enterApp() {
     document.body.classList.remove('auth-mode');
     navigate('dashboard');

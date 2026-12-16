@@ -12,28 +12,101 @@
  */
 
 const express = require('express');
-const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Behind Vercel's proxy, so req.protocol reflects the real https scheme.
-app.set('trust proxy', true);
+// Behind exactly one proxy hop (Vercel), so req.protocol / req.ip reflect
+// the real client without trusting arbitrary forwarding headers.
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
 
-app.use(cors());
-app.use(express.json());
+// No CORS: the frontend is served from this same origin, so cross-origin
+// API access is not needed and is not granted.
+
+// Security headers on every response. The CSP allows Google Fonts and
+// inline style attributes (used by the UI), but scripts only from this
+// origin — there are no inline executable scripts.
+app.use((req, res, next) => {
+  res.set({
+    'Content-Security-Policy':
+      "default-src 'self'; script-src 'self'; " +
+      "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; " +
+      "font-src 'self' https://fonts.gstatic.com data:; " +
+      "img-src 'self' data: blob:; connect-src 'self'; " +
+      "media-src 'self' data: blob:; worker-src 'self' blob:; " +
+      "object-src 'none'; base-uri 'self'; form-action 'self'; " +
+      "frame-ancestors 'none'",
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+  });
+  if (req.secure) {
+    res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+app.use(express.json({ limit: '100kb' }));
+
+// Simple in-memory per-IP rate limiter for the write endpoints. Note:
+// on Vercel serverless each instance has its own memory, so this slows
+// abuse down rather than enforcing a hard global limit.
+function rateLimit(maxPerMinute) {
+  const buckets = new Map();
+  const timer = setInterval(() => {
+    const now = Date.now();
+    for (const [key, b] of buckets) if (now >= b.resetAt) buckets.delete(key);
+  }, 60000);
+  if (timer.unref) timer.unref();
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || (req.socket && req.socket.remoteAddress) || 'unknown';
+    let b = buckets.get(key);
+    if (!b || now >= b.resetAt) {
+      b = { count: 0, resetAt: now + 60000 };
+      buckets.set(key, b);
+    }
+    b.count++;
+    if (b.count > maxPerMinute) {
+      res.set('Retry-After', String(Math.max(1, Math.ceil((b.resetAt - now) / 1000))));
+      return res.status(429).json({
+        success: false,
+        message: 'Too many requests. Please wait a moment and try again.'
+      });
+    }
+    next();
+  };
+}
+const checkLimiter = rateLimit(60);
+const submitLimiter = rateLimit(60);
+const generateLimiter = rateLimit(60);
 
 // ----------------------------------------------------
 // SEO: share image, robots.txt, sitemap.xml
-// The site address is taken from each request, so canonical/OG links and
-// the sitemap stay correct on whatever domain the app is deployed to.
+// The site address comes from the SITE_URL environment variable (or
+// Vercel's own deployment variables), never from the request Host
+// header, so a crafted Host cannot poison canonical/OG/sitemap URLs.
+// With none of those set (local development) URLs stay relative.
 // ----------------------------------------------------
 const OG_IMAGE = require('./og-image');
 
-function siteOrigin(req) {
-  return `${req.protocol}://${req.get('host')}`;
+function siteOrigin() {
+  const raw =
+    process.env.SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : '') ||
+    (process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : '');
+  if (!raw) return '';
+  try {
+    return new URL(raw).origin;
+  } catch (e) {
+    return '';
+  }
 }
 
 app.get('/og-image.png', (req, res) => {
@@ -64,14 +137,14 @@ app.get('/robots.txt', (req, res) => {
       'Allow: /\n' +
       'Disallow: /api/\n';
   }
-  body += `\nSitemap: ${siteOrigin(req)}/sitemap.xml\n`;
+  body += `\nSitemap: ${siteOrigin()}/sitemap.xml\n`;
   res.type('text/plain').send(body);
 });
 
 // llms.txt: a short plain-language summary for AI assistants and answer
 // engines, so they can describe Brainy accurately.
 app.get('/llms.txt', (req, res) => {
-  const origin = siteOrigin(req);
+  const origin = siteOrigin();
   res.type('text/plain').send(
     '# Brainy\n' +
     '\n' +
@@ -100,7 +173,7 @@ app.get('/llms.txt', (req, res) => {
 });
 
 app.get('/sitemap.xml', (req, res) => {
-  const origin = siteOrigin(req);
+  const origin = siteOrigin();
   res.type('application/xml').send(
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -154,8 +227,7 @@ function toClientQuestion(q) {
     chapterId: q.chapterId,
     difficulty: q.difficulty || 'medium',
     question: q.question,
-    options: shuffledOpts.map(o => o.text),
-    optionMapping: shuffledOpts.map(o => o.origIndex)
+    options: shuffledOpts.map(o => o.text)
   };
 }
 
@@ -175,7 +247,9 @@ app.get('/api/categories', (req, res) => {
 });
 
 app.get('/api/quizzes', (req, res) => {
-  const { categoryId, chapterId, difficulty } = req.query;
+  const categoryId = typeof req.query.categoryId === 'string' ? req.query.categoryId : '';
+  const chapterId = typeof req.query.chapterId === 'string' ? req.query.chapterId : '';
+  const difficulty = typeof req.query.difficulty === 'string' ? req.query.difficulty : '';
   // Every quiz is capped at 10 questions (Gohar, 2026-12-08)
   const count = Math.min(Math.max(parseInt(req.query.count) || 10, 1), 10);
 
@@ -201,19 +275,22 @@ app.get('/api/quizzes/:categoryId', (req, res) => {
  * POST /api/check — instant per-question feedback, checked on the server so
  * the correct answer is never exposed to the client in advance.
  */
-app.post('/api/check', (req, res) => {
-  const { questionId, selectedOptionText, selectedIndex, optionMapping } = req.body || {};
+app.post('/api/check', checkLimiter, (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const { questionId, selectedOptionText } = body;
+  if (typeof questionId !== 'string' || questionId.length > 100) {
+    return res.status(400).json({ success: false, message: 'Invalid question.' });
+  }
+  if (selectedOptionText !== null && selectedOptionText !== undefined &&
+      (typeof selectedOptionText !== 'string' || selectedOptionText.length > 500)) {
+    return res.status(400).json({ success: false, message: 'Invalid answer.' });
+  }
   const q = QUESTION_BY_ID.get(questionId);
   if (!q) return res.status(404).json({ success: false, message: 'Question not found.' });
 
-  let isCorrect = false;
-  if (typeof selectedOptionText === 'string') {
-    isCorrect = selectedOptionText === q.options[q.correctIndex];
-  } else if (Array.isArray(optionMapping) && typeof selectedIndex === 'number') {
-    isCorrect = optionMapping[selectedIndex] === q.correctIndex;
-  } else if (typeof selectedIndex === 'number') {
-    isCorrect = selectedIndex === q.correctIndex;
-  }
+  const isCorrect =
+    typeof selectedOptionText === 'string' &&
+    selectedOptionText === q.options[q.correctIndex];
 
   res.json({
     success: true,
@@ -227,44 +304,57 @@ app.post('/api/check', (req, res) => {
  * POST /api/submit — validated against the SERVER's question bank only.
  * Any question data sent by the client is ignored, so scores cannot be forged.
  */
-app.post('/api/submit', (req, res) => {
-  const { userAnswers, negativeMarking } = req.body || {};
+app.post('/api/submit', submitLimiter, (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const { userAnswers } = body;
+  const negativeMarking = body.negativeMarking === true;
 
-  if (!userAnswers || !Array.isArray(userAnswers)) {
+  if (!Array.isArray(userAnswers)) {
     return res.status(400).json({ success: false, message: 'Invalid payload. userAnswers array required.' });
+  }
+
+  // Every quiz has at most 10 questions, and each question counts once:
+  // repeating the same question cannot inflate the score or XP.
+  const seen = new Set();
+  const answers = [];
+  for (const ua of userAnswers) {
+    if (answers.length >= 10) break;
+    if (!ua || typeof ua !== 'object' || Array.isArray(ua)) continue;
+    if (typeof ua.questionId !== 'string' || ua.questionId.length > 100) continue;
+    if (seen.has(ua.questionId)) continue;
+    if (ua.selectedOptionText !== null && ua.selectedOptionText !== undefined &&
+        (typeof ua.selectedOptionText !== 'string' || ua.selectedOptionText.length > 500)) continue;
+    seen.add(ua.questionId);
+    answers.push(ua);
   }
 
   let correctCount = 0;
   let incorrectCount = 0;
   let unattemptedCount = 0;
 
-  const review = userAnswers.map(ua => {
+  const review = answers.map(ua => {
     const q = QUESTION_BY_ID.get(ua.questionId);
     if (!q) return null;
 
-    let isCorrect = false;
-    const isAttempted = ua.selectedIndex !== null && ua.selectedIndex !== undefined && ua.selectedIndex >= 0;
-
+    const isAttempted = typeof ua.selectedOptionText === 'string' && ua.selectedOptionText !== '';
+    const isCorrect = isAttempted && ua.selectedOptionText === q.options[q.correctIndex];
     if (isAttempted) {
-      if (ua.selectedOptionText) {
-        isCorrect = ua.selectedOptionText === q.options[q.correctIndex];
-      } else if (ua.optionMapping) {
-        isCorrect = ua.optionMapping[ua.selectedIndex] === q.correctIndex;
-      } else {
-        isCorrect = ua.selectedIndex === q.correctIndex;
-      }
       if (isCorrect) correctCount++;
       else incorrectCount++;
     } else {
       unattemptedCount++;
     }
 
+    const displayed = Array.isArray(ua.displayedOptions)
+      ? ua.displayedOptions.filter(o => typeof o === 'string' && o.length <= 500).slice(0, 6)
+      : null;
+
     return {
       id: q.id,
       question: q.question,
       difficulty: q.difficulty || 'medium',
-      options: ua.displayedOptions || q.options,
-      selectedOptionText: ua.selectedOptionText || (ua.displayedOptions && isAttempted ? ua.displayedOptions[ua.selectedIndex] : null),
+      options: displayed && displayed.length ? displayed : q.options,
+      selectedOptionText: isAttempted ? ua.selectedOptionText : null,
       correctOptionText: q.options[q.correctIndex],
       isCorrect,
       isAttempted,
@@ -284,11 +374,11 @@ app.post('/api/submit', (req, res) => {
   const totalXP = Math.round(correctCount * 100 - (penalty * 25));
 
   let grade = 'F';
-  let badge = 'Needs Practice 📚';
-  if (percentage >= 90) { grade = 'A+'; badge = 'Outstanding Master! 🌟'; }
-  else if (percentage >= 80) { grade = 'A'; badge = 'Great Job! 🎯'; }
-  else if (percentage >= 70) { grade = 'B'; badge = 'Good Performance! 👍'; }
-  else if (percentage >= 60) { grade = 'C'; badge = 'Passed! 💡'; }
+  let badge = 'Needs Practice \u{1F4DA}';
+  if (percentage >= 90) { grade = 'A+'; badge = 'Outstanding Master! \u{1F31F}'; }
+  else if (percentage >= 80) { grade = 'A'; badge = 'Great Job! \u{1F3AF}'; }
+  else if (percentage >= 70) { grade = 'B'; badge = 'Good Performance! \u{1F44D}'; }
+  else if (percentage >= 60) { grade = 'C'; badge = 'Passed! \u{1F4A1}'; }
 
   res.json({
     success: true,
@@ -298,13 +388,13 @@ app.post('/api/submit', (req, res) => {
 });
 
 app.get('/api/flashcards', (req, res) => {
-  const { categoryId } = req.query;
+  const categoryId = typeof req.query.categoryId === 'string' ? req.query.categoryId : '';
   const flashcards = categoryId ? FLASHCARDS.filter(f => f.categoryId === categoryId) : FLASHCARDS;
   res.json({ success: true, flashcards });
 });
 
 app.get('/api/notes', (req, res) => {
-  const { categoryId } = req.query;
+  const categoryId = typeof req.query.categoryId === 'string' ? req.query.categoryId : '';
   const notes = categoryId ? NOTES.filter(n => n.categoryId === categoryId) : NOTES;
   res.json({ success: true, notes });
 });
@@ -314,15 +404,19 @@ app.get('/api/notes', (req, res) => {
  * Matches the topic against category names, chapter names and question
  * "topics" tags. Falls back to a mixed quiz, honestly labelled via matchedAs.
  */
-app.post('/api/generate-quiz', (req, res) => {
-  const { topic, difficulty = 'mixed' } = req.body || {};
-  const count = Math.min(Math.max(parseInt(req.body && req.body.count) || 10, 1), 10);
+app.post('/api/generate-quiz', generateLimiter, (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const topic = body.topic;
+  const difficulty = ['easy', 'medium', 'hard', 'mixed'].includes(body.difficulty)
+    ? body.difficulty
+    : 'mixed';
+  const count = Math.min(Math.max(parseInt(body.count) || 10, 1), 10);
 
-  if (!topic || String(topic).trim() === '') {
-    return res.status(400).json({ success: false, message: 'Topic is required.' });
+  if (typeof topic !== 'string' || topic.trim() === '' || topic.trim().length > 80) {
+    return res.status(400).json({ success: false, message: 'Please type a short topic (up to 80 characters).' });
   }
 
-  const needle = String(topic).trim().toLowerCase();
+  const needle = topic.trim().toLowerCase();
   const words = needle.split(/[^a-z0-9]+/).filter(w => w.length > 2);
 
   function score(q) {
@@ -360,7 +454,7 @@ app.post('/api/generate-quiz', (req, res) => {
 
   res.json({
     success: true,
-    topic,
+    topic: topic.trim(),
     matchedAs,
     totalQuestions: chosen.length,
     questions: chosen.map(toClientQuestion)
@@ -381,7 +475,25 @@ const INDEX_TEMPLATE = fs.readFileSync(
 );
 
 app.get('*', (req, res) => {
-  res.type('html').send(INDEX_TEMPLATE.split('__SITE_ORIGIN__').join(siteOrigin(req)));
+  res.type('html').send(INDEX_TEMPLATE.split('__SITE_ORIGIN__').join(siteOrigin()));
+});
+
+// Clean JSON errors only — stack traces and file paths never reach the
+// client (malformed JSON, oversized payloads, unexpected failures).
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err && (err.status || err.statusCode);
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({ success: false, message: 'Request is too large.' });
+  }
+  if (err instanceof SyntaxError || (err && err.type === 'entity.parse.failed')) {
+    return res.status(400).json({ success: false, message: 'Invalid request data.' });
+  }
+  console.error('Server error:', err && err.message);
+  return res.status(status >= 400 && status < 500 ? status : 500).json({
+    success: false,
+    message: 'Something went wrong. Please try again.'
+  });
 });
 
 // Local development entry point. On Vercel the platform serves the app;
