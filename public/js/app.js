@@ -1,5 +1,5 @@
 /**
- * Quiz App — Premium Student Quiz Web App (SPA)
+ * Brainy — Premium Student Quiz Web App (SPA)
  * Vanilla JS, no build step. Talks to the existing Express API:
  *   GET  /api/categories, /api/quizzes, /api/flashcards, /api/notes
  *   POST /api/check, /api/submit, /api/generate-quiz
@@ -161,7 +161,7 @@
       ? '<path d="M14 58Q2 44 8 30q12 8 14 22zM86 58q12-14 6-28-12 8-14 22z" fill="#7856DC"/>'
       : '<path d="M15 56q-8 16 4 26 6-12 4-26zM85 56q8 16-4 26-6-12-4-26z" fill="#7856DC"/>';
     const hat = '<path d="M50 4 88 20 50 34 12 20z" fill="#18213B"/><path d="M34 27v13q16 9 32 0V27L50 34z" fill="#2b3757"/><path d="M88 20v16" stroke="#FFB547" stroke-width="4" stroke-linecap="round"/><circle cx="88" cy="40" r="5" fill="#FFB547"/>';
-    return '<svg class="mascot-svg mascot-' + mood + '" viewBox="0 0 100 100" role="img" aria-label="Quiz App mascot" focusable="false">' +
+    return '<svg class="mascot-svg mascot-' + mood + '" viewBox="0 0 100 100" role="img" aria-label="Brainy mascot" focusable="false">' +
       wings + '<ellipse cx="50" cy="58" rx="36" ry="38" fill="#4965F5"/>' +
       '<ellipse cx="50" cy="70" rx="22" ry="23" fill="#EEF1FF"/>' +
       '<circle cx="33" cy="43" r="13" fill="#fff"/><circle cx="67" cy="43" r="13" fill="#fff"/>' +
@@ -1125,9 +1125,9 @@
     $('#btnRetry').onclick = () => record.quizId && quizById(record.quizId) ? startQuizById(record.quizId) : navigate('explore');
     $('#btnDash').onclick = () => navigate('dashboard');
     $('#btnShare').onclick = async () => {
-      const text = 'I scored ' + s.percentage + '% on "' + record.title + '" in Quiz App! ';
+      const text = 'I scored ' + s.percentage + '% on "' + record.title + '" in Brainy! ';
       try {
-        if (navigator.share) await navigator.share({ title: 'Quiz App', text });
+        if (navigator.share) await navigator.share({ title: 'Brainy', text });
         else { await navigator.clipboard.writeText(text); toast('Result copied — paste it anywhere to share.', 'success'); }
       } catch (e) { /* user cancelled */ }
     };
@@ -1152,7 +1152,7 @@
       if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(74, 74, 1052, 702, 26); ctx.stroke(); }
       ctx.textAlign = 'center';
       ctx.fillStyle = '#4965F5'; ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('Quiz App', 600, 168);
+      ctx.fillText('Brainy', 600, 168);
       ctx.fillStyle = '#7B8499'; ctx.font = '700 27px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('CERTIFICATE OF ACHIEVEMENT', 600, 222);
       ctx.fillStyle = '#18213B'; ctx.font = '800 64px "Plus Jakarta Sans", sans-serif';
@@ -1166,7 +1166,7 @@
       ctx.fillStyle = '#3c4666'; ctx.font = '700 29px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(s.correctCount + ' / ' + s.total + ' correct answers · Grade ' + s.grade + ' · Level ' + lv.level + ' ' + lv.title, 600, 612, 1000);
       ctx.fillStyle = '#7B8499'; ctx.font = '600 25px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(new Date(record.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) + ' · Quiz App — Learn, play, grow', 600, 700, 1000);
+      ctx.fillText(new Date(record.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) + ' · Brainy — Learn, play, grow', 600, 700, 1000);
       // decorative stars
       ctx.fillStyle = '#FFB547';
       [[150, 160], [1050, 160], [150, 700], [1050, 700]].forEach(([x, y]) => {
@@ -1443,7 +1443,7 @@
   function seedNotifications() {
     if (state.notifications) return;
     state.notifications = [
-      { id:'n1', kind:'welcome', title:'Welcome to Quiz App', body:'Take a quiz every day to build your streak.', date:new Date().toISOString(), read:false },
+      { id:'n1', kind:'welcome', title:'Welcome to Brainy', body:'Take a quiz every day to build your streak.', date:new Date().toISOString(), read:false },
       { id:'n2', kind:'tip', title:'Try a Topic Quiz', body:'Type any topic on the Dashboard — Pakistan, fractions, animals…', date:new Date().toISOString(), read:false },
       { id:'n3', kind:'reminder', title:'Daily Goal', body:'One 10-question quiz a day keeps the streak alive.', date:new Date().toISOString(), read:false }
     ];

@@ -1,5 +1,5 @@
 /**
- * Quiz App Backend Server (API-free edition)
+ * Brainy Backend Server (API-free edition)
  * Technology Stack: Node.js, Express.js (JavaScript)
  * Features: Chapters, Difficulty Filtering, Negative Marking, Flashcards, Notes,
  *           Fisher-Yates Shuffling, and a LOCAL Topic Quiz Generator.
@@ -343,7 +343,7 @@ app.get('*', (req, res) => {
 // exporting it keeps both modes working.
 if (require.main === module) {
   app.listen(PORT, () => {
-    console.log(`🚀 Quiz App running at http://localhost:${PORT}`);
+    console.log(`🚀 Brainy running at http://localhost:${PORT}`);
   });
 }
 

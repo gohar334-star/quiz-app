@@ -4,7 +4,7 @@
   base64 copy in og-image.js. If this design changes, re-export a
   1200x630 PNG and update og-image.js.
 -->
-<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quiz App - Free online quizzes for Class 1 to 10">
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Brainy - Free online quizzes for Class 1 to 10">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#4965F5"/>
@@ -19,7 +19,7 @@
   <polygon points="160,125 125,112 125,195 160,208" fill="#4965F5"/>
   <polygon points="160,125 195,112 195,195 160,208" fill="#7856DC"/>
   <path d="M140 158 L154 172 L182 140" stroke="#19C997" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="90" y="375" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="118" font-weight="800" fill="#FFFFFF">Quiz App</text>
+  <text x="90" y="375" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="118" font-weight="800" fill="#FFFFFF">Brainy</text>
   <text x="94" y="455" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="44" fill="#EBEEFF">Free online quizzes for Class 1 to 10</text>
   <g font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF">
     <rect x="94" y="495" width="130" height="70" rx="35" fill="#FFFFFF" fill-opacity="0.15" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2"/>
